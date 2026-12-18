@@ -586,9 +586,9 @@ const DEFAULT_COLUMNS = [
   { id: '爆伤',     name: '爆伤*' }   // 移到最后一列；不参与BUFF总加成，仅在详情里列出
 ];
 
-/* ---------- 默认示例数据（内容来自 2026-8-12国服平衡.json） ---------- */
+/* ---------- 默认示例数据（以 2026-8-12国服平衡.json 为底表，按 12 月 16 日前公告校正 NI / CE 三项） ---------- */
 const DEFAULT_DATA = {
-  version: '2026-8-12国服平衡',   // 游戏版本：职业表标题旁可修改，导出时用作文件名
+  version: '2026-12-16国服平衡',   // 游戏版本：职业表标题旁可修改，导出时用作文件名
   columns: DEFAULT_COLUMNS,
   occupations: [
     { name:'KE',  破防:20,   攻击易伤:12,                                   visible:true },
@@ -677,7 +677,7 @@ const JOB_COLORS = {
 /* ---------- 状态 ---------- */
 const savedRaw = loadState();   // 读出的原始存档（含 sel 拖入状态，用于恢复）
 let state = savedRaw || JSON.parse(JSON.stringify(DEFAULT_DATA));
-if (!state.version) state.version = '2026-8-12国服平衡';   // 旧存档没有版本号时补默认值
+if (!state.version) state.version = '2026-12-16国服平衡';   // 旧存档没有版本号时补默认值
 if (!Array.isArray(state.skills)) state.skills = [];        // 旧存档没有技能表时补空数组
 let uidCounter = 1000;
 let sel = { job: [], buff: [], skillUid: null };   // skillUid: 当前勾选的技能（单选）
@@ -1235,7 +1235,7 @@ function importData(file){
       state.supports    = Array.isArray(d.supports)    ? d.supports    : [];
       state.skills      = Array.isArray(d.skills)      ? d.skills      : [];
       // 导入后同步游戏版本标题
-      state.version = (typeof d.version === 'string' && d.version.trim()) ? d.version.trim() : '2026-8-12国服平衡';
+      state.version = (typeof d.version === 'string' && d.version.trim()) ? d.version.trim() : '2026-12-16国服平衡';
       syncUidCounter(); ensureUids(); normalizeItems(); normalizeSupports();
       sel.job = []; sel.buff = []; sel.skillUid = null;
       document.getElementById('supportToggle').checked = false;
@@ -1258,7 +1258,7 @@ function updateVerField(){
 }
 document.getElementById('verField').addEventListener('blur', ()=>{
   const el = document.getElementById('verField');
-  state.version = el.value.trim() || '2026-8-12国服平衡';
+  state.version = el.value.trim() || '2026-12-16国服平衡';
   el.value = state.version;
   saveState();
 });
