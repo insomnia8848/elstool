@@ -18,7 +18,7 @@ input, textarea { user-select: text; }
 #bgLayer {
     position: fixed;
     inset: 0;
-    background: #0b0c0e center / cover no-repeat;
+    background: #f5f7fb center / cover no-repeat;
     z-index: 0;
     pointer-events: none;
 }
@@ -39,11 +39,11 @@ body {
     max-width: 1125px;   /* 主界面整体宽度缩小25%（原1500px） */
     width: 100%;
     margin: auto;   /* 内容比窗口矮时上下左右居中；比窗口高时从顶部开始，不会被裁 */
-    background: rgba(26, 29, 33, 0.55);
+    background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(4px);
     border-radius: 24px;
     padding: 28px 24px;
-    box-shadow: 0 20px 35px rgba(0,0,0,0.6), 0 0 0 1px rgba(58,63,68,0.5) inset;
+    box-shadow: 0 20px 35px rgba(31,45,80,0.12), 0 0 0 1px rgba(226,232,242,0.9) inset;
 }
 
 /* ---------- 标题行 ---------- */
@@ -58,10 +58,10 @@ body {
 .app-title {
     font-size: 2.2rem;
     font-weight: 400;
-    color: #e5c9a8;
-    text-shadow: 0 0 6px #bd9e6b;
+    color: #1c2334;
+    text-shadow: none;
     letter-spacing: 2px;
-    background: rgba(43, 42, 38, 0.35);
+    background: rgba(240, 244, 250, 0.9);
     border-radius: 8px 8px 0 0;
     padding: 0 10px 5px;
     margin: 0;
@@ -69,36 +69,36 @@ body {
 
 /* ---------- 通用按钮（胶囊） ---------- */
 .btn {
-    background: #2f343a;
-    border: 1px solid #4f555e;
-    color: #d3d7de;
+    background: #ffffff;
+    border: 1px solid #d5deec;
+    color: #33405a;
     font-size: 1rem;
     padding: 8px 22px;
     border-radius: 40px;
     cursor: pointer;
     font-weight: 500;
     letter-spacing: 0.5px;
-    box-shadow: 0 4px 6px rgba(10,12,14,0.6);
+    box-shadow: 0 4px 6px rgba(31,45,80,0.10);
     transition: 0.15s;
     display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 .btn:hover {
-    background: #3f464f;
-    border-color: #7b838f;
-    color: #f0e6d2;
+    background: #f1f5fc;
+    border-color: #aab8d0;
+    color: #2b3448;
     transform: translateY(-1px);
 }
-#openEditBtn { background: #2b3446; border-color: #566884; color: #d6e1f2; }
-#openEditBtn:hover { background: #3a4760; border-color: #7b93b8; }
+#openEditBtn { background: #eaf1ff; border-color: #b9cdf5; color: #2457a6; }
+#openEditBtn:hover { background: #dbe8ff; border-color: #8faee8; }
 
 /* ---------- 模块卡片 ---------- */
 .module {
-    background: #171a1f;
+    background: #ffffff;
     border-radius: 20px;
-    border: 1px solid #3d4148;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    border: 1px solid #dfe6f0;
+    box-shadow: 0 8px 20px rgba(31,45,80,0.08);
     overflow: hidden;
 }
 .module-head {
@@ -115,19 +115,19 @@ body {
 /* 蓝色框标题右侧的 一键清空 按钮 */
 .clear-btn {
     margin-left: auto;
-    background: #3a2c2c; border: 1px solid #7a4444; color: #ff8a8a;
+    background: #ffebe9; border: 1px solid #f0b6b1; color: #d92d20;
     font-size: 0.8rem; font-weight: 500; letter-spacing: 0.5px;
     padding: 4px 14px; border-radius: 40px; cursor: pointer;
     transition: 0.15s;
 }
-.clear-btn:hover { background: #4c3232; border-color: #b06060; color: #fff; transform: translateY(-1px); }
+.clear-btn:hover { background: #ffe0dd; border-color: #e39b95; color: #8f1d14; transform: translateY(-1px); }
 .module-body { padding: 14px; }
 
 /* 模块2=蓝  模块3=黄  模块4=红 */
 .mod-2 { border-color: #2f6fed66; }
 .mod-2 .module-head { background: linear-gradient(135deg, #2f6fed, #2452b8); }
-.mod-3 { border-color: #e6a70066; }
-.mod-3 .module-head { background: linear-gradient(135deg, #e6a700, #b88500); font-size: 0.9rem; letter-spacing: 0; line-height: 1.4; }
+.mod-3 { border-color: #a06b0066; }
+.mod-3 .module-head { background: linear-gradient(135deg, #a06b00, #b88500); font-size: 0.9rem; letter-spacing: 0; line-height: 1.4; }
 .mod-4 { border-color: #e5484d66; margin-top: 14px; }
 .mod-4 .module-head { background: linear-gradient(135deg, #e5484d, #b2353a); }
 
@@ -143,26 +143,26 @@ body {
 .row-tag {
     flex: 0 0 54px; display: flex; align-items: center; justify-content: center;
     border-radius: 10px; font-size: 0.95rem; font-weight: 700; letter-spacing: 2px;
-    color: #bfb195; background: #23262d; border: 1px solid #3a3f49;
+    color: #4a5568; background: #eef2f9; border: 1px solid #dbe3f0;
     user-select: none;
 }
-.row-tag.job     { color: #9ad5ff; background: #1c2a3d; border-color: #2f4a6e; }
-.row-tag.jobDark { color: #9ad5ff; background: #131c29; border-color: #2f4a6e; }
-.row-tag.buff     { color: #ffd27a; background: #3a2f1a; border-color: #6e562a; }
-.row-tag.buffDark { color: #ffd27a; background: #241d0f; border-color: #6e562a; }
+.row-tag.job     { color: #1d5fa8; background: #e3f0ff; border-color: #b9d6f7; }
+.row-tag.jobDark { color: #1d5fa8; background: #d7e9ff; border-color: #b9d6f7; }
+.row-tag.buff     { color: #8a5a00; background: #fff1d6; border-color: #f0d190; }
+.row-tag.buffDark { color: #8a5a00; background: #ffe8b8; border-color: #f0d190; }
 
 /* 第1/4排：选择条 —— 横向排开不换行，滚轮查看更多 */
 .sel-strip {
     flex: 1 1 auto; min-width: 0;
     display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
     overflow-x: auto; padding: 8px 10px;
-    background: #1a1d22; border: 1px solid #33373e; border-radius: 12px;
+    background: #f7f9fd; border: 1px solid #e2e7f0; border-radius: 12px;
     min-height: 66px;
 }
 .sel-strip::-webkit-scrollbar { height: 10px; }
-.sel-strip::-webkit-scrollbar-track { background: #171a1f; border-radius: 8px; }
-.sel-strip::-webkit-scrollbar-thumb { background: #3f4650; border-radius: 8px; }
-.sel-strip::-webkit-scrollbar-thumb:hover { background: #575f6c; }
+.sel-strip::-webkit-scrollbar-track { background: #ffffff; border-radius: 8px; }
+.sel-strip::-webkit-scrollbar-thumb { background: #c3cede; border-radius: 8px; }
+.sel-strip::-webkit-scrollbar-thumb:hover { background: #a9b7cb; }
 .sel-strip .sel-card { margin: 0; flex: 0 0 auto; }
 
 /* 第2/3排：拖放框 */
@@ -170,15 +170,15 @@ body {
     flex: 1 1 auto; min-width: 0;
     display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start;
     gap: 8px; min-height: 66px;
-    border: 2px dashed #4a5260;
+    border: 2px dashed #b9c6da;
     border-radius: 12px;
-    background: #1a1d22;
+    background: #f7f9fd;
     padding: 8px 10px;
     transition: all .15s;
 }
-.dropzone.over { border-color: #f5cd4a; background: #24272e; box-shadow: 0 0 0 3px rgba(245,205,74,.18); }
+.dropzone.over { border-color: #e0a21a; background: #fff9ea; box-shadow: 0 0 0 3px rgba(224,162,26,.18); }
 .dz-h .chip { margin: 0; }
-.zone-empty { color: #5c6472; font-size: 0.85rem; }
+.zone-empty { color: #8b97aa; font-size: 0.85rem; }
 
 /* ---------- 黄框：技能无视计算（竖排单选勾选卡片） ---------- */
 .skill-strip {
@@ -187,45 +187,45 @@ body {
 }
 .skill-strip::-webkit-scrollbar { width: 8px; }
 .skill-strip::-webkit-scrollbar-track { background: transparent; }
-.skill-strip::-webkit-scrollbar-thumb { background: #3f4650; border-radius: 8px; }
-.skill-strip::-webkit-scrollbar-thumb:hover { background: #575f6c; }
+.skill-strip::-webkit-scrollbar-thumb { background: #c3cede; border-radius: 8px; }
+.skill-strip::-webkit-scrollbar-thumb:hover { background: #a9b7cb; }
 .skill-card {
     flex: 0 0 auto;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     width: 50px; height: 50px;
-    background: #1e2126; border: 1px solid #3d4148; border-radius: 10px;
-    color: #ecdbbf; font-size: 0.9rem; font-weight: 600;
+    background: #ffffff; border: 1px solid #dfe6f0; border-radius: 10px;
+    color: #2c3a52; font-size: 0.9rem; font-weight: 600;
     cursor: pointer; user-select: none; text-align: center;
     transition: all .15s;
 }
-.skill-card:hover { border-color: #7a889c; transform: translateY(-1px); }
-.skill-card.on { border-color: #f5cd4a; background: #2c2a1f; color: #ffe9b0; box-shadow: 0 0 0 2px rgba(245,205,74,.25); }
+.skill-card:hover { border-color: #9fb0cb; transform: translateY(-1px); }
+.skill-card.on { border-color: #e0a21a; background: #fff7e0; color: #7a4e00; box-shadow: 0 0 0 2px rgba(224,162,26,.22); }
 .skill-card .cname { padding: 0 4px; line-height: 1.15; word-break: break-all; }
-.skill-card .sval { font-size: 0.7rem; color: #e6a700; font-weight: 700; }
+.skill-card .sval { font-size: 0.7rem; color: #a06b00; font-weight: 700; }
 
 /* ---------- 辅助（仅一个，打钩适用，放在“队伍总加成”行旁边） ---------- */
 .support-item {
     display: inline-flex; align-items: center; gap: 8px;
-    font-size: 0.9rem; font-weight: 600; color: #ecdbbf;
+    font-size: 0.9rem; font-weight: 600; color: #2c3a52;
     cursor: pointer; padding: 5px 12px;
-    background: #1e2126; border: 1px solid #4a4f58; border-radius: 8px;
+    background: #ffffff; border: 1px solid #d2dced; border-radius: 8px;
     user-select: none; transition: border-color .15s;
 }
-.support-item:hover { border-color: #7a889c; }
-.support-item input { width: 16px; height: 16px; cursor: pointer; accent-color: #caa465; }
+.support-item:hover { border-color: #9fb0cb; }
+.support-item input { width: 16px; height: 16px; cursor: pointer; accent-color: #d99a1e; }
 
 /* ---------- 正方形卡片（选择条/拖放框通用 50×50） ---------- */
 .sel-card {
     position: relative;
     display: inline-flex; align-items: center; justify-content: center;
     width: 50px; height: 50px; margin: 6px;
-    background: #1e2126; border: 1px solid #3d4148; border-radius: 10px;
-    color: #ecdbbf; box-shadow: 0 3px 8px rgba(0,0,0,.35);
+    background: #ffffff; border: 1px solid #dfe6f0; border-radius: 10px;
+    color: #2c3a52; box-shadow: 0 3px 8px rgba(31,45,80,.10);
     cursor: grab; font-size: 0.9rem; font-weight: 600;
     user-select: none; text-align: center; vertical-align: top;
     transition: transform .15s, border-color .15s, box-shadow .15s;
 }
-.sel-card:hover { transform: translateY(-2px); border-color: #7a889c; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+.sel-card:hover { transform: translateY(-2px); border-color: #9fb0cb; box-shadow: 0 6px 14px rgba(31,45,80,.16); }
 .sel-card .cname { padding: 0 6px; line-height: 1.25; word-break: break-all; }
 /* HTML5 拖拽时原位置“幽灵”效果 */
 .sel-card.dragging { opacity: .35; }
@@ -234,13 +234,13 @@ body {
 .chip {
     display: inline-flex; align-items: center; justify-content: center;
     width: 50px; height: 50px; margin: 6px;
-    background: #22262e; border: 1px solid #4a4f58; border-radius: 10px;
-    font-size: 0.9rem; font-weight: 600; color: #ecdbbf;
-    box-shadow: 0 3px 8px rgba(0,0,0,.35); user-select: none;
+    background: #f4f7fd; border: 1px solid #d2dced; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 600; color: #2c3a52;
+    box-shadow: 0 3px 8px rgba(31,45,80,.10); user-select: none;
     cursor: grab; text-align: center; vertical-align: top;
     transition: transform .15s, border-color .15s, box-shadow .15s;
 }
-.chip:hover { transform: translateY(-2px); border-color: #7a889c; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+.chip:hover { transform: translateY(-2px); border-color: #9fb0cb; box-shadow: 0 6px 14px rgba(31,45,80,.16); }
 .chip .cname { padding: 0 6px; line-height: 1.25; word-break: break-all; }
 .chip.pop { animation: pop .25s ease; }
 @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -250,74 +250,74 @@ body {
 .out-rows { display: flex; flex-direction: column; gap: 10px; }
 .out-row {
     display: flex; align-items: center; gap: 12px;
-    background: #1e2126; border: 1px solid #3d4148; border-radius: 14px;
+    background: #ffffff; border: 1px solid #dfe6f0; border-radius: 14px;
     padding: 12px 16px;
 }
-.out-row .label { width: 200px; font-size: 0.95rem; color: #bfb195; }
+.out-row .label { width: 200px; font-size: 0.95rem; color: #4a5568; }
 .out-row .input {
     width: 120px; padding: 6px 12px;
-    background: #1b1e24; border: 1px solid #b29c6b; color: #fad699;
+    background: #ffffff; border: 1px solid #c7d2e4; color: #1c2334;
     font-size: 1.05rem; text-align: right; border-radius: 20px; outline: none;
 }
-.out-row .input:focus { border-color: #caa465; box-shadow: 0 0 0 2px rgba(202,164,101,.18); }
-.out-row .unit { color: #777; font-size: 0.9rem; }
-.out-row .right { margin-left: auto; font-size: 0.85rem; color: #9aa4b3; text-align: right; line-height: 1.5; }
+.out-row .input:focus { border-color: #d99a1e; box-shadow: 0 0 0 2px rgba(79,115,248,.18); }
+.out-row .unit { color: #7b879a; font-size: 0.9rem; }
+.out-row .right { margin-left: auto; font-size: 0.85rem; color: #6b778c; text-align: right; line-height: 1.5; }
 /* 破防明细小字：如 （VI15%+风球50%=总计57.5%破防） */
-.ob-note { color: #c9b98f; font-size: 0.9rem; padding-left: 6px; }
+.ob-note { color: #8a6a1f; font-size: 0.9rem; padding-left: 6px; }
 .big { font-size: 1.35rem; font-weight: 700; }
-.big.blue { color: #9ad5ff; }
-.big.red { color: #ff8f8f; }
-.big.green { color: #8fe3b0; }
+.big.blue { color: #1d5fa8; }
+.big.red { color: #c92a2a; }
+.big.green { color: #1b7f4d; }
 .out-btn {
     margin-left: auto;
-    background: #404754; border: 1px solid #7d8a9c; color: #f0e6d2;
+    background: #eef2f9; border: 1px solid #c9d4e6; color: #2b3448;
     font-size: 0.95rem; padding: 7px 22px; border-radius: 40px; cursor: pointer;
     transition: 0.15s;
 }
-.out-btn:hover { background: #556073; border-color: #aab6c8; transform: translateY(-1px); }
+.out-btn:hover { background: #e2e9f5; border-color: #a9b8cf; transform: translateY(-1px); }
 
 /* ---------- 一键套用防御百分比按钮 / 破防加成小胶囊 ---------- */
 .quick-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .q-btn {
-    background: #26303c; border: 1px solid #66788f; color: #bcd8f2;
+    background: #eaf1ff; border: 1px solid #b9cdf5; color: #2457a6;
     font-size: 0.85rem; padding: 4px 12px; border-radius: 20px; cursor: pointer;
     transition: .15s; user-select: none;
 }
-.q-btn:hover { background: #32445a; border-color: #9fc0e0; transform: translateY(-1px); }
+.q-btn:hover { background: #dbe8ff; border-color: #8faee8; transform: translateY(-1px); }
 .bw-wrap {
     display: inline-flex; align-items: center; gap: 6px;
-    background: #171a1f; border: 1px dashed #5a6472; border-radius: 20px;
-    padding: 3px 12px; font-size: 0.85rem; color: #bfb195;
+    background: #ffffff; border: 1px dashed #c3cede; border-radius: 20px;
+    padding: 3px 12px; font-size: 0.85rem; color: #4a5568;
 }
 .bw-wrap .big { font-size: 1.05rem; }
-.big.orange { color: #ffbe76; }
+.big.orange { color: #b45f00; }
 
 /* ---------- 弹窗 ---------- */
 .modal-overlay {
     position: fixed; inset: 0;
-    background: rgba(0,0,0,0.6);
+    background: rgba(28,35,52,0.45);
     display: flex;
     padding: 40px 20px;
     z-index: 1000; backdrop-filter: blur(3px);
 }
 .hidden { display: none !important; }
 .modal {
-    background: #2b2f38; border: 2px solid #7f7259; border-radius: 24px;
+    background: #ffffff; border: 2px solid #d5deec; border-radius: 24px;
     max-width: 960px; width: 100%;
     margin: auto;               /* 居中；弹窗超过窗口高度时自动贴顶，顶部不会被裁 */
     flex-shrink: 0;
-    box-shadow: 0 20px 30px black; color: #ecdbbf;
+    box-shadow: 0 20px 40px rgba(31,45,80,0.22); color: #2c3a52;
     max-height: 90vh; overflow: auto;
 }
 .modal-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 24px; color: #f0dfbb; font-size: 1.1rem; letter-spacing: 1px;
-    border-bottom: 1px solid #4a4a56;
+    padding: 16px 24px; color: #1c2334; font-size: 1.1rem; letter-spacing: 1px;
+    border-bottom: 1px solid #e2e7f0;
     position: sticky; top: 0;    /* 滚动时标题栏和关闭按钮始终可见 */
-    background: #2b2f38; z-index: 2;
+    background: #ffffff; z-index: 2;
 }
-.modal-close { background: none; border: none; color: #bfb195; font-size: 1.6rem; cursor: pointer; line-height: 1; }
-.modal-close:hover { color: #fff; }
+.modal-close { background: none; border: none; color: #4a5568; font-size: 1.6rem; cursor: pointer; line-height: 1; }
+.modal-close:hover { color: #1c2334; }
 /* 编辑弹窗：宽度只包住表格内容（fit-content），不撑满可用空间；高度仍用滚轮（90vh） */
 .modal-editor {
     width: fit-content;
@@ -325,15 +325,15 @@ body {
 }
 .modal-actions {
     display: flex; gap: 10px; padding: 14px 24px;
-    border-bottom: 1px solid #3a3f49; align-items: center; flex-wrap: wrap;
+    border-bottom: 1px solid #dbe3f0; align-items: center; flex-wrap: wrap;
 }
 .modal-actions .spacer { flex: 1; }
-.modal-actions .btn.primary { background: #3f5a6e; border-color: #6ea6c9; color: #d6f0ff; }
-.modal-actions .btn.primary:hover { background: #4c6c84; }
-.modal-actions .btn.export-btn { border-color: #4c7a5a; background: #2a3c33; color: #cdf2dc; }
-.modal-actions .btn.export-btn:hover { border-color: #77d19d; }
-.modal-actions .btn.import-btn { border-color: #766944; background: #3a3429; color: #ecdbbf; }
-.modal-actions .btn.import-btn:hover { border-color: #d5b76e; }
+.modal-actions .btn.primary { background: #4f73f8; border-color: #4f73f8; color: #ffffff; }
+.modal-actions .btn.primary:hover { background: #3f61e0; }
+.modal-actions .btn.export-btn { border-color: #9fd6b6; background: #e9f8ef; color: #1f7a4d; }
+.modal-actions .btn.export-btn:hover { border-color: #5cbd8a; }
+.modal-actions .btn.import-btn { border-color: #e6c98a; background: #fff6e5; color: #2c3a52; }
+.modal-actions .btn.import-btn:hover { border-color: #cfa64e; }
 
 /* ---------- 编辑表格（深色表格样式） ---------- */
 .table-section { padding: 14px 24px 2px; }
@@ -341,22 +341,22 @@ body {
 .section-head h3 { margin: 0; }
 /* 游戏版本：单击编辑，失焦保存 */
 .ver-field {
-    background: transparent; border: 1px dashed transparent; color: #c9b98f;
+    background: transparent; border: 1px dashed transparent; color: #8a6a1f;
     font-size: 0.85rem; padding: 4px 8px; border-radius: 8px; outline: none;
     min-width: 150px; width: auto;
 }
-.ver-field:hover { border-color: #7a889c; }
-.ver-field:focus { background: #1b1e24; border-color: #caa465; color: #f0dfbb; }
+.ver-field:hover { border-color: #9fb0cb; }
+.ver-field:focus { background: #ffffff; border-color: #d99a1e; color: #1c2334; }
 /* 表格标题 */
 .table-section h3 {
-    font-size: 0.95rem; color: #bfb195; letter-spacing: 1px;
+    font-size: 0.95rem; color: #4a5568; letter-spacing: 1px;
     margin: 0 0 10px; border-left: 3px solid #2f6fed; padding-left: 8px;
 }
 .tbl-wrap {
     border-radius: 14px;
-    border: 1px solid #3d4148;
-    background: #131517;
-    box-shadow: inset 0 2px 5px rgba(0,0,0,.4);
+    border: 1px solid #dfe6f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(31,45,80,.05);
     margin-bottom: 14px;
 }
 .tbl {
@@ -366,19 +366,19 @@ body {
     table-layout: auto;
 }
 .tbl th, .tbl td {
-    border: 1px solid #33373e;
+    border: 1px solid #e2e7f0;
     padding: 0 6px;
     height: 44px;
-    background: #1e2126;
-    color: #ddd;
+    background: #ffffff;
+    color: #2c3a52;
     text-align: center;
     vertical-align: middle;
     white-space: nowrap;
 }
 .tbl th {
-    background: #262b33;
+    background: #f1f5fb;
     font-weight: 500;
-    color: #bfb195;
+    color: #4a5568;
     font-size: 0.9rem;
     letter-spacing: 0.5px;
     cursor: pointer;
@@ -389,34 +389,34 @@ body {
 .tbl thead th {
     position: sticky; top: 56px;
     z-index: 1;
-    box-shadow: 0 2px 5px rgba(0,0,0,.28);
+    box-shadow: 0 2px 5px rgba(31,45,80,.08);
 }
-.tbl th:hover { background: #2f3540; color: #f0dfbb; }
+.tbl th:hover { background: #e8eef8; color: #1c2334; }
 .tbl th .sort-arrow {
     display: inline-block;
     width: 14px;
     text-align: center;
     font-size: 0.8rem;
-    color: #f0dfbb;
+    color: #1c2334;
     opacity: 0;
     transition: opacity .15s;
 }
-.tbl th.sort-active { color: #fff; background: #353c47; }
+.tbl th.sort-active { color: #1c2334; background: #dce7f7; }
 .tbl th.sort-active .sort-arrow { opacity: 1; }
 .tbl input {
     width: 6ch;   /* 按字号自适应的小宽度；不能写100%，否则会按input默认宽度(~150px)把列撑得很宽 */
     border: none; outline: none; background: transparent;
-    text-align: center; font-size: 0.95rem; color: #efdbbe;
+    text-align: center; font-size: 0.95rem; color: #1c2334;
     padding: 6px 4px;
 }
 .tbl .row-name input { font-weight: 600; text-align: left; width: 8ch; }
-.tbl input:focus { background: #2d3038; border-radius: 4px; }
+.tbl input:focus { background: #eef3fb; border-radius: 4px; }
 .tbl .del {
-    cursor: pointer; color: #ff8a8a; background: none; border: none;
+    cursor: pointer; color: #d92d20; background: none; border: none;
     font-size: 1rem; font-weight: bold; padding: 2px 8px; border-radius: 6px;
 }
-.tbl .del:hover { background: #3a2626; color: #fff; }
-.tbl tr:hover td { background: #23262d; }
+.tbl .del:hover { background: #ffe9e7; color: #b42318; }
+.tbl tr:hover td { background: #eef2f9; }
 
 /* 隐藏 number 输入框上下增减按钮 */
 input[type=number]::-webkit-outer-spin-button,
@@ -424,7 +424,7 @@ input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
 /* ---------- 加成详情弹窗 ---------- */
-.detail-item { padding: 9px 0; border-bottom: 1px dashed #4a4a56; font-size: 1rem; }
+.detail-item { padding: 9px 0; border-bottom: 1px dashed #e2e7f0; font-size: 1rem; }
 .detail-item:last-child { border-bottom: none; }
 </style>
 </head>
@@ -1281,7 +1281,7 @@ document.getElementById('importFile').addEventListener('change', e=>{
 function renderDetail(){
   const list = state.columns.slice(1).filter(c=>detailData[c.id]);
   const box = document.getElementById('detailContent');
-  if (!list.length){ box.innerHTML = '<span style="color:#9aa4b3">当前无加成</span>'; return; }
+  if (!list.length){ box.innerHTML = '<span style="color:#6b778c">当前无加成</span>'; return; }
   const circled = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
   box.innerHTML = list.map((c,i)=>{
     const d = detailData[c.id];

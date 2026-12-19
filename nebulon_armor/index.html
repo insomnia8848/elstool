@@ -8,24 +8,24 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-        background: #1a1e24;
+        background: #f5f7fb;
         font-family: 'Segoe UI', 'Noto Sans SC', Roboto, system-ui, sans-serif;
         min-height: 100vh;
         display: flex;
         justify-content: center;
         align-items: center;
         padding: 20px;
-        color: #e3e6eb;
+        color: #1f2430;
     }
 
     .container {
         max-width: 1400px;
         width: 100%;
-        background: #252b34;
+        background: #ffffff;
         border-radius: 32px;
-        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        box-shadow: 0 20px 40px rgba(31, 45, 80, 0.14);
         overflow: hidden;
-        border: 1px solid #3f4a57;
+        border: 1px solid #dfe6f0;
     }
 
     /* 左右双栏布局 */
@@ -40,17 +40,17 @@
         flex: 1 1 400px;
         min-width: 320px;
         padding: 28px 24px;
-        background: #2d343e;
+        background: #ffffff;
         display: flex;
         flex-direction: column;
     }
 
     .panel.left {
-        border-right: 1px solid #404b58;
+        border-right: 1px solid #e6ecf6;
     }
 
     .panel.right {
-        background: #2a313b;
+        background: #f8faff;
     }
 
     .panel h2 {
@@ -58,9 +58,9 @@
         font-weight: 500;
         letter-spacing: 1px;
         margin-bottom: 24px;
-        border-left: 6px solid #c99c47;
+        border-left: 6px solid #3962c5;
         padding-left: 18px;
-        color: #f0e9db;
+        color: #1c2334;
     }
 
     /* ===== 左侧：模拟器区域 ===== */
@@ -73,27 +73,27 @@
 
     /* 属性结果区 */
     .result-lines {
-        background: #1f262e;
+        background: #f4f7fd;
         border-radius: 24px;
         padding: 18px;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        border: 1px solid #495765;
+        border: 1px solid #dfe6f0;
         min-height: 180px;
     }
 
     .line-item {
         font-size: 1rem;
         font-family: 'JetBrains Mono', 'Consolas', monospace;
-        background: #2e3844;
+        background: #ffffff;
         padding: 10px 16px;
         border-radius: 40px;
-        border-left: 4px solid #b68b5c;
+        border-left: 4px solid #a8b6cc;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        box-shadow: inset 0 2px 5px #0f1216;
+        box-shadow: 0 1px 2px rgba(31,45,80,0.06);
     }
 
     .line-item .opt-name {
@@ -101,8 +101,8 @@
     }
 
     .line-item .score-tag {
-        background: rgba(30, 95, 122, 0.6);
-        color: #7fd4f0;
+        background: #e3edff;
+        color: #2b5fa8;
         padding: 4px 12px;
         border-radius: 20px;
         font-size: 0.85rem;
@@ -113,23 +113,23 @@
 
     /* 数值档位染色（仅对有分数的词条生效） */
     .opt-name.gold-highlight {
-        color: #ffd700;
+        color: #b07a00;
         font-weight: 700;
-        text-shadow: 0 0 6px rgba(255, 215, 0, 0.5);
+        text-shadow: none;
     }
 
     .opt-name.purple-highlight {
-        color: #b388ff;
+        color: #6f42c1;
         font-weight: 700;
     }
 
     .opt-name.green-highlight {
-        color: #4caf50;
+        color: #2e7d32;
         font-weight: 600;
     }
 
     .empty-placeholder {
-        color: #7a879b;
+        color: #8b97aa;
         font-style: italic;
         text-align: center;
         padding: 28px 0;
@@ -144,7 +144,7 @@
     }
 
     .primary-btn {
-        background: #1e90ff;
+        background: #4f73f8;
         border: none;
         color: white;
         font-size: 1.4rem;
@@ -152,7 +152,7 @@
         padding: 14px 20px;
         border-radius: 48px;
         cursor: pointer;
-        box-shadow: 0 6px 0 #0f4f8a;
+        box-shadow: 0 6px 0 #2f51c9;
         transition: 0.1s ease;
         letter-spacing: 2px;
         width: 100%;
@@ -160,7 +160,7 @@
 
     .primary-btn:active {
         transform: translateY(4px);
-        box-shadow: 0 2px 0 #0f4f8a;
+        box-shadow: 0 2px 0 #2f51c9;
     }
 
     .dual-buttons {
@@ -178,18 +178,18 @@
         padding: 12px 8px;
         border-radius: 48px;
         cursor: pointer;
-        box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+        box-shadow: 0 4px 0 rgba(31,45,80,0.16);
         transition: 0.1s ease;
         letter-spacing: 1px;
     }
 
     .auto-btn:active {
         transform: translateY(4px);
-        box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+        box-shadow: 0 1px 0 rgba(31,45,80,0.16);
     }
 
-    .search-btn { background: #e6a817; }
-    .reset-btn { background: #555e6b; }
+    .search-btn { background: #e0a21a; color: #3a2600; }
+    .reset-btn { background: #6f7c90; }
 
     /* 总分 + 上限分 同行 */
     .score-row {
@@ -197,25 +197,25 @@
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        background: #1b222a;
+        background: #f4f7fd;
         border-radius: 60px;
         padding: 12px 22px;
-        border: 1px solid #4d5b6b;
+        border: 1px solid #dfe6f0;
     }
 
     .score-badge {
-        background: #2a5f7a;
+        background: #e3edff;
         padding: 8px 22px;
         border-radius: 40px;
         font-weight: 600;
         font-size: 1.4rem;
-        color: #f5e7c8;
+        color: #1b3f8f;
         display: inline-block;
     }
 
     .max-score-badge {
-        background: #5a3f1a;
-        color: #f5d8a0;
+        background: #fff1d6;
+        color: #8a5a00;
     }
 
     /* R消费 + 变换次数 */
@@ -224,27 +224,27 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
-        background: #1b222a;
+        background: #f4f7fd;
         border-radius: 60px;
         padding: 12px 22px;
-        border: 1px solid #4d5b6b;
+        border: 1px solid #dfe6f0;
     }
 
     .r-cost-display {
-        background: #3a4a5a;
+        background: #fff3cf;
         padding: 8px 18px;
         border-radius: 40px;
         font-size: 1.2rem;
         font-weight: 500;
-        color: #f5e56b;
+        color: #8a6200;
     }
 
     .count-display {
-        background: #2d3844;
+        background: #e6f6ea;
         padding: 8px 18px;
         border-radius: 40px;
         font-size: 1.1rem;
-        color: #b3e0b0;
+        color: #24703a;
     }
 
     /* ===== 右侧：分值计算器 ===== */
@@ -257,9 +257,9 @@
 
     .calc-header-text h3 {
         font-size: 1.15rem;
-        color: #39ff14;
+        color: #2e7d32;
         font-weight: bold;
-        text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+        text-shadow: none;
     }
 
     /* 属性网格（参考 UI参考2） */
@@ -274,16 +274,16 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #2d3844;
+        background: #ffffff;
         padding: 9px 14px;
         border-radius: 36px;
-        border: 1px solid #4e6072;
+        border: 1px solid #dfe6f0;
     }
 
     .attr-name {
         font-weight: 600;
         font-size: 0.88rem;
-        color: #e3dccb;
+        color: #2a3345;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -292,16 +292,16 @@
     }
 
     .attr-row select {
-        background: #1e2936;
-        color: #eef3fc;
+        background: #f4f7fd;
+        color: #1f2430;
         font-size: 0.85rem;
         padding: 6px 22px 6px 10px;
         border-radius: 30px;
-        border: 1px solid #6d829b;
+        border: 1px solid #c7d2e4;
         cursor: pointer;
         appearance: none;
         -webkit-appearance: none;
-        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c0ccda' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
         background-repeat: no-repeat;
         background-position: right 8px center;
         background-size: 12px;
@@ -309,32 +309,32 @@
         min-width: 78px;
     }
 
-    .attr-row select:focus { outline: none; border-color: #1e90ff; }
+    .attr-row select:focus { outline: none; border-color: #4f73f8; }
 
     /* 计算器底部：总分 + 重置 */
     .calc-footer {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #1b222a;
+        background: #f4f7fd;
         border-radius: 60px;
         padding: 12px 22px;
-        border: 1px solid #4d5b6b;
+        border: 1px solid #dfe6f0;
     }
 
     .total-score-badge {
-        background: #2a5f7a;
+        background: #e3edff;
         padding: 8px 28px;
         border-radius: 40px;
         font-size: 1.8rem;
         font-weight: 700;
-        color: #ffecb3;
+        color: #1b3f8f;
     }
 
     .action-btn {
-        background: #555e6b;
-        border: 1px solid #8799b0;
-        color: white;
+        background: #eef2f9;
+        border: 1px solid #c9d4e6;
+        color: #2b3448;
         padding: 9px 22px;
         border-radius: 40px;
         font-size: 1rem;
@@ -342,17 +342,17 @@
         transition: 0.2s;
     }
 
-    .action-btn:hover { background: #6e7b8d; }
+    .action-btn:hover { background: #e2e9f5; }
 
     /* 目标分值 / 上限分 勾选行 */
     .target-score-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #1b222a;
+        background: #f4f7fd;
         border-radius: 60px;
         padding: 12px 22px;
-        border: 1px solid #4d5b6b;
+        border: 1px solid #dfe6f0;
         margin-top: 14px;
     }
 
@@ -368,12 +368,12 @@
         width: 22px;
         height: 22px;
         cursor: pointer;
-        accent-color: #1e90ff;
+        accent-color: #4f73f8;
     }
 
     .target-label {
         font-size: 1.05rem;
-        color: #c0ccda;
+        color: #4a5568;
         white-space: nowrap;
     }
 
@@ -384,9 +384,9 @@
     }
 
     .target-btn {
-        background: #4b5565;
+        background: #e8eef9;
         border: none;
-        color: white;
+        color: #2b3448;
         width: 38px;
         height: 38px;
         border-radius: 50%;
@@ -399,15 +399,15 @@
         transition: 0.2s;
     }
 
-    .target-btn:hover { background: #606c7e; }
+    .target-btn:hover { background: #dbe5f5; }
     .target-btn:active { transform: scale(0.95); }
-    .target-btn:disabled { background: #3b414b; cursor: not-allowed; opacity: 0.6; }
+    .target-btn:disabled { background: #dfe6f0; cursor: not-allowed; opacity: 0.6; }
 
     .target-input {
         width: 66px;
-        background: #2e3c4e;
-        border: 1px solid #6d829b;
-        color: #eef3fc;
+        background: #ffffff;
+        border: 1px solid #c7d2e4;
+        color: #1f2430;
         font-size: 1.15rem;
         padding: 6px 10px;
         border-radius: 40px;
@@ -426,7 +426,7 @@
     .target-input:disabled { opacity: 0.6; cursor: not-allowed; }
 
     @media (max-width: 750px) {
-        .panel.left { border-right: none; border-bottom: 1px solid #404b58; }
+        .panel.left { border-right: none; border-bottom: 1px solid #e6ecf6; }
         .dual-buttons { flex-direction: column; }
         .auto-btn { width: 100%; }
         .attr-grid { grid-template-columns: 1fr; }
@@ -923,9 +923,9 @@ function initCalc() {
             let unit = name.includes("*强化等级") ? "" : "%";
             opt.textContent = `${entry.value}${unit}`;
             // 按档位染色：最高档金黄，第2~3档紫色，其余绿色
-            if (idx === 0) opt.style.color = '#ffd700';
-            else if (idx <= 2) opt.style.color = '#b388ff';
-            else opt.style.color = '#4caf50';
+            if (idx === 0) opt.style.color = '#b07a00';
+            else if (idx <= 2) opt.style.color = '#6f42c1';
+            else opt.style.color = '#2e7d32';
             select.appendChild(opt);
         });
 

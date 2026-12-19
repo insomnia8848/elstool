@@ -1,0 +1,78 @@
+// 直接使用 Node.js 构建静态站点。先校验所有入口和素材，再重建 dist。
+const fs = require('node:fs');
+const path = require('node:path');
+const { PROJECTS, SITE } = require('./projects.js');
+
+const root = fs.realpathSync(__dirname);
+const dist = path.join(root, 'dist');
+const ids = new Set();
+const folders = new Set();
+const files = new Set(['index.html', 'projects.js', 'hub/lobby.css', 'hub/lobby.js']);
+const excluded = new Set(['.git', 'node_modules', '.DS_Store', '.env']);
+
+function includeImage(src, label) {
+  if (src == null || src === '') return;
+  if (typeof src !== 'string' || !/\.(?:png|apng|webp|jpe?g|svg|ico|avif|gif)$/i.test(src)) {
+    throw new Error(label + ' 需要填写站内图片路径，或留空。');
+  }
+  files.add(src.replace(/^\.\//, ''));
+}
+
+// 在 Windows 上也校验大小写，避免传到区分大小写的主机后路径失效。
+function verifyFile(relative) {
+  const parts = relative.split('/');
+  let dir = root;
+  for (const part of parts) {
+    if (!part || part.startsWith('.') || /[\\:#?%]/.test(part) ||
+        excluded.has(part) || (dir === root && part.toLowerCase() === 'dist') ||
+        !fs.readdirSync(dir).includes(part)) {
+      throw new Error('请检查文件路径和大小写 ' + relative);
+    }
+    dir = path.join(dir, part);
+    if (fs.lstatSync(dir).isSymbolicLink()) throw new Error('不能使用链接文件 ' + relative);
+  }
+  if (!fs.statSync(dir).isFile()) throw new Error('缺少文件 ' + relative);
+}
+
+includeImage(SITE.banner, '首页立绘');
+includeImage(SITE.favicon, '标签页图标');
+for (const [button, src] of Object.entries(SITE.uiIcons || {})) includeImage(src, button);
+
+for (const { id, name, icon, url } of PROJECTS) {
+  if (typeof name !== 'string' || !name.trim() || typeof id !== 'string' ||
+      !/^[a-zA-Z0-9_-]+$/.test(id) || ids.has(id.toLowerCase()) ||
+      ['dist', 'hub', 'node_modules'].includes(id.toLowerCase())) {
+    throw new Error('工具名称或 ID 无效，或 ID 重复 ' + id);
+  }
+  ids.add(id.toLowerCase());
+  includeImage(icon, name);
+  if (url) {
+    if (!/^https?:\/\//i.test(url) || !new URL(url).hostname) {
+      throw new Error('外部链接应为 HTTP 或 HTTPS ' + id);
+    }
+  } else {
+    verifyFile(id + '/index.html');
+    folders.add(id);
+  }
+}
+for (const file of files) verifyFile(file);
+
+if (fs.existsSync(dist)) {
+  if (!fs.lstatSync(dist).isDirectory() || fs.realpathSync(dist) !== dist) {
+    throw new Error('请先检查 dist 的实际位置');
+  }
+  fs.rmSync(dist, { recursive: true });
+}
+fs.mkdirSync(dist);
+for (const folder of folders) {
+  fs.cpSync(path.join(root, folder), path.join(dist, folder), {
+    recursive: true,
+    filter: source => !fs.lstatSync(source).isSymbolicLink() && !excluded.has(path.basename(source))
+  });
+}
+for (const file of files) {
+  const target = path.join(dist, file);
+  fs.mkdirSync(path.dirname(target), {recursive: true});
+  fs.copyFileSync(path.join(root, file), target);
+}
+console.log('Elstool 已生成到 ' + dist + '，共 ' + PROJECTS.length + ' 个工具。');

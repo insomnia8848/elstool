@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
@@ -12,24 +12,24 @@
         }
 
         body {
-            background: #1a1e24;
+            background: #f5f7fb;
             font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
-            color: #e3e6eb;
+            color: #1f2430;
         }
 
         .container {
             max-width: 1400px;
             width: 100%;
-            background: #252b34;
+            background: #ffffff;
             border-radius: 32px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 20px 40px rgba(31, 45, 80, 0.14);
             overflow: hidden;
-            border: 1px solid #3f4a57;
+            border: 1px solid #dfe6f0;
         }
 
         /* 左右双栏布局 */
@@ -44,17 +44,17 @@
             flex: 1 1 400px;
             min-width: 320px;
             padding: 28px 24px;
-            background: #2d343e;
+            background: #ffffff;
             display: flex;
             flex-direction: column;   /* 内部子元素可 flex 撑高 */
         }
 
         .panel.left {
-            border-right: 1px solid #404b58;
+            border-right: 1px solid #e6ecf6;
         }
 
         .panel.right {
-            background: #2a313b;
+            background: #f8faff;
             overflow-y: auto;     /* 右侧内容可滚动 */
             min-height: 0;
         }
@@ -64,9 +64,9 @@
             font-weight: 500;
             letter-spacing: 1px;
             margin-bottom: 24px;
-            border-left: 6px solid #c99c47;
+            border-left: 6px solid #8646cb;
             padding-left: 18px;
-            color: #f0e9db;
+            color: #1c2334;
         }
 
         /* 左侧模拟器区域 */
@@ -78,13 +78,13 @@
         }
 
         .result-lines {
-            background: #1f262e;
+            background: #f4f7fd;
             border-radius: 24px;
             padding: 22px 18px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            border: 1px solid #495765;
+            border: 1px solid #dfe6f0;
             min-height: 200px;
         }
 
@@ -95,7 +95,7 @@
         }
 
         .primary-btn {
-            background: #1e90ff;
+            background: #4f73f8;
             border: none;
             color: white;
             font-size: 1.5rem;
@@ -103,7 +103,7 @@
             padding: 16px 20px;
             border-radius: 48px;
             cursor: pointer;
-            box-shadow: 0 6px 0 #0f4f8a;
+            box-shadow: 0 6px 0 #2f51c9;
             transition: 0.1s ease;
             letter-spacing: 2px;
             width: 100%;
@@ -112,7 +112,7 @@
 
         .primary-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 2px 0 #0f4f8a;
+            box-shadow: 0 2px 0 #2f51c9;
         }
 
         .dual-buttons {
@@ -130,7 +130,7 @@
             padding: 14px 8px;
             border-radius: 48px;
             cursor: pointer;
-            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            box-shadow: 0 4px 0 rgba(31,45,80,0.16);
             transition: 0.1s ease;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -138,11 +138,12 @@
 
         .auto-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+            box-shadow: 0 1px 0 rgba(31,45,80,0.16);
         }
 
         .usable-btn {
-            background: #ff7b72;
+            background: #ffe1dc;
+            color: #9b2219;
         }
 
         .graduate-btn {
@@ -151,6 +152,7 @@
 
         .super-graduate-btn {
             background: #ffb347;
+            color: #4a2a00;
         }
 
         /* 一键变换 + 停止变换 双按钮行 */
@@ -162,7 +164,7 @@
 
         .auto-main-btn {
             flex: 1 1 150px;
-            background: #1e90ff;
+            background: #4f73f8;
             border: none;
             color: white;
             font-size: 1.3rem;
@@ -170,7 +172,7 @@
             padding: 14px 10px;
             border-radius: 48px;
             cursor: pointer;
-            box-shadow: 0 4px 0 #0f4f8a;
+            box-shadow: 0 4px 0 #2f51c9;
             transition: 0.1s ease;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -178,14 +180,15 @@
 
         .auto-main-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 1px 0 #0f4f8a;
+            box-shadow: 0 1px 0 #2f51c9;
         }
 
         .auto-main-btn:disabled {
-            background: #5a6472;
-            box-shadow: 0 4px 0 #3b414b;
+            background: #e2e8f1;
+            box-shadow: 0 4px 0 #c3ccda;
+            color: #8a97ab;
             cursor: not-allowed;
-            opacity: 0.85;
+            opacity: 0.9;
         }
 
         .stop-btn {
@@ -198,8 +201,8 @@
         }
 
         .stop-btn:disabled {
-            background: #7a524d;
-            box-shadow: 0 4px 0 #4a3430;
+            background: #bf5f57;
+            box-shadow: 0 4px 0 #9e423a;
         }
 
         /* 右侧：目标分值勾选行（独立条件，不占用目标效果数量） */
@@ -207,10 +210,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 60px;
             padding: 12px 22px;
-            border: 1px solid #4d5b6b;
+            border: 1px solid #dfe6f0;
             margin-top: 14px;
         }
 
@@ -226,12 +229,12 @@
             width: 22px;
             height: 22px;
             cursor: pointer;
-            accent-color: #1e90ff;
+            accent-color: #4f73f8;
         }
 
         .target-label {
             font-size: 1.1rem;
-            color: #c0ccda;
+            color: #4a5568;
             white-space: nowrap;
             margin-right: 10px;
         }
@@ -243,9 +246,9 @@
         }
 
         .target-btn {
-            background: #4b5565;
+            background: #e8eef9;
             border: none;
-            color: white;
+            color: #2b3448;
             width: 40px;
             height: 40px;
             border-radius: 50%;
@@ -259,7 +262,7 @@
         }
 
         .target-btn:hover {
-            background: #606c7e;
+            background: #dbe5f5;
         }
 
         .target-btn:active {
@@ -267,16 +270,16 @@
         }
 
         .target-btn:disabled {
-            background: #3b414b;
+            background: #dfe6f0;
             cursor: not-allowed;
             opacity: 0.6;
         }
 
         .target-input {
             width: 70px;
-            background: #2e3c4e;
-            border: 1px solid #6d829b;
-            color: #eef3fc;
+            background: #ffffff;
+            border: 1px solid #c7d2e4;
+            color: #1f2430;
             font-size: 1.2rem;
             padding: 6px 10px;
             border-radius: 40px;
@@ -300,34 +303,34 @@
         .line-item {
             font-size: 1.2rem;
             font-family: 'JetBrains Mono', monospace;
-            background: #2e3844;
+            background: #ffffff;
             padding: 10px 16px;
             border-radius: 40px;
-            border-left: 4px solid #b68b5c;
-            box-shadow: inset 0 2px 5px #0f1216;
+            border-left: 4px solid #a8b6cc;
+            box-shadow: 0 1px 2px rgba(31,45,80,0.06);
         }
 
         .green-highlight {
-            color: #4caf50;
+            color: #2e7d32;
             font-weight: 600;
-            border-left-color: #388e3c;
+            border-left-color: #2e7d32;
         }
 
         .purple-highlight {
-            color: #b388ff;
+            color: #6f42c1;
             font-weight: 700;
-            border-left-color: #7c4dff;
+            border-left-color: #6f42c1;
         }
 
         .gold-highlight {
-            color: #ffd700;
+            color: #b07a00;
             font-weight: 700;
-            border-left-color: #e6b800;
-            text-shadow: 0 0 6px rgba(255, 215, 0, 0.5);
+            border-left-color: #c99a00;
+            text-shadow: none;
         }
 
         .empty-placeholder {
-            color: #7a879b;
+            color: #8b97aa;
             font-style: italic;
             text-align: center;
             padding: 28px 0;
@@ -340,27 +343,27 @@
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 60px;
             padding: 12px 22px;
-            border: 1px solid #4d5b6b;
+            border: 1px solid #dfe6f0;
             margin-bottom: 12px;
         }
 
         .score-badge {
-            background: #2a5f7a;
+            background: #e3edff;
             padding: 8px 22px;
             border-radius: 40px;
             font-weight: 600;
             font-size: 1.6rem;
-            color: #f5e7c8;
+            color: #1b3f8f;
             display: inline-block;
         }
 
         /* 上限分徽章：用偏暖色区分（金棕色），表示「最高档总分」 */
         .max-score-badge {
-            background: #5a3f1a;
-            color: #f5d8a0;
+            background: #fff1d6;
+            color: #8a5a00;
         }
 
         /* ED消费与R消费同行 */
@@ -369,37 +372,37 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 60px;
             padding: 12px 22px;
-            border: 1px solid #4d5b6b;
+            border: 1px solid #dfe6f0;
             margin-bottom: 12px;
         }
 
         .cost-display {
-            background: #2e3c4e;
+            background: #e6f6ea;
             padding: 8px 20px;
             border-radius: 40px;
             font-size: 1.3rem;
             font-weight: 500;
-            color: #b3e0b0;
+            color: #24703a;
         }
 
         .r-cost-display {
-            background: #3a4a5a;
+            background: #fff3cf;
             padding: 8px 16px;
             border-radius: 40px;
             font-size: 1.3rem;
             font-weight: 500;
-            color: #f5e56b;
+            color: #8a6200;
         }
 
         .approx-display {
-            background: #2d3844;
+            background: #eef2f9;
             padding: 8px 16px;
             border-radius: 40px;
             font-size: 1.1rem;
-            color: #d8e0ec;
+            color: #44526a;
             white-space: nowrap;
         }
 
@@ -413,20 +416,20 @@
         }
 
         .clear-cost-btn {
-            background: #4b5565;
+            background: #e8eef9;
             border: none;
-            color: #efefef;
+            color: #2b3448;
             padding: 8px 22px;
             border-radius: 40px;
             font-size: 1.1rem;
             cursor: pointer;
             font-weight: 500;
             transition: 0.2s;
-            border: 1px solid #6d7e94;
+            border: 1px solid #c9d4e6;
         }
 
         .clear-cost-btn:hover {
-            background: #606c7e;
+            background: #dbe5f5;
         }
 
         /* 价格调节栏 */
@@ -434,16 +437,16 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 60px;
             padding: 12px 22px;
-            border: 1px solid #4d5b6b;
+            border: 1px solid #dfe6f0;
             margin-bottom: 12px;
         }
 
         .price-label {
             font-size: 1.1rem;
-            color: #c0ccda;
+            color: #4a5568;
             white-space: nowrap;
         }
 
@@ -455,9 +458,9 @@
 
         .price-input {
             width: 80px;
-            background: #2e3c4e;
-            border: 1px solid #6d829b;
-            color: #eef3fc;
+            background: #ffffff;
+            border: 1px solid #c7d2e4;
+            color: #1f2430;
             font-size: 1.2rem;
             padding: 8px 12px;
             border-radius: 40px;
@@ -473,9 +476,9 @@
 
         /* 价格按钮：±1 / ±0.1 共4个 */
         .price-btn {
-            background: #4b5565;
+            background: #e8eef9;
             border: none;
-            color: white;
+            color: #2b3448;
             min-width: 48px;
             height: 40px;
             padding: 0 10px;
@@ -490,7 +493,7 @@
         }
 
         .price-btn:hover {
-            background: #606c7e;
+            background: #dbe5f5;
         }
 
         .price-btn:active {
@@ -502,30 +505,30 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 24px;
             padding: 18px 22px;
-            border: 1px solid #4d5b6b;
+            border: 1px solid #dfe6f0;
         }
 
         .stat-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #2d3844;
+            background: #ffffff;
             padding: 8px 16px;
             border-radius: 40px;
         }
 
         .stat-label {
-            color: #b0c0d0;
+            color: #4a5568;
             font-size: 0.95rem;
         }
 
         .stat-value {
             font-weight: 600;
             font-size: 1.3rem;
-            color: #f5e7c8;
+            color: #1b3f8f;
         }
 
         /* === 右侧：自动变换设定 === */
@@ -535,24 +538,24 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 60px;
             padding: 12px 22px;
-            border: 1px solid #4d5b6b;
+            border: 1px solid #dfe6f0;
             margin-bottom: 14px;
         }
 
         .count-select {
-            background: #1e2936;
-            color: #eef3fc;
+            background: #f4f7fd;
+            color: #1f2430;
             font-size: 1.1rem;
             font-weight: 600;
             padding: 8px 36px 8px 14px;
             border-radius: 40px;
-            border: 1px solid #6d829b;
+            border: 1px solid #c7d2e4;
             cursor: pointer;
             appearance: none;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c0ccda' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
             background-repeat: no-repeat;
             background-position: right 10px center;
             background-size: 14px;
@@ -562,9 +565,9 @@
 
         /* 效果设定表格容器：可滚动 */
         .effect-table-wrapper {
-            background: #1f262e;
+            background: #f4f7fd;
             border-radius: 20px;
-            border: 1px solid #495765;
+            border: 1px solid #dfe6f0;
             display: flex;
             flex-direction: column;
             flex: 1 1 0;              /* 不主动撑高 panel.right，仅占据剩余空间 */
@@ -577,11 +580,11 @@
             grid-template-columns: 1fr 1fr 60px;
             gap: 8px;
             padding: 10px 16px;
-            background: #2d3844;
+            background: #e9eff9;
             font-weight: 600;
             font-size: 0.95rem;
-            color: #c0ccda;
-            border-bottom: 1px solid #495765;
+            color: #4a5568;
+            border-bottom: 1px solid #dfe6f0;
         }
 
         .effect-table-header .col-value,
@@ -598,7 +601,7 @@
             flex-direction: column;
             gap: 6px;
             scrollbar-width: thin;
-            scrollbar-color: #6d829b #1f262e;
+            scrollbar-color: #b8c4d6 #f0f4fa;
         }
 
         /* WebKit 滚动条样式 */
@@ -606,15 +609,15 @@
             width: 8px;
         }
         .effect-table-body::-webkit-scrollbar-track {
-            background: #1f262e;
+            background: #f0f4fa;
             border-radius: 8px;
         }
         .effect-table-body::-webkit-scrollbar-thumb {
-            background: #6d829b;
+            background: #c7d2e4;
             border-radius: 8px;
         }
         .effect-table-body::-webkit-scrollbar-thumb:hover {
-            background: #8aa0b8;
+            background: #9fb0c7;
         }
 
         /* 每行效果：grid 3 列对齐表头 */
@@ -623,31 +626,31 @@
             grid-template-columns: 1fr 1fr 60px;
             gap: 8px;
             align-items: center;
-            background: #2e3844;
+            background: #ffffff;
             padding: 8px 12px;
             border-radius: 12px;
-            border: 1px solid #4e6072;
+            border: 1px solid #dfe6f0;
         }
 
         .effect-row .eff-name {
             font-size: 0.95rem;
             font-weight: 600;
-            color: #e3dccb;
+            color: #2a3345;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .effect-row .eff-value-select {
-            background: #1e2936;
-            color: #eef3fc;
+            background: #f4f7fd;
+            color: #1f2430;
             font-size: 0.9rem;
             padding: 6px 24px 6px 10px;
             border-radius: 20px;
-            border: 1px solid #6d829b;
+            border: 1px solid #c7d2e4;
             cursor: pointer;
             appearance: none;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c0ccda' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
             background-repeat: no-repeat;
             background-position: right 6px center;
             background-size: 12px;
@@ -666,7 +669,7 @@
             width: 22px;
             height: 22px;
             cursor: pointer;
-            accent-color: #1e90ff;
+            accent-color: #4f73f8;
         }
 
         /* 底部清空按钮（已删除条件说明文字） */
@@ -675,7 +678,7 @@
             justify-content: flex-end;
             align-items: center;
             margin-top: 14px;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 40px;
             padding: 10px 18px;
             gap: 10px;
@@ -683,20 +686,20 @@
         }
 
         .action-btn {
-            background: #555e6b;
+            background: #eef2f9;
             border: none;
-            color: white;
+            color: #2b3448;
             padding: 8px 18px;
             border-radius: 40px;
             font-size: 1rem;
             cursor: pointer;
             transition: 0.2s;
-            border: 1px solid #8799b0;
+            border: 1px solid #c9d4e6;
             white-space: nowrap;
         }
 
         .action-btn:hover {
-            background: #6e7b8d;
+            background: #e2e9f5;
         }
 
         /* ===== 右侧：分值计算器 ===== */
@@ -706,27 +709,27 @@
 
         .calc-toggle-btn {
             width: 100%;
-            background: #1b222a;
-            border: 1px solid #4d5b6b;
+            background: #f4f7fd;
+            border: 1px solid #dfe6f0;
             border-radius: 60px;
             padding: 12px 22px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
-            color: #e3dccb;
+            color: #2a3345;
             font-size: 1.05rem;
             font-weight: 600;
             transition: background 0.2s;
         }
 
         .calc-toggle-btn:hover {
-            background: #243040;
+            background: #eaf0fa;
         }
 
         .calc-arrow {
             font-size: 0.8rem;
-            color: #8a96a6;
+            color: #7b879a;
             transition: transform 0.2s;
         }
 
@@ -745,16 +748,16 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #2d3844;
+            background: #ffffff;
             padding: 8px 14px;
             border-radius: 40px;
-            border: 1px solid #4e6072;
+            border: 1px solid #dfe6f0;
         }
 
         .attr-name {
             font-weight: 600;
             font-size: 0.9rem;
-            color: #e3dccb;
+            color: #2a3345;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -763,15 +766,15 @@
         }
 
         .calc-select {
-            background: #1e2936;
-            color: #eef3fc;
+            background: #f4f7fd;
+            color: #1f2430;
             font-size: 0.88rem;
             padding: 6px 24px 6px 10px;
             border-radius: 30px;
-            border: 1px solid #6d829b;
+            border: 1px solid #c7d2e4;
             cursor: pointer;
             appearance: none;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23c0ccda' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
             background-repeat: no-repeat;
             background-position: right 8px center;
             background-size: 12px;
@@ -782,26 +785,26 @@
         .calc-select:disabled {
             opacity: 0.5;
             cursor: not-allowed;
-            border-color: #4b5565;
+            border-color: #e8eef9;
         }
 
         .right-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #1b222a;
+            background: #f4f7fd;
             border-radius: 60px;
             padding: 12px 22px;
-            border: 1px solid #4d5b6b;
+            border: 1px solid #dfe6f0;
         }
 
         .total-score-right {
-            background: #2a5f7a;
+            background: #e3edff;
             padding: 8px 30px;
             border-radius: 40px;
             font-size: 1.8rem;
             font-weight: 700;
-            color: #ffecb3;
+            color: #1b3f8f;
         }
 
         .right-actions {
@@ -823,7 +826,7 @@
         @media (max-width: 750px) {
             .panel.left {
                 border-right: none;
-                border-bottom: 1px solid #404b58;
+                border-bottom: 1px solid #e6ecf6;
             }
             .dual-buttons,
             .auto-main-buttons {

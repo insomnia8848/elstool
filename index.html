@@ -1,167 +1,133 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>艾尔之光小工具</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    min-height: 100vh;
-    background: #1a1a2e;
-    color: #fff;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 20px;
-  }
-  /* 舞台容器：固定高度 1000px，立绘图作为背景 */
-  .stage {
-    position: relative;
-    width: 100%;
-    max-width: 900px;
-    height: 1000px;
-    background: url('/KEmaster.png') left top / auto 1000px no-repeat;
-  }
-  header {
-    position: absolute;
-    top: 30px;
-    left: 0;
-    right: 0;
-    text-align: center;
-    z-index: 5;
-    padding: 0 20px;
-  }
-  h1 {
-    font-size: 2.3rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 12px;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
-  }
-  .note {
-    font-size: 0.85rem;
-    opacity: 0.85;
-    font-weight: 300;
-    padding: 6px 14px;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    display: inline-block;
-  }
-  .grid {
-    position: absolute;
-    bottom: 20px;
-    left: 290px;
-    right: 210px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    z-index: 5;
-  }
-  .card {
-    background: rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 14px;
-    padding: 16px 22px;
-    text-decoration: none;
-    color: #fff;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    position: relative;
-    overflow: hidden;
-  }
-  /* 沿立绘右边缘斜向排列：从上到下依次向左收回，底部贴齐立绘边缘 */
-  .card:nth-child(1) { margin-left: 144px; }
-  .card:nth-child(2) { margin-left: 108px; }
-  .card:nth-child(3) { margin-left: 72px; }
-  .card:nth-child(4) { margin-left: 36px; }
-  .card:nth-child(5) { margin-left: 0; }
-  .card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    width: 4px; height: 100%;
-    background: linear-gradient(180deg, #ffd700, #ff8c00);
-    opacity: 0.85;
-  }
-  .card:hover {
-    transform: translateY(-6px) scale(1.03);
-    background: rgba(0, 0, 0, 0.55);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-  }
-  .icon img {
-    width: 2.4rem;
-    height: 2.4rem;
-    object-fit: contain;
-    display: block;
-    background: transparent;
-  }
-  .card-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-  }
-
-  /* 移动端：改为居中布局，不使用斜向排列 */
-  @media (max-width: 768px) {
-    body { padding: 0; }
-    .stage {
-      max-width: 100%;
-      height: auto;
-      min-height: 100vh;
-      background: url('/KEmaster.png') center top / cover no-repeat fixed;
-    }
-    header {
-      position: static;
-      padding: 30px 20px 10px;
-      text-align: center;
-    }
-    .grid {
-      position: static;
-      padding: 10px 20px 40px;
-      gap: 14px;
-    }
-    .card:nth-child(n) { margin-left: 0; }
-    h1 { font-size: 1.8rem; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Elstool 提供艾尔之光死龙武器与涅博隆作战服变换模拟、队伍破防计算、周常记录和冰装搭配。">
+  <meta name="theme-color" content="#f5f7fc">
+  <title>Elstool</title>
+  <link rel="icon" href="data:,">
+  <script>
+    try {
+      const prefs = JSON.parse(localStorage.getItem('elstool.hub.v1'));
+      if (prefs?.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./hub/lobby.css">
+  <script src="./projects.js" defer></script>
+  <script src="./hub/lobby.js" defer></script>
 </head>
 <body>
-  <div class="stage">
-    <header>
-      <h1>艾尔之光小工具</h1>
-      <p class="note">纯前端实现，所有数据均保存于浏览器本地</p>
-    </header>
-    <main class="grid">
-      <a class="card" href="/undead_dragon_weapon/index.html">
-        <div class="icon"><img src="/undeaddragon.png" alt="死龙模拟器"></div>
-        <div class="card-title">死龙模拟器</div>
+  <a class="skip" href="#tools">跳至工具列表</a>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="./index.html">Elstool</a>
+      <nav aria-label="工具导航">
+        <button data-page="home" aria-current="page"><i data-icon="home"></i>工具大厅</button>
+        <button data-page="favorites"><i data-icon="star"></i>我的收藏</button>
+        <button data-page="history"><i data-icon="history"></i>最近使用</button>
+      </nav>
+      <div class="bar-end">
+        <div class="drop">
+          <button class="clock" id="clock" aria-controls="reset-info" aria-expanded="false" title="周常重置时间">
+            <i data-icon="alarm"></i><span>周常重置</span>
+            <time id="remaining" aria-live="off">-- 天 --:--:--</time><i data-icon="down"></i>
+          </button>
+          <section class="pop clock-pop" id="reset-info" hidden>
+            <h2>下次周常重置</h2>
+            <strong id="reset-date"></strong>
+            <p>按每周三上午 9 点（北京时间）计算。周常记录需要手动重置。</p>
+            <a href="./weekly/index.html" data-open="weekly">打开周常记录<i data-icon="right"></i></a>
+          </section>
+        </div>
+        <span class="divider"></span>
+        <button class="icon-btn" id="theme" aria-label="切换深色模式"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="heading">
+      <div class="portrait" aria-hidden="true" hidden><img alt="" fetchpriority="high"></div>
+      <div class="hero-content">
+        <h1 id="heading" aria-label="Elstool">Els<span>tool</span></h1>
+        <div class="search" role="search">
+          <i data-icon="search"></i>
+          <input type="search" id="search" autocomplete="off" spellcheck="false" placeholder="搜索工具名称或关键词" aria-label="搜索工具名称或关键词" aria-controls="tools" aria-keyshortcuts="Control+k Meta+k /" enterkeyhint="search">
+          <kbd>Ctrl K</kbd>
+          <button id="clear" aria-label="清空搜索" class="icon-btn" hidden><i data-icon="close"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="shelf" aria-labelledby="shelf-label">
+      <div class="toolbar">
+        <h2><span id="shelf-label">全部工具</span><span id="count" aria-hidden="true"></span></h2>
+        <div class="options">
+          <button class="quiet-btn" id="clear-history" title="清空记录" hidden><i data-icon="trash"></i>清空记录</button>
+          <div class="drop">
+            <button class="quiet-btn" id="sort" aria-expanded="false" aria-controls="sort-options" title="排序方式">
+              <i data-icon="sort"></i><span>默认排序</span><i data-icon="down"></i>
+            </button>
+            <div class="pop sort-options" id="sort-options" hidden>
+              <button data-sort="default">默认排序<i data-icon="check"></i></button>
+              <button data-sort="favorite">收藏优先<i data-icon="check"></i></button>
+              <button data-sort="name">名称排序<i data-icon="check"></i></button>
+              <button data-sort="recent">最近打开<i data-icon="check"></i></button>
+            </div>
+          </div>
+          <div class="views" role="group" aria-label="切换布局">
+            <button class="icon-btn" data-layout="grid" title="卡片视图" aria-label="卡片视图"><i data-icon="grid"></i></button>
+            <button class="icon-btn" data-layout="list" title="列表视图" aria-label="列表视图"><i data-icon="list"></i></button>
+          </div>
+        </div>
+      </div>
+      <p class="sr" role="status" id="results"></p>
+      <div id="tools" tabindex="-1"></div>
+      <div id="empty" hidden>
+        <span id="empty-icon"></span><h3></h3><p></p>
+        <button class="primary" id="return-home">返回工具大厅</button>
+      </div>
+    </section>
+    <noscript>请启用 JavaScript 加载工具清单。</noscript>
+  </main>
+
+  <footer class="wrap">
+    <span><i data-icon="lock"></i><span id="storage-info">收藏和使用记录保存在当前浏览器</span></span>
+    <button id="help">使用说明</button>
+  </footer>
+
+  <template id="card-template">
+    <article class="card">
+      <a class="open">
+        <img class="tool-icon" alt="" loading="lazy" width="58" height="58">
+        <h3></h3>
+        <p></p>
+        <span class="go"></span>
       </a>
-      <a class="card" href="/nebulon_armor/index.html">
-        <div class="icon"><img src="/nebulonarmor.png" alt="涅博隆作战服模拟器"></div>
-        <div class="card-title">涅博隆作战服模拟器</div>
-      </a>
-      <a class="card" href="/team_break/index.html">
-        <div class="icon"><img src="/armorbreak.png" alt="破防计算器"></div>
-        <div class="card-title">破防计算器</div>
-      </a>
-      <a class="card" href="/weekly/index.html">
-        <div class="icon"><img src="/yincang.png" alt="周常记录"></div>
-        <div class="card-title">周常记录</div>
-      </a>
-      <a class="card" href="/ice_burner/index.html">
-        <div class="icon"><img src="/iceburner.png" alt="冰装模拟器"></div>
-        <div class="card-title">冰装模拟器</div>
-      </a>
-    </main>
-  </div>
+      <button class="favorite icon-btn"></button>
+    </article>
+  </template>
+  <dialog id="confirm" aria-labelledby="confirm-label">
+    <h2 id="confirm-label">清空最近使用？</h2>
+    <p>只会清除首页的使用记录。工具内的存档和收藏会保留。</p>
+    <form method="dialog" class="buttons">
+      <button class="secondary" value="cancel" autofocus>取消</button>
+      <button class="primary" value="ok">确定</button>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-label">
+    <div class="dialog-title">
+      <h2 id="guide-label">使用说明</h2>
+      <button class="icon-btn" data-close aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <h3>快速查找</h3>
+    <p>按 <kbd>Ctrl K</kbd> 或 <kbd>/</kbd> 搜索，按 <kbd>Enter</kbd> 打开首个结果。试试输入「洗练」「ED」或「pf」。</p>
+    <h3>收藏与排序</h3>
+    <p>点工具旁的星标即可收藏。选择「收藏优先」，常用工具会排在前面。也可以按名称或最近打开的顺序排列。</p>
+    <h3>显示与记录</h3>
+    <p>顶部可切换明暗，工具区可切换卡片和列表。偏好、收藏和最近打开的 30 个工具只保存在当前浏览器。</p>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
 </body>
 </html>

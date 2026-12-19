@@ -1237,6 +1237,145 @@ canvas#progressCircle {
     line-height: 1.55;
     white-space: pre-wrap;
 }
+/* ===== 亮色主题 ===== */
+:root {
+    --wk-bg: #f5f7fb;
+    --wk-ink: #1c2334;
+    --wk-sub: #4a5568;
+    --wk-muted: #6b778c;
+    --wk-line: #dfe6f0;
+}
+#bgLayer { background: linear-gradient(160deg, #f8fafd 0%, #eef3fa 100%); }
+body { color: var(--wk-ink); }
+.app-container {
+    background: rgba(255, 255, 255, 0.88);
+    box-shadow: 0 20px 35px rgba(31, 45, 80, 0.10), 0 0 0 1px rgba(226, 232, 242, 0.9) inset;
+}
+.editable-title {
+    color: var(--wk-ink);
+    text-shadow: none;
+    border-bottom-color: #c3cede;
+    background: rgba(236, 241, 249, 0.85);
+}
+.editable-title:hover { border-bottom-color: #4f73f8; background: #eaf1fb; }
+.title-edit { background: #fff; border-color: #b9c6da; color: var(--wk-ink); }
+.version-tag { color: #7a5200; background: #fff6e3; border-color: #e6c98a; }
+.version-btn { background: #eaf1ff !important; color: #2457a6 !important; border-color: #b9cdf5 !important; }
+.btn { background: #fff; border-color: #d5deec; color: #33405a; box-shadow: 0 4px 6px rgba(31, 45, 80, 0.08); }
+.btn:hover { background: #f1f5fc; border-color: #aab8d0; color: var(--wk-ink); }
+.btn.reset-btn { background: #fff8e8; border-color: #e4c58a; color: #7a5200; }
+.btn.reset-btn:hover { background: #ffefd2; }
+.btn.danger-btn { background: #fff0ef; border-color: #f0b6b1; color: #b42318; }
+.btn.danger-btn:hover { background: #ffe3e1; }
+.btn.plugin-btn { background: #edf4ff; border-color: #b9cdf5; color: #2457a6; }
+.btn.plugin-btn:hover { background: #dfeaff; }
+.btn.bg-btn { background: #f6effc; border-color: #d6b9ea; color: #6d3f97; }
+.btn.bg-btn:hover { background: #efe2fa; }
+.last-reset-info { background: #f1f4fa; color: #5e687e; border-color: #ccd6e5; }
+.last-reset-info b { color: #9a6410; }
+.toggle-eye-btn { background: #fff7e6; border-color: #e6c98a; color: #7a5200; }
+.toggle-eye-btn:hover { background: #ffefd2; }
+.toggle-eye-btn.active { background: #ffe8b8; border-color: #d9a520; }
+.table-wrapper { background: #fff; border-color: var(--wk-line); box-shadow: 0 1px 3px rgba(31, 45, 80, 0.06); }
+th, td { border-color: #e2e7f0; background: #fff; color: #2c3a52; }
+th { background: #f1f5fb; color: var(--wk-sub); }
+.delete-btn { background: #ffe5e3; color: #b42318; border-color: #efb2ac; box-shadow: 0 2px 4px rgba(31, 45, 80, 0.12); }
+.delete-btn:hover { background: #d92d20; color: #fff; }
+.account-header-cell { background: #eef3fb; color: var(--wk-ink); }
+.drag-handle-row, .drag-handle-col { color: #8b97aa; }
+.drag-handle-row:hover { background: #e3ebf7; color: #2457a6; }
+.drag-handle-col:hover { background: #f0e4cf; color: #7a5200; }
+.copy-number-btn-left { background: #eaf1fb; color: var(--wk-sub); box-shadow: 0 2px 3px rgba(31, 45, 80, 0.10); }
+.copy-number-btn-left:hover { background: #dce7f7; color: #2457a6; }
+.acc-inline-detail-btn { background: #fff7e6; border-color: #e6c98a; color: #8a5a00; box-shadow: 0 2px 3px rgba(31, 45, 80, 0.10); }
+.acc-inline-detail-btn:hover { background: #ffefd2; color: #6b4500; }
+tbody tr[data-account-row].drag-over-above td { box-shadow: inset 0 3px 0 0 #e0a21a; }
+tbody tr[data-account-row].drag-over-below td { box-shadow: inset 0 -3px 0 0 #e0a21a; }
+th[data-dungeon-index].drag-over-left, td[data-dungeon-col].drag-over-left { box-shadow: inset 3px 0 0 0 #e0a21a !important; }
+th[data-dungeon-index].drag-over-right, td[data-dungeon-col].drag-over-right { box-shadow: inset -3px 0 0 0 #e0a21a !important; }
+tbody tr[data-account-row].drag-src-ghost td { background: #e9eef6 !important; color: #98a3b5 !important; opacity: 0.45; }
+th[data-dungeon-index].drag-src-ghost, td[data-dungeon-col].drag-src-ghost { background: #e9eef6 !important; color: #98a3b5 !important; opacity: 0.45; }
+.drag-floating { box-shadow: 0 0 0 2px #e0a21a, 0 10px 30px rgba(31, 45, 80, 0.18); background: #fff; }
+.status-cell { text-shadow: none; }
+.status-done { background: #dcf5e7 !important; color: #166b45; }
+.status-skipped { background: #ffe3df !important; color: #b42318; }
+.status-todo { background: #f1f4fa !important; color: #5e687e; }
+.note-cell { color: #5e687e; }
+.adf-title-row { border-bottom-color: #e2e7f0; }
+.adf-title-row h3 { color: var(--wk-ink); }
+.adf-copy-btn { background: #fff7e6; border-color: #e6c98a; color: #7a5200; }
+.adf-copy-btn:hover { background: #ffefd2; }
+.adf-row label.adf-lbl { color: var(--wk-sub); }
+.adf-input, .adf-textarea { background: #fff; border-color: #c7d2e4; color: var(--wk-ink); }
+.adf-input:focus, .adf-textarea:focus { border-color: #4f73f8; box-shadow: 0 0 0 2px rgba(79, 115, 248, 0.18); background: #fff; }
+.adf-veil { background: #eef2f9 !important; border-color: #d5deec !important; }
+.adf-veil::after { color: #8b97aa; }
+.ed-cell { background: #f7f9fd; }
+.ed-btn { background: #e8eef9; color: var(--wk-sub); box-shadow: 0 2px 3px rgba(31, 45, 80, 0.10); }
+.ed-btn.disabled { background: #eef2f9; opacity: 0.45; }
+.ed-value { color: #8a5a00; }
+.ed-value input { background: #fff; border-color: #c7d2e4; color: var(--wk-ink); }
+._editing-active > .inline-edit-wrap .edit-input { color: var(--wk-ink) !important; }
+.inline-edit-wrap .edit-input { background: #fff; border-color: #a9b8cf; color: var(--wk-ink); box-shadow: 0 0 0 3px rgba(79, 115, 248, 0.15); }
+.plugin-card { background: rgba(255, 255, 255, 0.85); border-color: var(--wk-line); }
+.plugin-title { color: #5e687e; }
+.plugin-progress-btn { background: linear-gradient(135deg, #e8f8ef, #d8f2e4); border-color: #9fd6b6; color: #166b45; box-shadow: 0 4px 8px rgba(31, 45, 80, 0.10); }
+.plugin-progress-btn:hover { border-color: #6fbf8d; box-shadow: 0 6px 14px rgba(31, 45, 80, 0.16); }
+canvas#progressCircle { background: #eef3fb; box-shadow: 0 0 0 1px #dbe3f0 inset; }
+.progress-percent { color: #166b45; text-shadow: none; }
+.progress-btn-label { color: #166b45; }
+.ed-total { color: #8a5a00; background: #fff6e3; border-color: #e6c98a; box-shadow: 0 3px 0 #efd7a4; }
+.ed-total span { color: #1b7f4d; }
+.rate-label { color: var(--wk-sub); }
+.rate-btn { background: #e8eef9; color: var(--wk-sub); box-shadow: 0 2px 3px rgba(31, 45, 80, 0.10); }
+.rate-btn:hover { background: #dbe5f5; color: #2457a6; }
+#edRateInput { background: #fff; border-color: #c7d2e4; color: var(--wk-ink); }
+.rate-result { color: var(--wk-sub); }
+.rate-result span { color: #8a5a00; }
+.rate-result span:hover { background: #fff3d6; }
+.modal-overlay { background: rgba(28, 35, 52, 0.45); }
+.modal-content { background: #fff; border-color: #d5deec; box-shadow: 0 20px 40px rgba(31, 45, 80, 0.22); color: #2c3a52; }
+.modal-content h3 { color: var(--wk-ink); }
+.modal-btn { background: #eef2f9; border-color: #c9d4e6; color: #2b3448; }
+.modal-btn.confirm { background: #fff1d6; border-color: #d9a520; color: #7a5200; }
+.modal-btn.primary { background: #4f73f8; border-color: #4f73f8; color: #fff; }
+.modal-list-content { background: #fff; border-color: #d5deec; box-shadow: 0 20px 40px rgba(31, 45, 80, 0.22); color: #2c3a52; }
+.modal-list-content h3 { color: var(--wk-ink); }
+.plugin-option { border-color: #d5deec; background: #f7f9fd; }
+.plugin-option:hover { border-color: #aab8d0; background: #f1f5fc; }
+.plugin-option.drop-before::before, .plugin-option.drop-after::after { background: linear-gradient(90deg, transparent, #4f73f8, transparent); }
+.plugin-option-drag-handle { background: #e9eff9; border-color: #d3deed; }
+.drag-handle-row, .drag-handle-col, .plugin-option-drag-handle { color: #64748b !important; text-shadow: none !important; }
+.plugin-option input[type=checkbox] { accent-color: #4f73f8; }
+.plugin-option-text .name { color: var(--wk-ink); }
+.plugin-option-text .desc { color: var(--wk-muted); }
+.plugin-option.drag-src-ghost { background: #eef2f9 !important; }
+.plugin-option.drag-over-above { box-shadow: 0 -2px 0 #4f73f8 inset; }
+.plugin-option.drag-over-below { box-shadow: 0 2px 0 #4f73f8 inset; }
+.plugin-drag-floating { border-color: #b9c6da; background: rgba(255, 255, 255, 0.94); box-shadow: 0 16px 30px rgba(31, 45, 80, 0.18), 0 0 0 1px #dbe3f0 inset; }
+.weekly-cycle-btn { border-color: #d5deec; background: linear-gradient(180deg, #ffffff, #f4f8fd); color: #2c3a52; }
+.weekly-cycle-btn:hover { border-color: #9fb8e8; background: linear-gradient(180deg, #eef4ff, #e6effc); }
+.weekly-cycle-empty { color: #8b97aa; }
+.weekly-cycle-percent { color: #2457a6; }
+.weekly-cycle-name { color: var(--wk-sub); }
+.modal-chart-content { background: #fff; border-color: #a9d3bb; box-shadow: 0 20px 40px rgba(31, 45, 80, 0.22); color: #2c3a52; }
+.modal-chart-content h3 { color: #166b45; }
+.modal-chart-close { background: #eef2f9; border-color: #c9d4e6; color: #2b3448; }
+.modal-chart-close:hover { background: #e2e9f5; }
+.plugin-simple-btn { border-color: #d5deec; background: linear-gradient(180deg, #ffffff, #f4f8fd); color: #2c3a52; box-shadow: 0 4px 8px rgba(31, 45, 80, 0.10); }
+.plugin-simple-btn:hover { border-color: #9fb8e8; background: linear-gradient(180deg, #eef4ff, #e6effc); box-shadow: 0 8px 14px rgba(31, 45, 80, 0.14); }
+.impexp-square-btn { border-color: #d5deec; background: linear-gradient(180deg, #ffffff, #f4f8fd); color: #2c3a52; box-shadow: 0 4px 8px rgba(31, 45, 80, 0.10); }
+.impexp-square-btn:hover { border-color: #9fb8e8; background: linear-gradient(180deg, #eef4ff, #e6effc); box-shadow: 0 8px 14px rgba(31, 45, 80, 0.14); }
+.impexp-square-btn.impexp-export { border-color: #a9d3bb; background: linear-gradient(180deg, #f4fbf7, #eaf7f0); }
+.impexp-square-btn.impexp-export:hover { border-color: #7fc7a0; }
+.impexp-square-btn.impexp-import { border-color: #e6c98a; background: linear-gradient(180deg, #fffaf0, #fff4df); }
+.impexp-square-btn.impexp-import:hover { border-color: #d9b45e; }
+.impexp-rect-btn { border-color: #d5deec; background: linear-gradient(180deg, #ffffff, #f4f8fd); color: #2c3a52; box-shadow: 0 3px 6px rgba(31, 45, 80, 0.08); }
+.impexp-rect-btn:hover { border-color: #9fb8e8; background: linear-gradient(180deg, #eef4ff, #e6effc); }
+.version-item { border-left-color: #d9a520; background: #f8fafd; }
+.version-item .v-ver { color: #7a5200; }
+.version-item .v-time { color: #8b97aa; }
+.version-item .v-summary { color: #3b4a60; }
 </style>
 </head>
 <body>
@@ -1264,7 +1403,7 @@ canvas#progressCircle {
         <button class="btn plugin-btn" id="openPluginMgrBtn">🧩 插件</button>
         <!-- 新增：自定义背景图按钮（打开/删除 拆分：确认选图 = 打开文件，删除 = 独立按钮） -->
         <button class="btn bg-btn" id="openBgBtn">🖼️ 背景图</button>
-        <button class="btn" id="delBgBtn" style="background:#5a2e2e;border-color:#a86a6a;color:#f8d6d6;" title="删除当前使用的背景图，恢复默认渐变">🗑️ 删除背景</button>
+        <button class="btn" id="delBgBtn" style="background:#fff0ef;border-color:#f0b6b1;color:#b42318;" title="删除当前使用的背景图，恢复默认渐变">🗑️ 删除背景</button>
         <input type="file" id="bgFileInput" accept="image/*" style="display:none;">
         <!-- 上次重置时间 -->
         <div class="last-reset-info">上次重置：<b id="lastResetText">—— 未重置过 ——</b></div>
@@ -1988,10 +2127,10 @@ function drawProgressCircle(pct) {
     ctx.clearRect(0, 0, 80, 80);
     ctx.beginPath();
     ctx.arc(40, 40, 32, 0, 2 * Math.PI);
-    ctx.strokeStyle = '#3b434f'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.strokeStyle = '#dfe6f0'; ctx.lineWidth = 8; ctx.stroke();
     ctx.beginPath();
     ctx.arc(40, 40, 32, -Math.PI/2, (pct/100)*2*Math.PI - Math.PI/2);
-    ctx.strokeStyle = '#bda46b'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.strokeStyle = '#0e8a66'; ctx.lineWidth = 8; ctx.stroke();
 }
 
 function renderPluginBar() {
@@ -2122,12 +2261,12 @@ function renderDungeonBarChart(weeklyRecord) {
     const chartW = W - padL - padR;
     const chartH = H - padT - padB;
 
-    ctx.fillStyle = '#1d2026';
+    ctx.fillStyle = '#f4f7fd';
     ctx.fillRect(padL, padT, chartW, chartH);
 
     const ySteps = Math.min(6, totalAcc || 1);
-    ctx.strokeStyle = '#2e333b';
-    ctx.fillStyle = '#a8a69d';
+    ctx.strokeStyle = '#dfe6f0';
+    ctx.fillStyle = '#6b778c';
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
@@ -2141,7 +2280,7 @@ function renderDungeonBarChart(weeklyRecord) {
     }
 
     if (N === 0) {
-        ctx.fillStyle = '#a4a199';
+        ctx.fillStyle = '#8b97aa';
         ctx.font = '16px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('暂无副本', W / 2, H / 2);
@@ -2158,13 +2297,13 @@ function renderDungeonBarChart(weeklyRecord) {
         const x = padL + barGap + i * (barTotalW + barGap);
         const y = padT + chartH - barH;
         const grad = ctx.createLinearGradient(0, y, 0, padT + chartH);
-        grad.addColorStop(0, '#3fd684');
-        grad.addColorStop(1, '#1d4f3b');
+        grad.addColorStop(0, '#3ec98d');
+        grad.addColorStop(1, '#0e8a66');
         ctx.fillStyle = grad;
         const radius = Math.min(10, barTotalW / 3);
         roundRect(ctx, x, y, barTotalW, barH, radius);
         ctx.fill();
-        ctx.fillStyle = '#d8f1d9';
+        ctx.fillStyle = '#0e7a5c';
         ctx.font = 'bold 13px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
@@ -2175,7 +2314,7 @@ function renderDungeonBarChart(weeklyRecord) {
         const labelY = padT + chartH + 14;
         ctx.translate(labelX, labelY);
         if (N > 10) ctx.rotate(-Math.PI / 6);
-        ctx.fillStyle = '#bfb195';
+        ctx.fillStyle = '#4a5568';
         ctx.font = '13px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
@@ -2186,7 +2325,7 @@ function renderDungeonBarChart(weeklyRecord) {
     }
 
     ctx.save();
-    ctx.fillStyle = '#b8b4a4';
+    ctx.fillStyle = '#5e687e';
     ctx.font = '13px sans-serif';
     ctx.textAlign = 'center';
     ctx.translate(16, padT + chartH / 2);
@@ -2194,7 +2333,7 @@ function renderDungeonBarChart(weeklyRecord) {
     ctx.fillText('完成次数', 0, 0);
     ctx.restore();
 
-    ctx.fillStyle = '#d4c4a0';
+    ctx.fillStyle = '#5e687e';
     ctx.font = '12px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('账号数：' + totalAcc, padL, H - 14);
@@ -2523,7 +2662,7 @@ function openVersionModal() {
     const arr = (Array.isArray(VERSION_CHANGELOG) ? VERSION_CHANGELOG : []).slice();
     arr.sort((a, b) => new Date(b.bjTimeISO).getTime() - new Date(a.bjTimeISO).getTime());
     if (arr.length === 0) {
-        listEl.innerHTML = '<div style="text-align:center;color:#9aa4b3;padding:24px 8px;">暂无版本记录。</div>';
+        listEl.innerHTML = '<div style="text-align:center;color:#6b778c;padding:24px 8px;">暂无版本记录。</div>';
     } else {
         arr.forEach(item => {
             const div = document.createElement('div');
@@ -2839,7 +2978,7 @@ function bindEyeAndAccDetailEvents() {
             copyToClipboard(val);
             const old = copyBtn.innerText;
             copyBtn.innerText = '✓ 已复制';
-            copyBtn.style.background = '#2b613c'; copyBtn.style.color = '#d1ffdd';
+            copyBtn.style.background = '#1f8a5b'; copyBtn.style.color = '#ffffff';
             const k = 'acc_detail_copy';
             if (copyTimers[k]) clearTimeout(copyTimers[k]);
             copyTimers[k] = setTimeout(() => {
@@ -3818,7 +3957,7 @@ function init() {
             const val = acc.account || ''; if (!val) return;
             copyToClipboard(val);
             const btn = e.target; const oldText = btn.innerText;
-            btn.innerText = '✓'; btn.style.background = '#2b613c'; btn.style.color = '#d1ffdd';
+            btn.innerText = '✓'; btn.style.background = '#1f8a5b'; btn.style.color = '#ffffff';
             const k = 'copy_' + accIdx;
             if (copyTimers[k]) clearTimeout(copyTimers[k]);
             copyTimers[k] = setTimeout(() => {
