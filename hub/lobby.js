@@ -119,12 +119,18 @@
     toggleSettings();
     save();
   };
-  // 用 UTC+8 的日历时间对齐周三 09:00，倒计时使用绝对时间，切回标签页也不漂移。
+  // 周三北京时间 10:00。先取北京日期，再把边界换回 UTC 时间戳。
+  const RESET_HOUR = 10;
+  const BEIJING = 8 * 3600000;
+  function nextReset(now) {
+    const bj = new Date(now + BEIJING);
+    const date = bj.getUTCDate() + (3 - bj.getUTCDay() + 7) % 7;
+    const end = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), date, RESET_HOUR) - BEIJING;
+    return end <= now ? end + 7 * 86400000 : end;
+  }
   function updateClock() {
-    const now = Date.now(), bj = new Date(now + 8 * 3600000);
+    const now = Date.now(), end = nextReset(now);
     const pad = n => String(n).padStart(2, '0');
-    let end = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate() + (3 - bj.getUTCDay() + 7) % 7, 1);
-    if (end <= now) end += 7 * 86400000;
     const seconds = Math.ceil((end - now) / 1000);
     const day = Math.floor(seconds / 86400);
     const time = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60].map(pad).join(':');
@@ -132,8 +138,8 @@
     $('#clock').setAttribute('aria-label', '距离周常重置还有 ' + $('#remaining').textContent);
     if ($('#remaining').dateTime !== new Date(end).toISOString()) {
       $('#remaining').dateTime = new Date(end).toISOString();
-      const reset = new Date(end + 8 * 3600000);
-      $('#reset-date').textContent = (reset.getUTCMonth()+1) + ' 月 ' + reset.getUTCDate() + ' 日　周三 09:00';
+      const reset = new Date(end + BEIJING);
+      $('#reset-date').textContent = (reset.getUTCMonth()+1) + ' 月 ' + reset.getUTCDate() + ' 日　周三 ' + pad(RESET_HOUR) + ':00';
     }
   }
 

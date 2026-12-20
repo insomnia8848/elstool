@@ -45,7 +45,7 @@ const PROJECTS = [
   {
     id: 'benefit',
     name: '这个收益高吗？',
-    icon: '',
+    icon: 'benefit/icon.svg',
     accent: '#287354',
     description: '对比换装前后，估算道具收益',
     keywords: '收益计算 道具 换装 正属性 负属性 面板 压制 shouyi sy benefit'

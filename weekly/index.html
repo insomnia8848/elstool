@@ -1515,11 +1515,11 @@ canvas#progressCircle { background: #eef3fb; box-shadow: 0 0 0 1px #dbe3f0 inset
 /* ============================================================
  * 【小白提示】关键配置
  *  TITLE_DEFAULT : 默认标题
- *  WEEK_CYCLE    : 周周期分界（默认周三 09:00）
+ *  WEEK_CYCLE    : 周周期分界（默认北京时间周三 10:00）
  *  ED_MAX        : ED 上限
  * ============================================================ */
 const TITLE_DEFAULT = '周常记录';
-const WEEK_CYCLE = { weekDay: 3, hour: 9, minute: 0 }; // 周三 09:00
+const WEEK_CYCLE = { weekDay: 3, hour: 10, minute: 0 }; // 北京时间周三 10:00
 const ED_MAX = 700;
 const STORAGE_KEY = 'AbyssWeeklyTracker';
 
@@ -1744,28 +1744,22 @@ const PLUGIN_REGISTRY = [
 /* ============================================================
  *  每周记录（历史快照 & 两层弹窗）
  *  每个周期快照：{ cycleStartISO, cycleEndISO, dungeons, dungeonDoneCounts, accountCount, pct, capturedAt }
- *  - cycleStartISO：该周期起始（周三 09:00）
+ *  - cycleStartISO：该周期起始（北京时间周三 10:00）
  *  - 每次重置：写入对应的"周期"数据，同周期内多次重置覆盖
  *  - 最多 10 条，超过则删除最旧
  * ============================================================ */
 const WEEKLY_HISTORY_MAX = 10;
+const BJ_OFFSET = 8 * 3600000;
+const WEEK_MS = 7 * 86400000;
 function getCycleEnd(startDate) {
-    const d = new Date(startDate);
-    d.setDate(d.getDate() + 7);
-    d.setSeconds(d.getSeconds() - 1);
-    return d;
+    return new Date(new Date(startDate).getTime() + WEEK_MS - 1000);
 }
 function formatCycleName(startDate) {
-    const s = new Date(startDate);
-    const e = getCycleEnd(s);
-    const pad = (n) => (n < 10 ? '0' + n : '' + n);
-    // 周期2026.8.26~2026.9.2（去掉月份/日期前导0，保持和用户需求一致的格式）
-    return `周期${s.getFullYear()}.${s.getMonth()+1}.${s.getDate()}~${e.getFullYear()}.${e.getMonth()+1}.${e.getDate()}`;
+    return '周期' + makeCycleKey(startDate).replaceAll('-', '.') + '~' + makeCycleKey(getCycleEnd(startDate)).replaceAll('-', '.');
 }
 function makeCycleKey(startDate) {
-    // 以周起始 00:00 UTC-like 本地日戳字符串作为去重 key（不丢失秒级在同一天就不会产生多条）
-    const s = new Date(startDate);
-    return `${s.getFullYear()}-${s.getMonth()+1}-${s.getDate()}`;
+    const bj = new Date(new Date(startDate).getTime() + BJ_OFFSET);
+    return [bj.getUTCFullYear(), bj.getUTCMonth() + 1, bj.getUTCDate()].join('-');
 }
 function snapshotCurrentWeek() {
     const stats = getProgressStats(); // {pct, totalValid, done, totalED}
@@ -1800,14 +1794,16 @@ function recordWeeklyOnReset() {
     const nowTs = Date.now();
     const curStart = getCycleStart(nowTs); // 当前周期起始
     const curStartTs = curStart.getTime();
-    const prevStartTs = curStartTs - 7 * 24 * 3600 * 1000;
+    const prevStartTs = curStartTs - WEEK_MS;
     const inFirst24h = (nowTs - curStartTs) <= 24 * 3600 * 1000;
 
     if (!Array.isArray(appData.weeklyRecords)) appData.weeklyRecords = [];
     const list = appData.weeklyRecords;
 
     // 判断上一个周期是否已有记录
-    const hasPrev = list.some(r => Math.abs(new Date(r.cycleStartISO).getTime() - prevStartTs) < 60000);
+    // 旧存档的分界为 9 点，按周三日期比较，避免重复补记并覆盖上周快照。
+    const prevKey = makeCycleKey(prevStartTs);
+    const hasPrev = list.some(r => r.cycleKey === prevKey || makeCycleKey(r.cycleStartISO) === prevKey);
 
     // 决定写入哪个周期
     let targetStartTs;
@@ -1829,7 +1825,7 @@ function recordWeeklyOnReset() {
         capturedAt: new Date(nowTs).toISOString()
     };
 
-    const idx = list.findIndex(r => r.cycleKey === targetKey);
+    const idx = list.findIndex(r => r.cycleKey === targetKey || makeCycleKey(r.cycleStartISO) === targetKey);
     if (idx >= 0) list[idx] = record;
     else list.push(record);
 
@@ -1982,16 +1978,13 @@ function normalizeStatesSize() {
 }
 
 /* ---------- 周周期工具 ---------- */
-function getCycleStart(date) {
-    const d = new Date(date || Date.now());
-    const today = new Date(d.getFullYear(), d.getMonth(), d.getDate(), WEEK_CYCLE.hour, WEEK_CYCLE.minute, 0, 0);
-    let day = today.getDay();
-    let diff = day - WEEK_CYCLE.weekDay;
-    if (diff < 0) diff += 7;
-    let start = new Date(today);
-    start.setDate(today.getDate() - diff);
-    if (start.getTime() > d.getTime()) start.setDate(start.getDate() - 7);
-    return start;
+function getCycleStart(date = Date.now()) {
+    const now = new Date(date).getTime();
+    const bj = new Date(now + BJ_OFFSET);
+    const diff = (bj.getUTCDay() - WEEK_CYCLE.weekDay + 7) % 7;
+    const start = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), bj.getUTCDate() - diff,
+        WEEK_CYCLE.hour, WEEK_CYCLE.minute) - BJ_OFFSET;
+    return new Date(start > now ? start - WEEK_MS : start);
 }
 
 /* ---------- 格式化上次重置时间 ---------- */

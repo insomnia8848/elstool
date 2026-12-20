@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>道具收益</title>
+  <defs>
+    <linearGradient id="coin" x2="0.35" y2="1">
+      <stop stop-color="#fff5a3"/>
+      <stop offset="1" stop-color="#ffad24"/>
+    </linearGradient>
+    <path id="rise" d="M8 49 25 32l8 7 13-14-6-5 20-3-1 20-6-5-19 20-9-8-11 11Z"/>
+  </defs>
+  <g stroke-linejoin="round">
+    <circle cx="26" cy="31" r="22" fill="#e99116" stroke="#85471c" stroke-width="2.5"/>
+    <circle cx="26" cy="27" r="22" fill="url(#coin)" stroke="#85471c" stroke-width="2.5"/>
+    <circle cx="26" cy="27" r="16" fill="#ffbf31" stroke="#d47b13" stroke-width="2"/>
+    <path d="M13 30a13.5 13.5 0 0 1 20-15" fill="none" stroke="#fff39a" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="m26 16 7 9-7 9-7-9Z" fill="#d37a12"/>
+    <path d="m26 16 7 9h-7Z" fill="#fff3ac"/>
+    <use href="#rise" fill="none" stroke="#fffdf2" stroke-width="5"/>
+    <use href="#rise" fill="#39df8f" stroke="#064939" stroke-width="2.6"/>
+    <path d="m12 49 13-13 8 7 17-18" stroke="#b6ffc4" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>
