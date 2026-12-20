@@ -41,6 +41,14 @@ const PROJECTS = [
     accent: '#087aa7',
     description: '自由搭配冰装，对比属性差异',
     keywords: '时装 套装 面板 冰机 魔法石 装备库 bz bingzhuang ice burner'
+  },
+  {
+    id: 'benefit',
+    name: '这个收益高吗？',
+    icon: '',
+    accent: '#287354',
+    description: '对比换装前后，估算道具收益',
+    keywords: '收益计算 道具 换装 正属性 负属性 面板 压制 shouyi sy benefit'
   }
 ];
 

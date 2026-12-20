@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>这个收益高吗？</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f4ee;
+      --surface: #fff;
+      --ink: #172f25;
+      --muted: #626b64;
+      --line: #dddfd6;
+      --field-line: #bcc2b9;
+      --well: #ebede8;
+      --accent: #d9fa79;
+      --result: #142c22;
+      --focus: #387855;
+      --result-bar-height: 76px;
+      font: 16px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--background);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, p { margin: 0; }
+    h1 { margin-bottom: 22px; font-size: clamp(1.875rem, 4vw, 2.75rem); line-height: 1.14; font-weight: 800; }
+    h2 { margin-bottom: 16px; font-size: 1.375rem; line-height: 1.25; font-weight: 750; }
+    input, select, button { color: inherit; font: inherit; }
+    button, select { cursor: pointer; }
+
+    .page { max-width: 1264px; margin-inline: auto; padding: 28px 25px 36px; }
+    .layout { display: grid; grid-template-areas: "setup rail"; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 22px; align-items: start; }
+    .setup { grid-area: setup; display: grid; grid-template-areas: "panel" "settings"; gap: 14px; min-width: 0; }
+    .rail { grid-area: rail; display: grid; gap: 18px; min-width: 0; }
+    .panel { grid-area: panel; }
+    .card { min-width: 0; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+
+    .result {
+      border-radius: 16px;
+      padding: 18px 22px 20px;
+      color: #f6faf3;
+      background: var(--result);
+    }
+    .result-label { font-size: 1.0625rem; font-weight: 700; }
+    .result-note { margin-inline-start: .35rem; color: #d6e4da; font-size: .75rem; font-weight: 400; }
+    .result-value {
+      display: block;
+      margin-top: 5px;
+      color: var(--accent);
+      font-size: clamp(2.75rem, 6.4vw, 5rem);
+      line-height: 1;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 10px; }
+    .panel-header h2 { margin: 0; }
+    .name-switch { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; color: var(--muted); font-size: .8125rem; }
+    .name-switch input {
+      appearance: none;
+      width: 34px;
+      height: 20px;
+      margin: 0;
+      border-radius: 12px;
+      background: #9ca99e;
+      cursor: pointer;
+    }
+    .name-switch input::before {
+      content: "";
+      display: block;
+      width: 14px;
+      height: 14px;
+      margin: 3px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+    .name-switch input:checked { background: var(--focus); }
+    .name-switch input:checked::before { transform: translateX(14px); }
+    .panel-fields { display: grid; gap: 8px; }
+    .stat-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .stat-group:not(:last-child) { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+    .stat-group legend { padding: 0; margin-bottom: 4px; color: var(--muted); font-size: .8125rem; font-weight: 750; }
+    .stat-group-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+    .panel-field { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; align-items: center; gap: 8px; min-width: 0; }
+    .field-label { font-size: .875rem; line-height: 1.35; font-weight: 650; overflow-wrap: anywhere; }
+    .number { position: relative; display: block; min-width: 0; }
+    .number input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      border: 1px solid var(--field-line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .number input { padding: 7px 28px 7px 9px; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .panel-field input { min-height: 34px; padding-block: 4px; }
+    .unit { position: absolute; inset-inline-end: 10px; inset-block-start: 50%; transform: translateY(-50%); color: var(--muted); font-size: .875rem; pointer-events: none; }
+    .item-card { container-type: inline-size; }
+    .item-group + .item-group { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+    .item-group h3 { margin: 0 0 7px; font-size: .875rem; }
+    .item-group[data-sign="-1"] h3 { color: #a13d31; }
+
+    .item-rows { display: grid; gap: 7px; }
+    .item-row { display: grid; grid-template-areas: "attribute number steppers remove"; grid-template-columns: minmax(0, 1fr) minmax(76px, .55fr) auto 36px; gap: 6px; align-items: center; }
+    .item-row > .number { grid-area: number; }
+    .item-row input { min-height: 40px; padding-inline-start: 18px; }
+    .item-sign { position: absolute; inset-inline-start: 7px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: .8125rem; }
+    .item-attribute { grid-area: attribute; position: relative; min-width: 0; padding: 6px 22px 6px 8px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-attribute::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: 9px;
+      inset-block-start: calc(50% - 5px);
+      width: 6px;
+      height: 6px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+    .action {
+      min-height: 44px;
+      border: 1px solid var(--field-line);
+      border-radius: 8px;
+      background: var(--surface);
+      font-weight: 650;
+    }
+    .add-row { width: 100%; }
+    .item-rows:not(:empty) + .add-row { margin-top: 10px; }
+    .add-row span { display: inline-block; margin-inline-end: 4px; }
+    .remove-row { grid-area: remove; padding: 0; font-size: 1.4rem; line-height: 1; }
+    .item-attribute, .remove-row { min-height: 40px; }
+    .steppers { grid-area: steppers; display: flex; gap: 5px; }
+    .stepper { display: flex; align-items: center; gap: 1px; border: 1px solid var(--line); border-radius: 8px; padding: 1px; }
+    .stepper span { min-width: 1em; font-size: .75rem; text-align: center; color: var(--muted); }
+    .stepper button { border: 0; border-radius: 5px; background: var(--surface); width: 24px; min-height: 36px; padding: 0; font-weight: 700; }
+
+    .settings { grid-area: settings; display: grid; gap: 7px; }
+    .setting { display: grid; grid-template-columns: minmax(5rem, .95fr) minmax(0, 1.9fr); gap: 10px; align-items: center; }
+    .setting-name { font-weight: 700; font-size: .9375rem; }
+    .segments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 8px; background: var(--well); }
+    .segment { position: relative; display: grid; min-width: 0; cursor: pointer; }
+    .segment input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .segment span { display: grid; place-content: center; min-height: 44px; padding: 4px; border: 1px solid transparent; border-radius: 8px; text-align: center; font-size: .875rem; font-weight: 650; line-height: 1.25; }
+    .segment input:checked + span { background: var(--accent); }
+    .setting .number { width: min(100%, 7rem); }
+    #suppression { appearance: textfield; }
+    #suppression::-webkit-inner-spin-button, #suppression::-webkit-outer-spin-button { appearance: none; margin: 0; }
+    .number input:focus-visible, .action:focus-visible, .stepper button:focus-visible, .name-switch input:focus-visible, .segment input:focus-visible + span {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) { .action:hover, .stepper button:hover { background: var(--background); } }
+
+    .attribute-picker {
+      position: fixed;
+      inset: auto;
+      top: var(--picker-y, 50%);
+      left: var(--picker-x, 50%);
+      transform: translate(-50%, -50%);
+      width: min(35rem, calc(100% - 24px));
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      margin: 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 12px 36px #142c2238;
+    }
+    .attribute-picker::backdrop { background: #142c2226; }
+    .attribute-picker h2 { margin: 0 0 10px; font-size: 1rem; }
+    .stat-choice { min-height: 34px; padding: 4px 8px; text-align: left; font-size: .8125rem; line-height: 1.3; }
+    .stat-choice[aria-pressed="true"] { background: var(--accent); }
+    .algorithm { margin-top: 14px; }
+    .algorithm summary { width: fit-content; font-weight: 750; cursor: pointer; }
+    .algorithm p, .algorithm ul { margin-block: 9px 0; }
+    .algorithm ul { padding-inline-start: 1.25rem; }
+    .audit { overflow-x: auto; margin-top: 12px; }
+    .audit table { width: 100%; border-collapse: collapse; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+    .audit th, .audit td { padding: 5px 7px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: right; }
+    .audit th:first-child { text-align: left; }
+
+    @container (max-width: 365px) {
+      .item-row { grid-template-areas: "attribute number remove" "steppers steppers steppers"; grid-template-columns: minmax(0, 1fr) minmax(76px, .6fr) 36px; gap: 4px 6px; }
+      .steppers { justify-self: end; }
+      .stepper button { width: 32px; }
+    }
+
+    @media (max-width: 800px) {
+      html { scroll-padding-bottom: calc(var(--result-bar-height) + env(safe-area-inset-bottom)); }
+      .page { padding: 18px max(14px, env(safe-area-inset-right)) calc(var(--result-bar-height) + 14px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+      h1 { margin-bottom: 16px; }
+      h2 { margin-bottom: 13px; font-size: 1.25rem; }
+      .layout { grid-template-areas: "rail" "settings" "panel"; grid-template-columns: minmax(0, 1fr); }
+      .setup { display: contents; }
+      .layout, .rail { gap: 14px; }
+      .card { padding: 14px; }
+      .settings { gap: 0; }
+      .setting { padding-block: 7px; }
+      .setting + .setting { border-top: 1px solid var(--line); }
+      .setting:first-child { padding-top: 0; }
+      .setting:last-child { padding-bottom: 0; }
+      .result {
+        position: fixed;
+        z-index: 1;
+        inset: auto 0 0;
+        min-height: var(--result-bar-height);
+        padding: 11px max(16px, env(safe-area-inset-right)) calc(11px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        border-radius: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .result-value { margin: 0; font-size: clamp(1.65rem, 8vw, 2.6rem); text-align: right; }
+      .result-label { flex: 0 1 auto; min-width: 0; font-size: 1rem; }
+      .result-note { display: block; margin-inline-start: 0; line-height: 1.3; }
+      .attribute-picker { top: 50%; left: 50%; }
+    }
+
+    @media (max-width: 520px) {
+      .stat-group-fields { column-gap: 10px; }
+      .stat-choice.full-width { grid-column: 1 / -1; }
+      .panel-field { grid-template-columns: minmax(0, 1fr) 4rem; gap: 4px; }
+      .panel-field.full-width { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 5.5rem; }
+      .field-label { font-size: .8125rem; }
+      .panel-field input { min-height: 36px; padding-inline: 4px 19px; }
+      .panel-field .unit { inset-inline-end: 5px; font-size: .75rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>这个收益高吗？</h1>
+    <div class="layout">
+      <div class="rail">
+        <div class="result">
+          <p class="result-label"><span id="result-label">这个道具的收益</span><small class="result-note" id="result-note">仅供参考，以游戏内实际结果为准</small></p>
+          <output class="result-value" id="result-value" aria-labelledby="result-label" aria-describedby="result-note">0.00%</output>
+        </div>
+
+        <section class="card item-card" aria-labelledby="item-title">
+          <h2 id="item-title">这个道具</h2>
+          <section class="item-group" data-sign="1" aria-labelledby="positive-title">
+            <h3 id="positive-title">正属性</h3>
+            <div class="item-rows"></div>
+            <button class="action add-row" type="button" aria-label="添加正属性"><span aria-hidden="true">＋</span>添加属性</button>
+          </section>
+          <section class="item-group" data-sign="-1" aria-labelledby="negative-title">
+            <h3 id="negative-title">负属性</h3>
+            <div class="item-rows"></div>
+            <button class="action add-row" type="button" aria-label="添加负属性"><span aria-hidden="true">＋</span>添加属性</button>
+          </section>
+        </section>
+      </div>
+
+      <div class="setup">
+        <div class="card settings" id="settings">
+          <label class="setting" for="suppression">
+            <span class="setting-name">压制</span>
+            <span class="number">
+              <input id="suppression" type="number" value="95" min="0" max="99" step="1" inputmode="numeric" title="计算上限 99%">
+              <span class="unit" aria-hidden="true">%</span>
+            </span>
+          </label>
+          <div class="setting">
+            <span class="setting-name" id="hp-label">强者与弱者</span>
+            <div class="segments" role="radiogroup" aria-labelledby="hp-label">
+              <label class="segment"><input type="radio" name="hp" value="average" checked><span>平均</span></label>
+              <label class="segment"><input type="radio" name="hp" value="highest"><span>取高</span></label>
+            </div>
+          </div>
+          <div class="setting">
+            <span class="setting-name" id="target-label">攻击单位</span>
+            <div class="segments" role="radiogroup" aria-labelledby="target-label">
+              <label class="segment"><input type="radio" name="target" value="boss" checked><span>BOSS</span></label>
+              <label class="segment"><input type="radio" name="target" value="other"><span>非BOSS</span></label>
+            </div>
+          </div>
+        </div>
+
+        <section class="card panel" aria-labelledby="panel-title">
+          <div class="panel-header">
+            <h2 id="panel-title">面板属性</h2>
+            <label class="name-switch"><input type="checkbox" role="switch" id="abbreviate">属性名称缩写</label>
+          </div>
+          <div class="panel-fields" id="panel-fields"></div>
+        </section>
+      </div>
+    </div>
+
+    <details class="card algorithm">
+      <summary>算法详情</summary>
+      <p>道具变化 = 同一属性的正属性合计 − 负属性合计。换装前用面板输入值，换装后用面板输入值 + 道具变化，两边各自应用属性上下限。适应力与两极化的计算上限均为 60%，暴击伤害下限为 150%。</p>
+      <p>总倍率为以下各项相乘，单项倍率最低按 0 计算。</p>
+      <ul>
+        <li>环境倍率 =（100 − 压制 + 适应力 + 超适应力）÷ 100</li>
+        <li>攻击力、两极化、持续伤害、百增、所有技能伤害各用 1 + 属性值 ÷ 100</li>
+        <li>暴击伤害倍率 = 暴击伤害 ÷ 100。暴击率与极大化固定满值，极大化倍率在换装前后抵消</li>
+        <li>BOSS 模式使用 1 + BOSS 伤害 ÷ 100，非 BOSS 模式使用 1</li>
+        <li>强者与弱者按选项取平均值或较高值，再算 1 + 取值 ÷ 100</li>
+        <li>P2 与 P3 取较高值，再算 1 + 取值 ÷ 100</li>
+      </ul>
+      <p>收益 =（换装后总倍率 ÷ 换装前总倍率 − 1）× 100%。换装前总倍率为 0 时显示「—」。</p>
+      <div class="audit">
+        <table>
+          <thead><tr><th scope="col">属性</th><th scope="col">面板输入</th><th scope="col">道具变化</th><th scope="col">换装前</th><th scope="col">换装后</th></tr></thead>
+          <tbody id="audit-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <dialog class="attribute-picker" id="attribute-picker" aria-labelledby="picker-title">
+    <h2 id="picker-title">选择属性</h2>
+    <div class="panel-fields" id="picker-groups"></div>
+  </dialog>
+
+  <template id="stat-group-template">
+    <fieldset class="stat-group">
+      <legend></legend>
+      <div class="stat-group-fields"></div>
+    </fieldset>
+  </template>
+
+  <template id="panel-field-template">
+    <label class="panel-field">
+      <span class="field-label"></span>
+      <span class="number">
+        <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+        <span class="unit" aria-hidden="true">%</span>
+      </span>
+    </label>
+  </template>
+
+  <template id="item-row-template">
+    <div class="item-row">
+      <button class="action item-attribute" type="button" aria-haspopup="dialog" aria-controls="attribute-picker"></button>
+      <div class="number">
+        <span class="item-sign" aria-hidden="true"></span>
+        <input type="text" inputmode="decimal" aria-label="道具属性数值" autocomplete="off" spellcheck="false" enterkeyhint="done">
+        <span class="unit" aria-hidden="true">%</span>
+      </div>
+      <div class="steppers">
+        <div class="stepper" role="group" aria-label="步长 0.1%">
+          <button type="button" data-step="-0.1" aria-label="减少 0.1%">−</button><span aria-hidden="true">0.1</span><button type="button" data-step="0.1" aria-label="增加 0.1%">+</button>
+        </div>
+        <div class="stepper" role="group" aria-label="步长 1%">
+          <button type="button" data-step="-1" aria-label="减少 1%">−</button><span aria-hidden="true">1</span><button type="button" data-step="1" aria-label="增加 1%">+</button>
+        </div>
+      </div>
+      <button class="action remove-row" type="button" aria-label="移除属性">×</button>
+    </div>
+  </template>
+
+  <script>
+    const statGroups = [
+      {
+        label: '基本属性',
+        stats: [
+          { id: 'atk', label: '攻击力' },
+          { id: 'adapt', label: '适应力', short: '适应', max: 60 },
+          { id: 'super_adapt', label: '超适应力', short: '超适应' },
+        ],
+      },
+      {
+        label: '攻击',
+        stats: [
+          { id: 'crit_dmg', label: '暴击伤害', short: '爆伤', min: 150 },
+          { id: 'polarize', label: '两极化', short: '攻被', max: 60 },
+          { id: 'boss_dmg', label: '给BOSS怪物造成的伤害增加', short: '王伤' },
+          { id: 'dot_dmg', label: '攻击造成持续伤害', short: '流血' },
+          { id: 'high_hp_dmg', label: '攻击HP50%以上的敌人伤害增加', short: '强者', fullWidth: true },
+          { id: 'low_hp_dmg', label: '攻击HP50%以下的敌人伤害增加', short: '弱者', fullWidth: true },
+          { id: 'hp100_dmg', label: '攻击HP100%以下的敌人伤害增加', short: '百增', fullWidth: true },
+        ],
+      },
+      {
+        label: '技能',
+        stats: [
+          { id: 'p2_skill_dmg', label: '强烈的技能伤害增加', short: 'P2' },
+          { id: 'p3_skill_dmg', label: '超越的技能伤害增加', short: 'P3' },
+          { id: 'all_skill_dmg', label: '所有技能伤害增加', short: '全技' },
+        ],
+      },
+    ];
+    const stats = statGroups.flatMap(group => group.stats);
+    const statsById = new Map(stats.map(stat => [stat.id, stat]));
+
+    const storageKey = '这个收益高吗.settings.v1';
+    const panelFields = document.querySelector('#panel-fields');
+    const itemGroups = Array.from(document.querySelectorAll('.item-group'));
+    const settings = document.querySelector('#settings');
+    const suppression = document.querySelector('#suppression');
+    const abbreviate = document.querySelector('#abbreviate');
+    const picker = document.querySelector('#attribute-picker');
+    const pickerGroups = document.querySelector('#picker-groups');
+    const auditRows = document.querySelector('#audit-rows');
+    const auditValues = new Map();
+    const groupTemplate = document.querySelector('#stat-group-template');
+    const panelTemplate = document.querySelector('#panel-field-template');
+    const itemTemplate = document.querySelector('#item-row-template');
+    const result = document.querySelector('#result-value');
+    let pickerTrigger;
+    const numberFormat = new Intl.NumberFormat('zh-CN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      signDisplay: 'exceptZero',
+    });
+    const attributeFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+
+    function roundAttribute(value) {
+      const magnitude = Math.abs(value);
+      if (magnitude >= Number.MAX_SAFE_INTEGER / 100) return value;
+      return Math.sign(value) * Math.round((magnitude + magnitude * Number.EPSILON) * 100) / 100;
+    }
+
+    function parseValue(text) {
+      const normalized = text.normalize('NFKC').trim().replace('−', '-');
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(normalized)) return null;
+      const value = Number(normalized);
+      return Number.isFinite(value) ? roundAttribute(value) : null;
+    }
+
+    function limitStat(value, { min = -Infinity, max = Infinity }) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function panelInput(stat) {
+      const value = parseValue(document.getElementById(stat.id).value);
+      return stat.min === undefined ? value : Math.max(stat.min, value ?? stat.min);
+    }
+
+    function limitSuppression(value) {
+      return Number.isFinite(value) ? Math.min(99, Math.max(0, Math.round(value))) : 95;
+    }
+
+    function damageFactors(panel, choices) {
+      const hpDamage = choices.hp === 'highest'
+        ? Math.max(panel.high_hp_dmg, panel.low_hp_dmg)
+        : panel.high_hp_dmg / 2 + panel.low_hp_dmg / 2;
+
+      return [
+        roundAttribute(100 - choices.suppression + panel.adapt + panel.super_adapt) / 100,
+        1 + panel.atk / 100,
+        panel.crit_dmg / 100,
+        1 + panel.polarize / 100,
+        choices.target === 'boss' ? 1 + panel.boss_dmg / 100 : 1,
+        1 + panel.dot_dmg / 100,
+        1 + hpDamage / 100,
+        1 + panel.hp100_dmg / 100,
+        1 + panel.all_skill_dmg / 100,
+        1 + Math.max(panel.p2_skill_dmg, panel.p3_skill_dmg) / 100,
+      ].map(factor => Math.max(0, factor));
+    }
+
+    function selectedSettings() {
+      const choices = Object.fromEntries(Array.from(settings.querySelectorAll('input:checked'), radio => [radio.name, radio.value]));
+      choices.suppression = limitSuppression(suppression.valueAsNumber);
+      choices.abbreviate = abbreviate.checked;
+      return choices;
+    }
+
+    function updateResult() {
+      const panel = {};
+      const item = {};
+      const equipped = {};
+      for (const group of itemGroups) {
+        const sign = Number(group.dataset.sign);
+        for (const row of group.querySelectorAll('.item-row')) {
+          const id = row.querySelector('.item-attribute').dataset.statLabel;
+          const amount = parseValue(row.querySelector('input').value) ?? 0;
+          item[id] = (item[id] ?? 0) + amount * sign;
+        }
+      }
+      for (const stat of stats) {
+        const value = panelInput(stat) ?? 0;
+        const change = roundAttribute(item[stat.id] ?? 0);
+        panel[stat.id] = limitStat(value, stat);
+        equipped[stat.id] = limitStat(roundAttribute(value + change), stat);
+        const cells = auditValues.get(stat.id);
+        cells[0].textContent = attributeFormat.format(value) + '%';
+        cells[1].textContent = (change > 0 ? '+' : '') + attributeFormat.format(change) + '%';
+        cells[2].textContent = attributeFormat.format(panel[stat.id]) + '%';
+        cells[3].textContent = attributeFormat.format(equipped[stat.id]) + '%';
+      }
+
+      const choices = selectedSettings();
+      const before = damageFactors(panel, choices);
+      if (before.includes(0)) {
+        result.value = '—';
+        return;
+      }
+      const after = damageFactors(equipped, choices);
+      // The quotient of the total multipliers is the product of their factor ratios.
+      const ratio = after.includes(0)
+        ? 0
+        : after.reduce((product, factor, index) => product * (factor / before[index]), 1);
+      result.value = `${numberFormat.format((ratio - 1) * 100)}%`;
+    }
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) ?? {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState() {
+      const panel = Object.fromEntries(stats.map(stat => [stat.id, panelInput(stat)]));
+      const rows = itemGroups.flatMap(group => Array.from(group.querySelectorAll('.item-attribute'), button => ({
+        id: button.dataset.statLabel,
+        sign: Number(group.dataset.sign),
+      })));
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ panel, settings: selectedSettings(), rows }));
+      } catch {
+        // The calculator can still run if browser storage is unavailable.
+      }
+    }
+
+    function setAttributeName(element, id) {
+      const stat = statsById.get(id);
+      element.dataset.statLabel = id;
+      element.textContent = abbreviate.checked && stat.short ? stat.short : stat.label;
+      if (element.classList.contains('item-attribute')) element.title = stat.label;
+    }
+
+    function positionPicker() {
+      const anchor = pickerTrigger.getBoundingClientRect();
+      const bounds = picker.getBoundingClientRect();
+      const center = (value, size, viewport) => {
+        const margin = size / 2 + 12;
+        return Math.min(viewport - margin, Math.max(margin, value));
+      };
+      picker.style.setProperty('--picker-x', center(anchor.left + anchor.width / 2, bounds.width, document.documentElement.clientWidth) + 'px');
+      picker.style.setProperty('--picker-y', center(anchor.top + anchor.height / 2, bounds.height, document.documentElement.clientHeight) + 'px');
+    }
+
+    function openPicker(button) {
+      pickerTrigger = button;
+      for (const choice of pickerGroups.querySelectorAll('.stat-choice')) {
+        choice.setAttribute('aria-pressed', choice.dataset.statLabel === button.dataset.statLabel);
+      }
+      picker.showModal();
+      positionPicker();
+      pickerGroups.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
+
+    function addItemRow(group, id) {
+      const row = itemTemplate.content.firstElementChild.cloneNode(true);
+      const button = row.querySelector('.item-attribute');
+      const input = row.querySelector('input');
+      const addButton = group.querySelector('.add-row');
+      let lastValue = '';
+      setAttributeName(button, id);
+      row.querySelector('.item-sign').textContent = group.dataset.sign === '-1' ? '−' : '+';
+      button.addEventListener('click', () => openPicker(button));
+
+      input.addEventListener('input', () => {
+        const text = input.value.normalize('NFKC').trim().replace(/^[+−-]/, '');
+        const amount = parseValue(text);
+        if (text === '' || text === '.') {
+          lastValue = text;
+        } else if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) && amount !== null) {
+          lastValue = /\.\d{3}/.test(text) ? String(amount) : text;
+        }
+        if (input.value !== lastValue) input.value = lastValue;
+        updateResult();
+      });
+      input.addEventListener('blur', () => {
+        lastValue = String(parseValue(input.value) ?? '');
+        input.value = lastValue;
+      });
+      for (const step of row.querySelectorAll('[data-step]')) {
+        step.addEventListener('click', () => {
+          const amount = parseValue(input.value) ?? 0;
+          lastValue = String(Math.max(0, roundAttribute(amount + Number(step.dataset.step))));
+          input.value = lastValue;
+          updateResult();
+        });
+      }
+
+      row.querySelector('.remove-row').addEventListener('click', () => {
+        const next = row.nextElementSibling ?? row.previousElementSibling;
+        row.remove();
+        (next?.querySelector('.item-attribute') ?? addButton).focus();
+        updateAndSave();
+      });
+      group.querySelector('.item-rows').append(row);
+      return button;
+    }
+
+    const saved = loadState();
+    suppression.value = limitSuppression(saved.settings?.suppression);
+    abbreviate.checked = saved.settings?.abbreviate === true;
+    for (const group of statGroups) {
+      const section = groupTemplate.content.firstElementChild.cloneNode(true);
+      section.querySelector('legend').textContent = group.label;
+      const pickerSection = section.cloneNode(true);
+      const fields = section.querySelector('.stat-group-fields');
+      const options = pickerSection.querySelector('.stat-group-fields');
+      for (const stat of group.stats) {
+        const field = panelTemplate.content.firstElementChild.cloneNode(true);
+        const input = field.querySelector('input');
+        const value = saved.panel?.[stat.id];
+        setAttributeName(field.querySelector('.field-label'), stat.id);
+        field.title = '计算上限 ' + (stat.max === undefined ? '无' : stat.max + '%');
+        if (stat.min !== undefined) field.title += '，最低 ' + stat.min + '%';
+        if (stat.fullWidth) field.classList.add('full-width');
+        input.id = stat.id;
+        const initial = Number.isFinite(value) ? roundAttribute(value) : stat.min ?? 0;
+        input.value = value === null && stat.min === undefined ? '' : Math.max(stat.min ?? -Infinity, initial);
+        fields.append(field);
+
+        const choice = document.createElement('button');
+        choice.type = 'button';
+        choice.className = 'action stat-choice';
+        if (stat.fullWidth) choice.classList.add('full-width');
+        setAttributeName(choice, stat.id);
+        options.append(choice);
+
+        const auditRow = auditRows.insertRow();
+        const label = document.createElement('th');
+        label.scope = 'row';
+        setAttributeName(label, stat.id);
+        auditRow.append(label);
+        auditValues.set(stat.id, Array.from({ length: 4 }, () => auditRow.insertCell()));
+      }
+      panelFields.append(section);
+      pickerGroups.append(pickerSection);
+    }
+    for (const radio of settings.querySelectorAll('input')) {
+      if (saved.settings?.[radio.name] === radio.value) radio.checked = true;
+    }
+    const savedRows = Array.isArray(saved.rows) ? saved.rows : ['atk'];
+    for (const row of savedRows) {
+      const id = typeof row === 'string' ? row : row?.id;
+      const sign = row?.sign === -1 ? '-1' : '1';
+      if (statsById.has(id)) addItemRow(itemGroups.find(group => group.dataset.sign === sign), id);
+    }
+
+    function updateAndSave() {
+      updateResult();
+      saveState();
+    }
+
+    panelFields.addEventListener('input', updateAndSave);
+    panelFields.addEventListener('focusout', event => {
+      const stat = statsById.get(event.target.id);
+      if (!stat) return;
+      event.target.value = panelInput(stat) ?? '';
+      updateAndSave();
+    });
+    suppression.addEventListener('input', updateAndSave);
+    settings.addEventListener('change', () => {
+      suppression.value = limitSuppression(suppression.valueAsNumber);
+      updateAndSave();
+    });
+    abbreviate.addEventListener('change', () => {
+      for (const element of document.querySelectorAll('[data-stat-label]')) {
+        setAttributeName(element, element.dataset.statLabel);
+      }
+      saveState();
+    });
+    for (const group of itemGroups) {
+      group.querySelector('.add-row').addEventListener('click', () => {
+        addItemRow(group, 'atk').focus();
+        updateAndSave();
+      });
+    }
+    picker.addEventListener('click', event => {
+      const choice = event.target.closest('.stat-choice');
+      if (choice) {
+        setAttributeName(pickerTrigger, choice.dataset.statLabel);
+        picker.close();
+        updateAndSave();
+        return;
+      }
+      if (event.target === picker) {
+        const bounds = picker.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+          picker.close();
+        }
+      }
+    });
+    picker.addEventListener('focusout', event => {
+      if (picker.open && event.relatedTarget && !picker.contains(event.relatedTarget)) picker.close();
+    });
+    window.addEventListener('blur', () => {
+      if (picker.open) picker.close();
+    });
+    window.addEventListener('resize', () => {
+      if (picker.open) positionPicker();
+    });
+    updateResult();
+  </script>
+</body>
+</html>

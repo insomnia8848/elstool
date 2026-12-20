@@ -69,6 +69,23 @@
             color: #1c2334;
         }
 
+        /* 标题 + 移动端抽屉触发按钮 */
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .panel-head h2 { margin-bottom: 0; }
+
+        /* 桌面端隐藏：移动端抽屉的触发按钮 / 关闭按钮 / 遮罩 */
+        .drawer-trigger,
+        .drawer-close,
+        .drawer-overlay { display: none; }
+
         /* 左侧模拟器区域 */
         .simulator-box {
             display: flex;
@@ -813,39 +830,432 @@
             align-items: center;
         }
 
-        @media (max-width: 750px) {
-            .attr-grid {
-                grid-template-columns: 1fr;
+        /* ============================================================
+           移动端适配（≤840px）：右侧栏收为右侧抽屉 Drawer
+        ============================================================ */
+        @media (max-width: 840px) {
+            html.drawer-open,
+            html.drawer-open body {
+                overflow: hidden;
             }
-            .right-footer {
-                flex-direction: column;
-                gap: 12px;
-            }
-        }
 
-        @media (max-width: 750px) {
+            body {
+                align-items: flex-start;
+                padding: 10px;
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
+            .container {
+                border-radius: 22px;
+            }
+
+            .split-panel {
+                display: block;
+            }
+
+            .panel {
+                flex: none;
+                min-width: 0;
+                width: 100%;
+                padding: 20px 16px;
+            }
+
             .panel.left {
                 border-right: none;
-                border-bottom: 1px solid #e6ecf6;
+                border-bottom: none;
             }
-            .dual-buttons,
-            .auto-main-buttons {
-                flex-direction: column;
+
+            .panel-head {
+                margin-bottom: 16px;
             }
-            .auto-btn,
+
+            .panel h2 {
+                font-size: 1.35rem;
+                letter-spacing: 0.5px;
+                padding-left: 12px;
+                border-left-width: 5px;
+                line-height: 1.3;
+                margin-bottom: 16px;
+            }
+
+            .panel-head h2 { margin-bottom: 0; }
+
+            /* 抽屉触发按钮 */
+            .drawer-trigger {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                flex: 0 1 auto;
+                padding: 9px 14px;
+                border-radius: 999px;
+                border: 1px solid #d9c5ef;
+                background: #f4edfc;
+                color: #5b2d94;
+                font-size: 0.92rem;
+                font-weight: 600;
+                line-height: 1.2;
+                white-space: nowrap;
+                cursor: pointer;
+                box-shadow: 0 2px 6px rgba(31, 45, 80, 0.06);
+                transition: transform 0.15s ease, background-color 0.15s ease;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .drawer-trigger:hover { background: #ece1fa; }
+            .drawer-trigger:active { transform: scale(0.97); }
+
+            .simulator-box { gap: 14px; }
+
+            .result-lines {
+                padding: 14px;
+                border-radius: 18px;
+                min-height: 150px;
+                gap: 10px;
+            }
+
+            .empty-placeholder {
+                padding: 20px 0;
+                font-size: 1rem;
+            }
+
+            .line-item {
+                font-size: 1rem;
+                padding: 9px 12px;
+                border-radius: 18px;
+                overflow-wrap: anywhere;
+            }
+
+            .primary-btn {
+                font-size: 1.25rem;
+                padding: 14px 16px;
+                letter-spacing: 1px;
+            }
+
+            .auto-main-buttons { gap: 8px; }
+
             .auto-main-btn {
-                width: 100%;
+                flex: 1 1 0;
+                font-size: 1.02rem;
+                padding: 12px 6px;
+                letter-spacing: 0.5px;
+                white-space: nowrap;
             }
+
+            .score-row,
+            .cost-row,
             .price-control,
             .target-score-bar,
             .target-count-bar,
             .effect-footer {
                 flex-wrap: wrap;
-                gap: 10px;
+                gap: 8px 10px;
+                padding: 10px 14px;
+                border-radius: 24px;
             }
+
+            .score-badge {
+                font-size: 1.1rem;
+                padding: 7px 14px;
+            }
+
+            .cost-display,
+            .r-cost-display {
+                font-size: 1.02rem;
+                padding: 7px 14px;
+            }
+
+            .approx-display {
+                font-size: 0.92rem;
+                padding: 7px 12px;
+            }
+
+            .price-label {
+                font-size: 1rem;
+                order: 1;
+            }
+
+            /* 价格行：第一行左侧标题、右侧单位；第二行整行放调节控件 */
+            .price-control > span:last-child {
+                order: 2;
+                font-size: 0.95rem;
+            }
+
+            .price-input-group {
+                order: 3;
+                flex: 1 1 100%;
+                gap: 6px;
+                justify-content: space-between;
+            }
+
+            .price-input {
+                width: 64px;
+                flex: 0 0 64px;
+                font-size: 1.05rem;
+                padding: 7px 6px;
+            }
+
+            .price-btn {
+                flex: 1 1 0;
+                min-width: 0;
+                height: 38px;
+                padding: 0 4px;
+                font-size: 0.95rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                padding: 12px 10px;
+                border-radius: 18px;
+            }
+
+            .stat-item {
+                padding: 7px 10px;
+                border-radius: 14px;
+                gap: 6px;
+                min-width: 0;
+            }
+
+            /* 5 个统计项时，最后一项占满整行 */
+            .stat-item:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+
+            .stat-label {
+                font-size: 0.85rem;
+                white-space: nowrap;
+            }
+
+            .stat-value {
+                font-size: 1.02rem;
+            }
+
+            .clear-row {
+                margin-bottom: 0;
+                gap: 8px;
+            }
+
+            .clear-cost-btn {
+                flex: 1 1 0;
+                padding: 9px 10px;
+                font-size: 0.95rem;
+                white-space: nowrap;
+            }
+
+            /* ---------- 右侧栏：抽屉 Drawer ---------- */
+            .drawer-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 90;
+                background: rgba(15, 23, 42, 0.45);
+                -webkit-backdrop-filter: blur(2px);
+                backdrop-filter: blur(2px);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+            }
+
+            html.drawer-open .drawer-overlay {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transition: opacity 0.25s ease, visibility 0s;
+            }
+
+            .panel.right {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 100;
+                display: flex;
+                flex-direction: column;
+                width: min(90vw, 390px);
+                max-width: 100%;
+                height: 100vh;
+                height: 100dvh;
+                min-height: 0;
+                padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+                padding-top: calc(18px + env(safe-area-inset-top, 0px));
+                background: #f8faff;
+                border: none;
+                border-left: 1px solid #dfe6f0;
+                border-radius: 0;
+                overflow-y: auto;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                box-shadow: -12px 0 32px rgba(15, 23, 42, 0.18);
+                transform: translateX(100%);
+                visibility: hidden;
+                pointer-events: none;
+                transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s;
+                will-change: transform;
+            }
+
+            html.drawer-open .panel.right {
+                transform: translateX(0);
+                visibility: visible;
+                pointer-events: auto;
+                transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+            }
+
+            .panel.right h2 {
+                padding-right: 48px;
+                margin-bottom: 14px;
+            }
+
+            /* 抽屉关闭按钮 */
+            .drawer-close {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: absolute;
+                top: calc(12px + env(safe-area-inset-top, 0px));
+                right: 12px;
+                z-index: 3;
+                width: 38px;
+                height: 38px;
+                border-radius: 50%;
+                border: 1px solid #dfe6f0;
+                background: #ffffff;
+                color: #4a5568;
+                font-size: 1.05rem;
+                line-height: 1;
+                cursor: pointer;
+                box-shadow: 0 2px 6px rgba(31, 45, 80, 0.08);
+                -webkit-tap-highlight-color: transparent;
+                transition: background-color 0.15s ease, transform 0.15s ease;
+            }
+
+            .drawer-close:hover { background: #eef2f9; }
+            .drawer-close:active { transform: scale(0.94); }
+
+            /* 抽屉内：取消内部嵌套滚动，整栏统一滚动 */
+            .effect-table-wrapper {
+                flex: none;
+                min-height: auto;
+            }
+
+            .effect-table-body {
+                flex: none;
+                min-height: auto;
+                overflow-y: visible;
+                gap: 6px;
+            }
+
             .effect-table-header,
             .effect-row {
-                grid-template-columns: 1.5fr 1fr 50px;
+                grid-template-columns: 1.4fr 1fr 46px;
+                gap: 6px;
+            }
+
+            .effect-table-header {
+                padding: 9px 12px;
+                font-size: 0.88rem;
+            }
+
+            .effect-row {
+                padding: 7px 10px;
+            }
+
+            .effect-row .eff-name { font-size: 0.88rem; }
+
+            .effect-footer {
+                justify-content: stretch;
+                margin-top: 10px;
+                padding: 8px 12px;
+            }
+
+            .effect-footer .action-btn {
+                flex: 1 1 auto;
+                text-align: center;
+            }
+
+            .target-score-bar { margin-top: 10px; }
+
+            .target-label { font-size: 0.98rem; }
+
+            .target-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.25rem;
+            }
+
+            .target-input {
+                width: 58px;
+                font-size: 1.05rem;
+                padding: 6px 6px;
+            }
+
+            .calc-section { margin-top: 12px; }
+
+            .calc-toggle-btn {
+                padding: 11px 16px;
+                font-size: 1rem;
+            }
+
+            .attr-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin: 10px 0 14px;
+            }
+
+            .attr-row { padding: 7px 12px; }
+
+            .attr-name { font-size: 0.9rem; }
+
+            .calc-select {
+                min-width: 86px;
+                padding: 6px 22px 6px 8px;
+                font-size: 0.85rem;
+            }
+
+            .right-footer {
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px 14px;
+                border-radius: 24px;
+            }
+
+            .total-score-right {
+                font-size: 1.5rem;
+                padding: 6px 24px;
+            }
+
+            .right-actions {
+                width: 100%;
+                gap: 8px;
+            }
+
+            .right-actions .action-btn {
+                flex: 1 1 0;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .panel { padding: 16px 12px; }
+            .panel h2 { font-size: 1.2rem; }
+            .drawer-trigger { font-size: 0.86rem; padding: 8px 12px; }
+            .score-row, .cost-row, .price-control, .target-score-bar,
+            .target-count-bar, .effect-footer { padding: 9px 12px; }
+            .stats-grid { padding: 10px 8px; }
+            .stat-label { font-size: 0.8rem; }
+            .stat-value { font-size: 0.95rem; }
+            .price-btn { font-size: 0.88rem; }
+            .panel.right { padding-left: 12px; padding-right: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .drawer-overlay,
+            .panel.right,
+            html.drawer-open .drawer-overlay,
+            html.drawer-open .panel.right {
+                transition: none !important;
             }
         }
     </style>
@@ -855,7 +1265,10 @@
     <div class="split-panel">
         <!-- 左侧：死龙变换模拟器 -->
         <div class="panel left">
-            <h2>⚡ 死龙变换模拟器</h2>
+            <div class="panel-head">
+                <h2>⚡ 死龙变换模拟器</h2>
+                <button class="drawer-trigger" id="drawerTrigger" type="button" aria-controls="settingsPanel" aria-expanded="false">⚙️ 自动变换设定</button>
+            </div>
             <div class="simulator-box">
                 <div class="result-lines" id="resultLines">
                     <div class="empty-placeholder">点击 [效果变换] 开始洗练</div>
@@ -929,7 +1342,8 @@
         </div>
 
         <!-- 右侧：自动变换设定 + 分值计算器 -->
-        <div class="panel right">
+        <div class="panel right" id="settingsPanel" aria-label="自动变换设定与分值计算器">
+            <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭设定抽屉">✕</button>
             <h2>⚙️ 自动变换设定</h2>
 
             <!-- 目标效果数量 -->
@@ -981,7 +1395,7 @@
                 </label>
                 <div class="target-input-group">
                     <button class="target-btn" id="maxScoreMinus" title="减1" disabled>−</button>
-                    <input type="number" id="maxScoreInput" class="target-input" value="100" min="0" max="120" step="1" disabled>
+                    <input type="number" id="maxScoreInput" class="target-input" value="100" min="0" max="100" step="1" disabled>
                     <button class="target-btn" id="maxScorePlus" title="加1" disabled>+</button>
                 </div>
             </div>
@@ -1006,6 +1420,7 @@
         </div>
     </div>
 </div>
+<div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
 
 <script>
     (function() {
@@ -1441,11 +1856,11 @@
         updateTargetScoreDisabled(false);
 
         // --------------------------------------------------------------
-        // 上限分栏：数值校验 + -1/+1 按钮（逻辑同目标分值，范围 0~120）
+        // 上限分栏：数值校验 + -1/+1 按钮（逻辑同目标分值，范围 0~100）
         function setMaxScore(value) {
             if (isNaN(value)) value = 0;
             if (value < 0) value = 0;
-            if (value > 120) value = 120;
+            if (value > 100) value = 100;
             maxScore = Math.round(value);
             maxScoreInput.value = maxScore;
         }
@@ -1798,6 +2213,159 @@
         leftMaxScoreSpan.textContent = '上限分: 0';
         updateCostDisplay();
         updateStats();
+    })();
+</script>
+<script>
+    // 移动端右侧抽屉：打开 / 关闭 / 遮罩 / Esc / 焦点回收 / 右滑关闭
+    (function() {
+        const MOBILE_QUERY = '(max-width: 840px)';
+        const mq = window.matchMedia(MOBILE_QUERY);
+        const trigger = document.getElementById('drawerTrigger');
+        const panel = document.getElementById('settingsPanel');
+        const closeBtn = document.getElementById('drawerClose');
+        const overlay = document.getElementById('drawerOverlay');
+        if (!trigger || !panel || !closeBtn || !overlay) return;
+
+        let isOpen = false;
+
+        function focusableItems() {
+            return Array.from(panel.querySelectorAll(
+                'button, select, input, textarea, a[href], [tabindex]:not([tabindex="-1"])'
+            )).filter(el => !el.disabled && el.offsetParent !== null);
+        }
+
+        function openDrawer() {
+            if (isOpen || !mq.matches) return;
+            isOpen = true;
+            document.documentElement.classList.add('drawer-open');
+            trigger.setAttribute('aria-expanded', 'true');
+            panel.setAttribute('aria-hidden', 'false');
+            panel.setAttribute('role', 'dialog');
+            panel.setAttribute('aria-modal', 'true');
+            overlay.setAttribute('aria-hidden', 'false');
+            requestAnimationFrame(() => closeBtn.focus({ preventScroll: true }));
+        }
+
+        function closeDrawer(restoreFocus) {
+            if (!isOpen) return;
+            isOpen = false;
+            document.documentElement.classList.remove('drawer-open');
+            trigger.setAttribute('aria-expanded', 'false');
+            overlay.setAttribute('aria-hidden', 'true');
+            panel.style.transform = '';
+            panel.style.transition = '';
+            if (mq.matches) {
+                panel.setAttribute('aria-hidden', 'true');
+                panel.removeAttribute('role');
+                panel.removeAttribute('aria-modal');
+            }
+            if (restoreFocus !== false) {
+                trigger.focus({ preventScroll: true });
+            }
+        }
+
+        function syncMode() {
+            if (mq.matches) {
+                if (!isOpen) {
+                    panel.setAttribute('aria-hidden', 'true');
+                    overlay.setAttribute('aria-hidden', 'true');
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+            } else {
+                if (isOpen) closeDrawer(false);
+                document.documentElement.classList.remove('drawer-open');
+                panel.removeAttribute('aria-hidden');
+                panel.removeAttribute('role');
+                panel.removeAttribute('aria-modal');
+                overlay.removeAttribute('aria-hidden');
+                trigger.setAttribute('aria-expanded', 'false');
+                panel.style.transform = '';
+                panel.style.transition = '';
+            }
+        }
+
+        trigger.addEventListener('click', openDrawer);
+        closeBtn.addEventListener('click', () => closeDrawer());
+        overlay.addEventListener('click', () => closeDrawer());
+
+        document.addEventListener('keydown', e => {
+            if (!isOpen) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeDrawer();
+                return;
+            }
+            if (e.key === 'Tab') {
+                const items = focusableItems();
+                if (!items.length) return;
+                const first = items[0];
+                const last = items[items.length - 1];
+                const active = document.activeElement;
+                if (e.shiftKey) {
+                    if (active === first || !panel.contains(active)) {
+                        e.preventDefault();
+                        last.focus();
+                    }
+                } else if (active === last || !panel.contains(active)) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        // 右滑关闭抽屉
+        let startX = 0, startY = 0, lastDx = 0, tracking = false, swiping = false;
+        panel.addEventListener('touchstart', e => {
+            if (!isOpen || e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            lastDx = 0;
+            tracking = true;
+            swiping = false;
+        }, { passive: true });
+
+        panel.addEventListener('touchmove', e => {
+            if (!tracking) return;
+            const dx = e.touches[0].clientX - startX;
+            const dy = e.touches[0].clientY - startY;
+            if (!swiping) {
+                if (dx > 12 && dx > Math.abs(dy) * 1.2) {
+                    swiping = true;
+                    panel.style.transition = 'none';
+                } else if (Math.abs(dy) > 12 || dx < -12) {
+                    tracking = false;
+                    return;
+                } else {
+                    return;
+                }
+            }
+            const offset = Math.max(0, dx);
+            lastDx = offset;
+            panel.style.transform = 'translateX(' + offset + 'px)';
+        }, { passive: true });
+
+        function endSwipe() {
+            if (!tracking) return;
+            tracking = false;
+            if (!swiping) return;
+            swiping = false;
+            const threshold = Math.min(90, panel.offsetWidth * 0.28);
+            if (lastDx > threshold) {
+                panel.style.transition = '';
+                closeDrawer();          // 移除 drawer-open，配合当前位移继续滑出
+                panel.style.transform = '';
+            } else {
+                panel.style.transition = '';
+                panel.style.transform = '';
+            }
+        }
+        panel.addEventListener('touchend', endSwipe);
+        panel.addEventListener('touchcancel', endSwipe);
+
+        if (mq.addEventListener) mq.addEventListener('change', syncMode);
+        else if (mq.addListener) mq.addListener(syncMode);
+
+        syncMode();
     })();
 </script>
 </body>

@@ -1983,67 +1983,13 @@ function renderRightCol() {
 function renderAttrPanel() {
   const wrap = document.getElementById("attrList");
   wrap.innerHTML = "";
-  // 计算每种属性总值
-  const sums = {};
-  ATTR_DICT.forEach(a => sums[a.id] = 0);
+  // 数值统一走 calcBuildSums()（与对比页同一套逻辑）：
+  // 每件装备的单件属性始终计入；同套件数达到档位门槛才计入套装奖励；再加魔法石
   const build = currentBuild();
-  // 1. 累加所有穿着单件的属性
-  // build.slots 的 key 是 "left|上衣" / "right|上衣" 复合格式
-  Object.entries(build.slots).forEach(([key, periodId]) => {
-    if (!periodId) return;
-    const [side, part] = key.split("|");   // 复合 key 拆出 side 和 part
-    if (!side || !part) return;
-    const p = state.periods.find(x => x.id === periodId);
-    if (!p) return;
-    const sd = side === "left" ? p.left : p.right;
-    const list = (sd && sd[part]) || [];
-    list.forEach(at => {
-      if (at.attrId && at.value !== null && !at.isDesc) {
-        sums[at.attrId] = (sums[at.attrId] || 0) + Number(at.value);
-      }
-    });
-  });
-  // 2. 累加左套装效果（左5件全来自同一期自动生效，不限3套）
-  const leftPeriodIds = LEFT_PARTS.map(p => build.slots[slotKey("left", p)]);
-  if (leftPeriodIds.every(id => id && id === leftPeriodIds[0])) {
-    const p = state.periods.find(x => x.id === leftPeriodIds[0]);
-    if (p && p.setLeft) {
-      p.setLeft.forEach(bonus => {
-        (bonus.effects || []).forEach(at => {
-          if (at.attrId && at.value !== null && !at.isDesc) {
-            sums[at.attrId] = (sums[at.attrId] || 0) + Number(at.value);
-          }
-        });
-      });
-    }
-  }
-  // 3. 累加已激活的右套装效果（最多3套）
-  // 统计右饰品栏穿着数（按 right|part 复合 key）
-  build.activatedSets.forEach(pid => {
-    const p = state.periods.find(x => x.id === pid);
-    if (!p || !p.setRight) return;
-    const worn = RIGHT_PARTS.filter(rp => build.slots[slotKey("right", rp)] === pid).length;
-    p.setRight.forEach(bonus => {
-      if (worn >= bonus.need) {
-        (bonus.effects || []).forEach(at => {
-          if (at.attrId && at.value !== null && !at.isDesc) {
-            sums[at.attrId] = (sums[at.attrId] || 0) + Number(at.value);
-          }
-        });
-      }
-    });
-  });
-  // 4. 累加魔法石属性
-  if (build.magicStones) {
-    Object.entries(build.magicStones).forEach(([key, stones]) => {
-      const [side, part] = key.split("|");
-      if (!side || !part) return;
-      (stones || []).forEach(sid => {
-        if (!sid) return;
-        sums[MAGIC_STONE_TYPES[sid].attrId] = (sums[MAGIC_STONE_TYPES[sid].attrId] || 0) + stoneValue(side, part, sid);
-      });
-    });
-  }
+  const sums = calcBuildSums(build);
+  // 面板数值（includePanel 开时）：面板存的是渐减后实际值，需先反渐减再与装备原始值相加
+  const pv = state.includePanel ? ((currentPanel() || {}).values || {}) : null;
+
   // 渲染：按 ATTR_CATEGORIES 分组显示
   ATTR_CATEGORIES.forEach(cat => {
     // 该分类下所有属性
@@ -2060,13 +2006,8 @@ function renderAttrPanel() {
       const setSum = sums[a.id] || 0;
       // 2. 面板数值叠加（includePanel 开时）
       let totalRaw = setSum;
-      if (state.includePanel) {
-        // 用主界面当前选择的角色面板；面板输入的是"渐减后/实际值"，反推成未渐减值才能和套装未渐减值相加
-        const pv = currentPanel().values;
-        if (pv[a.id] !== undefined) {
-          const panelRaw = reverseDiminish(a.id, Number(pv[a.id]));
-          totalRaw = setSum + panelRaw;
-        }
+      if (pv && pv[a.id] !== undefined && pv[a.id] !== null) {
+        totalRaw += reverseDiminish(a.id, Number(pv[a.id]));
       }
       // 3. 渐减（暴击/极大化分段计算）
       let actual = diminish(a.id, totalRaw);
@@ -2366,66 +2307,74 @@ function saveMagicStones() {
    属性对比功能
 ============================================================ */
 
-/* 计算指定 build 的 16 种属性总和（复用 renderAttrPanel 的逻辑提取出来）
+/* 累加一组属性条目到 sums（跳过描述项 / 空值 / 非法条目） */
+function addAttrEffects(sums, list) {
+  (list || []).forEach(at => {
+    if (!at || !at.attrId || at.value === null || at.value === undefined || at.isDesc) return;
+    const v = Number(at.value);
+    if (isNaN(v)) return;
+    sums[at.attrId] = (sums[at.attrId] || 0) + v;
+  });
+}
+
+/* 计算指定 build 的属性原始值合计（主面板与对比页共用同一套逻辑）
+   规则：
+   1) 每件已穿戴装备自带的属性始终计入（左5件逐部位 + 右饰品逐部位），不因未凑齐套装而跳过
+   2) 再按套装统计同一侧实际穿着件数，达到套装档位 need 才计入该档奖励（多档可叠加）
+      - 左5件套装：按左栏同套件数自动生效
+      - 右饰品套装：需手动激活（activatedSets，最多3套）且件数达标
+   3) 魔法石属性按镶嵌部位累加（武器数值 ×2）
    返回 { attrId: 数值 } */
 function calcBuildSums(build) {
   const sums = {};
   ATTR_DICT.forEach(a => sums[a.id] = 0);
   if (!build) return sums;
-  // 1) 左5件单件属性（必须5件同套才生效）
-  const leftPeriodId = build.slots[slotKey("left", "发型")];
-  const leftPeriod = leftPeriodId ? state.periods.find(p => p.id === leftPeriodId) : null;
-  const leftAllSame = leftPeriod && LEFT_PARTS.every(lp => build.slots[slotKey("left", lp)] === leftPeriodId);
-  if (leftAllSame) {
-    LEFT_PARTS.forEach(lp => {
-      (leftPeriod.left[lp] || []).forEach(at => {
-        if (at.attrId && at.value !== null) sums[at.attrId] = (sums[at.attrId] || 0) + Number(at.value);
-      });
-    });
-    // 左套装效果
-    (leftPeriod.setLeft || []).forEach(b => {
-      (b.effects || []).forEach(at => {
-        if (at.attrId && at.value !== null) sums[at.attrId] = (sums[at.attrId] || 0) + Number(at.value);
-      });
-    });
-  }
-  // 2) 右饰品：单件属性（全部生效）+ 激活套装效果
-  RIGHT_PARTS.forEach(rp => {
-    const pid = build.slots[slotKey("right", rp)];
+  const slots = build.slots || {};
+  const leftWorn = {};    // periodId -> 左栏同套件数
+  const rightWorn = {};   // periodId -> 右栏同套件数
+
+  // 1) 单件属性：每一件已穿戴装备都计入
+  LEFT_PARTS.forEach(lp => {
+    const pid = slots[slotKey("left", lp)];
     if (!pid) return;
+    leftWorn[pid] = (leftWorn[pid] || 0) + 1;
+    const p = state.periods.find(x => x.id === pid);
+    if (p) addAttrEffects(sums, (p.left || {})[lp]);
+  });
+  RIGHT_PARTS.forEach(rp => {
+    const pid = slots[slotKey("right", rp)];
+    if (!pid) return;
+    rightWorn[pid] = (rightWorn[pid] || 0) + 1;
+    const p = state.periods.find(x => x.id === pid);
+    if (p) addAttrEffects(sums, (p.right || {})[rp]);
+  });
+
+  // 2) 套装奖励：按同套实际穿着件数判断各档位是否达标
+  Object.entries(leftWorn).forEach(([pid, worn]) => {
     const p = state.periods.find(x => x.id === pid);
     if (!p) return;
-    (p.right[rp] || []).forEach(at => {
-      if (at.attrId && at.value !== null) sums[at.attrId] = (sums[at.attrId] || 0) + Number(at.value);
+    (p.setLeft || []).forEach(b => {
+      if (worn >= (b.need || 0)) addAttrEffects(sums, b.effects);
     });
   });
-  // 右件统计
-  const rightWorn = {};
-  RIGHT_PARTS.forEach(rp => {
-    const pid = build.slots[slotKey("right", rp)];
-    if (pid) rightWorn[pid] = (rightWorn[pid] || 0) + 1;
-  });
-  // 仅激活的套装才生效
   (build.activatedSets || []).forEach(pid => {
     const p = state.periods.find(x => x.id === pid);
     if (!p) return;
     const worn = rightWorn[pid] || 0;
     (p.setRight || []).forEach(b => {
-      if (worn >= b.need) {
-        (b.effects || []).forEach(at => {
-          if (at.attrId && at.value !== null) sums[at.attrId] = (sums[at.attrId] || 0) + Number(at.value);
-        });
-      }
+      if (worn >= (b.need || 0)) addAttrEffects(sums, b.effects);
     });
   });
+
   // 3) 魔法石属性
   if (build.magicStones) {
     Object.entries(build.magicStones).forEach(([key, stones]) => {
       const [side, part] = key.split("|");
       if (!side || !part) return;
       (stones || []).forEach(sid => {
-        if (!sid) return;
-        sums[MAGIC_STONE_TYPES[sid].attrId] = (sums[MAGIC_STONE_TYPES[sid].attrId] || 0) + stoneValue(side, part, sid);
+        const st = MAGIC_STONE_TYPES[sid];
+        if (!st) return;
+        sums[st.attrId] = (sums[st.attrId] || 0) + stoneValue(side, part, sid);
       });
     });
   }
@@ -2440,7 +2389,7 @@ function getBuildActual(build, panelVals) {
   const actual = {};
   ATTR_DICT.forEach(a => {
     let raw = sums[a.id] || 0;
-    if (panelVals && panelVals[a.id] !== undefined) {
+    if (panelVals && panelVals[a.id] !== undefined && panelVals[a.id] !== null) {
       raw += reverseDiminish(a.id, Number(panelVals[a.id]));
     }
     let v = diminish(a.id, raw);
@@ -2962,36 +2911,51 @@ function clearPickSlot() {
 ============================================================ */
 
 /* 查看当前已选套装的所有属性（左5件套装属性 + 右饰品套装属性）
-   - 左侧一列：左5件同套时显示左套装效果（取消单件属性显示）
-   - 右侧一列：显示所有右饰品套装（含穿着件数/激活状态/件数达标高亮） */
+   - 左侧一列：显示所有已穿戴的左件套装，按同套件数标出各档位是否达标（自动生效）
+   - 右侧一列：显示所有右饰品套装（穿着件数 / 激活状态 / 件数达标高亮） */
 function openSetAttrModal() {
   const build = currentBuild();
   const body = document.getElementById("setAttrBody");
-  // —— 左5件套装 ——
-  const leftPeriodId = build.slots[slotKey("left", "发型")];
-  const leftPeriod = leftPeriodId ? state.periods.find(p => p.id === leftPeriodId) : null;
-  const leftAllSame = leftPeriod && LEFT_PARTS.every(lp => build.slots[slotKey("left", lp)] === leftPeriodId);
+  // —— 左5件套装：按同套件数判断档位 ——
+  const leftWorn = {};
+  LEFT_PARTS.forEach(lp => {
+    const pid = build.slots[slotKey("left", lp)];
+    if (pid) leftWorn[pid] = (leftWorn[pid] || 0) + 1;
+  });
+  const leftPeriodIds = Object.keys(leftWorn);
 
-  // 左栏 HTML：只显示左套装效果（取消单件属性）
+  // 左栏 HTML：列出每个已穿戴的左件套装及其档位达标情况
   let leftHtml = `<h4 style="color:var(--accent);margin-bottom:8px;">左5件套装属性</h4>`;
-  if (leftPeriod && leftAllSame) {
-    leftHtml += `<div style="font-size:13px;font-weight:600;margin-bottom:8px;">${escapeHtml(leftPeriod.name)} <span style="color:var(--text-dim);font-weight:400;">(${escapeHtml(leftPeriod.shortName || leftPeriod.name)})</span></div>`;
-    if (leftPeriod.setLeft && leftPeriod.setLeft.length) {
-      leftPeriod.setLeft.forEach(b => {
-        leftHtml += `<div style="margin-bottom:8px;padding-left:8px;border-left:2px solid var(--accent);">`;
-        leftHtml += `<div style="font-size:11px;color:var(--accent);margin-bottom:2px;">${b.need}件 ✓</div>`;
-        (b.effects || []).forEach(a => {
-          const label = a.attrId ? attrLabel(a.attrId) : (a.raw || "");
-          const v = a.value !== null ? ` ${a.value > 0 ? "+" : ""}${a.value}%` : "（描述）";
-          leftHtml += `<div style="font-size:12px;padding-left:8px;">${label}${v}</div>`;
-        });
-        leftHtml += `</div>`;
-      });
-    } else {
-      leftHtml += `<p style="color:var(--text-dim);font-size:12px;">该套装没有设置左套装效果</p>`;
-    }
+  if (!leftPeriodIds.length) {
+    leftHtml += `<p style="color:var(--text-dim);font-size:12px;">左栏未穿戴任何套装</p>`;
   } else {
-    leftHtml += `<p style="color:var(--text-dim);font-size:12px;">左5件未穿同一套</p>`;
+    leftPeriodIds.forEach(pid => {
+      const p = state.periods.find(x => x.id === pid);
+      if (!p) return;
+      const worn = leftWorn[pid];
+      const active = (p.setLeft || []).some(b => worn >= b.need);
+      leftHtml += `<div style="margin-bottom:12px;padding:8px;border-radius:6px;background:rgba(0,0,0,0.025);border:1px solid ${active ? 'var(--accent)' : 'var(--border)'};${active ? 'box-shadow:0 0 0 1px var(--accent);' : ''}">`;
+      leftHtml += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">`;
+      leftHtml += `<span style="font-size:13px;font-weight:600;">${escapeHtml(p.name)} <span style="color:var(--text-dim);font-weight:400;">(${escapeHtml(p.shortName || p.name)})</span></span>`;
+      leftHtml += `<span style="font-size:11px;color:${active ? 'var(--accent)' : 'var(--text-faint)'};">${active ? '已生效' : '未达标'} · ${worn}件</span>`;
+      leftHtml += `</div>`;
+      if (p.setLeft && p.setLeft.length) {
+        p.setLeft.forEach(b => {
+          const met = worn >= b.need;
+          leftHtml += `<div style="margin-bottom:4px;padding-left:8px;border-left:2px solid ${met ? 'var(--accent)' : 'var(--border)'};">`;
+          leftHtml += `<div style="font-size:11px;color:${met ? 'var(--accent)' : 'var(--text-faint)'};">${b.need}件${met ? ' ✓' : '（未达）'}</div>`;
+          (b.effects || []).forEach(a => {
+            const label = a.attrId ? attrLabel(a.attrId) : (a.raw || "");
+            const v = a.value !== null ? ` ${a.value > 0 ? "+" : ""}${a.value}%` : "（描述）";
+            leftHtml += `<div style="font-size:12px;padding-left:8px;color:${met ? 'var(--text)' : 'var(--text-faint)'};">${label}${v}</div>`;
+          });
+          leftHtml += `</div>`;
+        });
+      } else {
+        leftHtml += `<p style="color:var(--text-dim);font-size:12px;">该套装没有设置左套装效果</p>`;
+      }
+      leftHtml += `</div>`;
+    });
   }
 
   // 右栏 HTML：所有右饰品套装（逻辑不变，高亮已激活套装属性）
