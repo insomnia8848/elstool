@@ -570,7 +570,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
  * ===================================================================== */
 
 /* ---------- 常量 ---------- */
-const STORAGE_KEY = '破防计算器_data_v9';   // 职业全部显示+按角色卡片配色，移除显示/隐藏按钮，版本号+1让旧存档作废
+const STORAGE_KEY = '破防计算器_data_v9';
+const BALANCE_REVISION = 20261214; // 独立于用户可编辑的版本标题
 const MAGIC = '破防计算器';
 
 const DEFAULT_COLUMNS = [
@@ -586,9 +587,9 @@ const DEFAULT_COLUMNS = [
   { id: '爆伤',     name: '爆伤*' }   // 移到最后一列；不参与BUFF总加成，仅在详情里列出
 ];
 
-/* ---------- 默认示例数据（以 2026-8-12国服平衡.json 为底表，按 12 月 16 日前公告校正 NI / CE 三项） ---------- */
+/* ---------- 国服平衡默认数据 ---------- */
 const DEFAULT_DATA = {
-  version: '2026-12-16国服平衡',   // 游戏版本：职业表标题旁可修改，导出时用作文件名
+  version: '2026-12-14国服平衡',   // 游戏版本：职业表标题旁可修改，导出时用作文件名
   columns: DEFAULT_COLUMNS,
   occupations: [
     { name:'KE',  破防:20,   攻击易伤:12,                                   visible:true },
@@ -677,7 +678,7 @@ const JOB_COLORS = {
 /* ---------- 状态 ---------- */
 const savedRaw = loadState();   // 读出的原始存档（含 sel 拖入状态，用于恢复）
 let state = savedRaw || JSON.parse(JSON.stringify(DEFAULT_DATA));
-if (!state.version) state.version = '2026-12-16国服平衡';   // 旧存档没有版本号时补默认值
+if (!state.version) state.version = DEFAULT_DATA.version;   // 旧存档没有版本号时补默认值
 if (!Array.isArray(state.skills)) state.skills = [];        // 旧存档没有技能表时补空数组
 let uidCounter = 1000;
 let sel = { job: [], buff: [], skillUid: null };   // skillUid: 当前勾选的技能（单选）
@@ -787,16 +788,48 @@ function restoreSel(saved){
 
 /* ---------- 本地保存 / 读取 ---------- */
 function saveState(){
-  const d = { _magic: MAGIC, _v:1, version:state.version, columns:state.columns, occupations:state.occupations, bonuses:state.bonuses, supports:state.supports, skills:state.skills,
+  const d = { _magic: MAGIC, _v:1, balanceRevision:BALANCE_REVISION, version:state.version, columns:state.columns, occupations:state.occupations, bonuses:state.bonuses, supports:state.supports, skills:state.skills,
     sel: { job: sel.job.map(x=>x.uid), buff: sel.buff.map(x=>x.uid), skill: sel.skillUid } };   // 记录拖入/勾选后的状态，重新打开不清空
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e){}
+}
+// 只迁移旧表的三项原值。用独立标记保护升级后手动调整的数值和导出文件。
+function migrateBalance(data){
+  if (!Array.isArray(data.occupations) || data.balanceRevision >= BALANCE_REVISION) return false;
+  let changed = false;
+  for (const [name, fields] of [['NI', ['攻击易伤']], ['CE', ['技伤', '攻击易伤']]]){
+    const row = data.occupations.find(it => it && it.name === name);
+    if (!row) continue;
+    const defaults = DEFAULT_DATA.occupations.find(it => it.name === name);
+    for (const field of fields){
+      if (Number(row[field]) !== 12) continue;
+      row[field] = defaults[field];
+      changed = true;
+    }
+  }
+  const label = typeof data.version === 'string' ? data.version.trim() : '';
+  if (!label || /^2026-(?:0?8-12|12-16)国服平衡$/.test(label)){
+    data.version = DEFAULT_DATA.version;
+    changed = true;
+  }
+  data.balanceRevision = BALANCE_REVISION;
+  return changed;
 }
 function loadState(){
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw){
       const d = JSON.parse(raw);
-      if (d && d._magic === MAGIC && Array.isArray(d.occupations)) return d;
+      if (d && d._magic === MAGIC && Array.isArray(d.occupations)){
+        if (migrateBalance(d)){
+          // 原样保留配队、属性、自定义列和其他字段。写入失败也继续使用已读出的存档。
+          const backupKey = STORAGE_KEY + '_before_' + BALANCE_REVISION;
+          try {
+            if (localStorage.getItem(backupKey) === null) localStorage.setItem(backupKey, raw);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+          } catch(e){}
+        }
+        return d;
+      }
     }
   } catch(e){}
   return null;
@@ -1212,7 +1245,7 @@ document.addEventListener('input', e=>{
 
 /* ---------- 导出 / 导入 ---------- */
 function exportData(){
-  const d = { _magic:MAGIC, _v:1, version:state.version, columns:state.columns, occupations:state.occupations, bonuses:state.bonuses, supports:state.supports, skills:state.skills };
+  const d = { _magic:MAGIC, _v:1, balanceRevision:BALANCE_REVISION, version:state.version, columns:state.columns, occupations:state.occupations, bonuses:state.bonuses, supports:state.supports, skills:state.skills };
   const blob = new Blob([JSON.stringify(d, null, 2)], { type:'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1228,6 +1261,7 @@ function importData(file){
     try {
       const d = JSON.parse(ev.target.result);
       if (!d || d._magic !== MAGIC){ alert('导入失败：不是有效的破防计算器配置文件'); return; }
+      migrateBalance(d);
       state.columns = Array.isArray(d.columns) ? d.columns : DEFAULT_COLUMNS;
       syncColumns();              // 列结构升级：补新列、刷新列名前缀，按id保留已有数值
       state.occupations = Array.isArray(d.occupations) ? d.occupations : [];
@@ -1235,7 +1269,7 @@ function importData(file){
       state.supports    = Array.isArray(d.supports)    ? d.supports    : [];
       state.skills      = Array.isArray(d.skills)      ? d.skills      : [];
       // 导入后同步游戏版本标题
-      state.version = (typeof d.version === 'string' && d.version.trim()) ? d.version.trim() : '2026-12-16国服平衡';
+      state.version = (typeof d.version === 'string' && d.version.trim()) ? d.version.trim() : DEFAULT_DATA.version;
       syncUidCounter(); ensureUids(); normalizeItems(); normalizeSupports();
       sel.job = []; sel.buff = []; sel.skillUid = null;
       document.getElementById('supportToggle').checked = false;
@@ -1258,7 +1292,7 @@ function updateVerField(){
 }
 document.getElementById('verField').addEventListener('blur', ()=>{
   const el = document.getElementById('verField');
-  state.version = el.value.trim() || '2026-12-16国服平衡';
+  state.version = el.value.trim() || DEFAULT_DATA.version;
   el.value = state.version;
   saveState();
 });
