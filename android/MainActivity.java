@@ -5,7 +5,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowInsets;
-import android.view.View;
+import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
 import android.webkit.*;
 import android.widget.Toast;
 import java.io.*;
@@ -25,14 +26,36 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        setContentView(web);
-        if (android.os.Build.VERSION.SDK_INT >= 35) {
-            web.setOnApplyWindowInsetsListener((v,w) -> {
-                android.graphics.Insets i = w.getInsets(WindowInsets.Type.systemBars()
-                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(i.left,i.top,i.right,i.bottom);
+        // Resize the WebView itself so fixed HTML controls and their hit targets
+        // stay inside the safe rectangle, including in landscape and with an IME.
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(web, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            if (android.os.Build.VERSION.SDK_INT < 35) {
+                getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+                getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+            }
+            frame.setBackgroundColor(0xfff5f7fb);
+            frame.setOnApplyWindowInsetsListener((v,w) -> {
+                android.graphics.Insets bars = w.getInsetsIgnoringVisibility(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                android.graphics.Insets active = w.getInsets(WindowInsets.Type.ime()
+                    | WindowInsets.Type.tappableElement() | WindowInsets.Type.mandatorySystemGestures());
+                android.graphics.Insets safe = android.graphics.Insets.max(bars, active);
+                v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
                 return WindowInsets.CONSUMED;
             });
+        }
+        // On Android 8–10 the standard decor and adjustResize handle the bars.
+        setContentView(frame);
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            int darkIcons = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            if (controller != null) controller.setSystemBarsAppearance(darkIcons, darkIcons);
+            frame.requestApplyInsets();
         }
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);

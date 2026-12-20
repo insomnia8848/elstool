@@ -1348,25 +1348,36 @@ body.overlay-open { overflow: hidden; }
   .topbar-sep, .topbar-spacer { display: none !important; }
   .topbar .attr-open-btn { display: inline-flex; }
 
-  /* 主页面：左列 + 右列并排（尺寸不变），立绘隐藏，两个按钮在下方自适应宽度 */
+  /* 主页面：左侧 5 格 + 中间立绘与按钮 + 右侧饰品格（两侧卡片固定尺寸） */
   .main-grid {
     display: grid;
-    grid-template-columns: auto auto;
+    grid-template-columns: 112px minmax(0, 1fr) 168px;
     justify-content: center;
     align-items: start;
-    gap: 16px 20px;
+    gap: 10px;
   }
-  .col-left { grid-column: 1; grid-row: 1; }
-  .col-right { grid-column: 2; grid-row: 1; }
+  .col-left { grid-column: 1; grid-row: 1; width: 112px; flex: none; }
+  .col-right { grid-column: 3; grid-row: 1; width: 168px; flex: none; }
   .col-middle {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    grid-column: 2;
+    grid-row: 1;
     width: 100%;
-    gap: 0;
+    min-width: 0;
+    gap: 10px;
   }
-  .col-middle .char-art { display: none; }
-  .middle-btns { flex-direction: row; gap: 10px; width: 100%; }
-  .slot-left5-btn { flex: 1 1 0; width: auto; min-width: 0; height: 44px; }
+  .col-middle .char-art {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 330px;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  .slot-left { width: 112px; height: 112px; flex: none; }
+  .slot-right { width: 80px; height: 80px; }
+  .middle-btns { flex-direction: column; gap: 8px; width: 100%; }
+  .slot-left5-btn { width: 100%; min-width: 0; height: 40px; font-size: 13px; }
 
   /* 详细属性面板：全屏覆盖层 */
   .attr-panel {
@@ -1452,6 +1463,30 @@ body.overlay-open { overflow: hidden; }
     grid-template-rows: auto;
   }
   .clear-cell { width: 100%; height: auto; aspect-ratio: 1; }
+}
+@media (max-width: 460px) {
+  /* 窄屏：左右卡片并排（固定尺寸），下方居中显示立绘，立绘下面是两个按钮 */
+  .main-grid {
+    grid-template-columns: 112px 168px;
+    gap: 14px 16px;
+  }
+  .col-left { grid-column: 1; grid-row: 1; }
+  .col-right { grid-column: 2; grid-row: 1; }
+  .col-middle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+  }
+  .col-middle .char-art { max-height: 220px; }
+  .middle-btns {
+    flex-direction: row;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  .slot-left5-btn { flex: 1 1 0; width: auto; height: 44px; font-size: 14px; }
 }
 @media (max-width: 360px) {
   .main-grid { gap: 12px 12px; }
