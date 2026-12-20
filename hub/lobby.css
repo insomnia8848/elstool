@@ -66,22 +66,13 @@ button:focus-visible,a:focus-visible,input:focus-visible {
 
 /* 顶部导航 */
 .bar { background:var(--surface); border-bottom:1px solid var(--line); position:relative; z-index:4 }
-.bar-inner,.bar-end,nav,.brand,.bar-end .clock { display:flex; align-items:center }
+.bar-inner,.bar-end,.brand,.bar-end .clock { display:flex; align-items:center }
 .bar-inner { gap:clamp(42px,5.4vw,90px); height:74px }
 .brand {
   flex:none; color:var(--ink); border-radius:6px; letter-spacing:-1.4px;
   font:italic 900 29px/1.15 "Segoe UI",Arial,sans-serif;
 }
 img.icon { object-fit:contain }
-nav { align-self:stretch; gap:clamp(18px,2.65vw,46px) }
-nav button { height:100%; position:relative; font-weight:600; color:var(--muted); gap:8px }
-nav .icon { font-size:16px }
-nav button:hover,nav button[aria-current] { color:var(--brand) }
-nav button[aria-current]::after {
-  content:""; position:absolute; bottom:-1px; left:3px; right:3px; height:4px;
-  background:linear-gradient(105deg,var(--second),var(--hot)); transform:skew(-23deg);
-}
-nav button[aria-current] .icon { fill:var(--brand-wash); stroke-width:2.1 }
 .bar-end { margin-left:auto; gap:20px }
 .divider { display:inline-block; width:1px; height:22px; flex:none; background:var(--line) }
 .drop { position:relative }
@@ -258,8 +249,6 @@ dialog kbd { display:inline-block; margin-bottom:2px }
 @media(max-width:1050px) {
   .brand { font-size:26px }
   .bar-inner { gap:30px; height:65px }
-  nav { gap:20px }
-  nav button { font-size:14px; gap:6px }
   .bar-end { gap:12px }
   .clock { gap:6px }
   .clock span { display:none }
@@ -283,9 +272,6 @@ dialog kbd { display:inline-block; margin-bottom:2px }
   .bar-inner { height:auto; display:grid; grid-template-columns:1fr auto; gap:0 }
   .brand { height:57px; justify-self:start }
   .bar-end { grid-area:1/2 }
-  nav { height:46px; grid-column:1/-1; justify-content:space-around; gap:10px }
-  nav button { padding:0 4px }
-  nav button[aria-current]::after { height:3px }
   .hero { height:185px; margin-top:16px; border-radius:17px }
   .portrait img { object-position:50% 16% }
   .search { padding:0 11px; gap:8px; height:44px; border-radius:10px }
@@ -329,8 +315,6 @@ dialog kbd { display:inline-block; margin-bottom:2px }
   .clock-pop { width:min(284px,85vw); right:-31px }
   .bar-end { gap:8px }
   .brand { font-size:24px; height:52px }
-  nav { height:43px }
-  nav .icon { width:17px; height:17px }
   .card { border-radius:15px }
   #tools { gap:12px }
 }
@@ -355,8 +339,6 @@ dialog kbd { display:inline-block; margin-bottom:2px }
 }
 @media(max-width:395px) {
   .bar-end { gap:4px }
-  nav { gap:3px }
-  nav button { gap:5px; font-size:13px }
   .toolbar h2 { font-size:16px }
   .options { gap:5px }
   .open { grid-template-columns:48px minmax(0,1fr); column-gap:12px; min-height:89px; padding:13px 49px 13px 12px }

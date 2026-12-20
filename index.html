@@ -13,20 +13,15 @@
       if (prefs?.theme === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./hub/lobby.css?v=2">
+  <link rel="stylesheet" href="./hub/lobby.css?v=3">
   <script src="./projects.js" defer></script>
-  <script src="./hub/lobby.js?v=2" defer></script>
+  <script src="./hub/lobby.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip" href="#tools">跳至工具列表</a>
   <header class="bar">
     <div class="wrap bar-inner">
       <a class="brand" href="./index.html">Elstool</a>
-      <nav aria-label="工具导航">
-        <button data-page="home" aria-current="page"><i data-icon="home"></i>工具大厅</button>
-        <button data-page="favorites"><i data-icon="star"></i>我的收藏</button>
-        <button data-page="history"><i data-icon="history"></i>最近使用</button>
-      </nav>
       <div class="bar-end">
         <div class="drop">
           <button class="clock" id="clock" aria-controls="reset-info" aria-expanded="false" title="周常重置时间">
@@ -37,7 +32,7 @@
             <h2>下次周常重置</h2>
             <strong id="reset-date"></strong>
             <p>按每周三上午 10 点（北京时间）计算。周常记录需要手动重置。</p>
-            <a href="./weekly/index.html" data-open="weekly">打开周常记录<i data-icon="right"></i></a>
+            <a href="./weekly/index.html">打开周常记录<i data-icon="right"></i></a>
           </section>
         </div>
         <span class="divider"></span>
@@ -64,16 +59,13 @@
       <div class="toolbar">
         <h2><span id="shelf-label">全部工具</span><span id="count" aria-hidden="true"></span></h2>
         <div class="options">
-          <button class="quiet-btn" id="clear-history" title="清空记录" hidden><i data-icon="trash"></i>清空记录</button>
           <div class="drop">
             <button class="quiet-btn" id="sort" aria-expanded="false" aria-controls="sort-options" title="排序方式">
               <i data-icon="sort"></i><span>默认排序</span><i data-icon="down"></i>
             </button>
             <div class="pop sort-options" id="sort-options" hidden>
               <button data-sort="default">默认排序<i data-icon="check"></i></button>
-              <button data-sort="favorite">收藏优先<i data-icon="check"></i></button>
               <button data-sort="name">名称排序<i data-icon="check"></i></button>
-              <button data-sort="recent">最近打开<i data-icon="check"></i></button>
             </div>
           </div>
           <div class="views" role="group" aria-label="切换布局">
@@ -86,14 +78,14 @@
       <div id="tools" tabindex="-1"></div>
       <div id="empty" hidden>
         <span id="empty-icon"></span><h3></h3><p></p>
-        <button class="primary" id="return-home">返回工具大厅</button>
+        <button class="primary" id="return-home">清空搜索</button>
       </div>
     </section>
     <noscript>请启用 JavaScript 加载工具清单。</noscript>
   </main>
 
   <footer class="wrap">
-    <span><i data-icon="lock"></i><span id="storage-info">收藏和使用记录保存在当前浏览器</span></span>
+    <span><i data-icon="lock"></i><span id="storage-info">收藏和偏好保存在当前浏览器</span></span>
     <button id="help">使用说明</button>
   </footer>
 
@@ -107,14 +99,6 @@
       <button class="favorite icon-btn"></button>
     </article>
   </template>
-  <dialog id="confirm" aria-labelledby="confirm-label">
-    <h2 id="confirm-label">清空最近使用？</h2>
-    <p>只会清除首页的使用记录。工具内的存档和收藏会保留。</p>
-    <form method="dialog" class="buttons">
-      <button class="secondary" value="cancel" autofocus>取消</button>
-      <button class="primary" value="ok">确定</button>
-    </form>
-  </dialog>
   <dialog id="guide" aria-labelledby="guide-label">
     <div class="dialog-title">
       <h2 id="guide-label">使用说明</h2>
@@ -123,9 +107,9 @@
     <h3>快速查找</h3>
     <p>按 <kbd>Ctrl K</kbd> 或 <kbd>/</kbd> 搜索，按 <kbd>Enter</kbd> 打开首个结果。试试输入「洗练」「ED」或「pf」。</p>
     <h3>收藏与排序</h3>
-    <p>点工具旁的星标即可收藏。选择「收藏优先」，常用工具会排在前面。也可以按名称或最近打开的顺序排列。</p>
+    <p>点星标收藏，工具会按收藏先后置顶。取消后再收藏会排到收藏队尾。排序仅影响未收藏的工具。</p>
     <h3>显示与记录</h3>
-    <p>顶部可切换明暗，工具区可切换卡片和列表。偏好、收藏和最近打开的 30 个工具只保存在当前浏览器。</p>
+    <p>顶部可切换明暗，工具区可切换卡片和列表。收藏和偏好只保存在当前浏览器。</p>
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>

@@ -64,14 +64,14 @@
 
   const STORE = 'elstool.hub.v1';
   const sortNames = new Map($$('[data-sort]').map(btn => [btn.dataset.sort, btn.textContent]));
-  // 唯一入口清单。localStorage 只影响收藏、浏览记录和显示偏好。
+  // 唯一入口清单。localStorage 只影响收藏和显示偏好。
   const projects = PROJECTS.map(item => ({
     ...item,
     url: item.url || './' + item.id + '/index.html'
   }));
   const search = $('#search');
   const list = $('#tools');
-  let page = 'home', timer;
+  let timer;
   let memory = false;
 
   function read() {
@@ -83,7 +83,6 @@
       // 旧版本中的其他字段原样留存，不参与工具渲染。
       ...raw,
       favorites: items(raw.favorites).filter(id => typeof id === 'string'),
-      recent: items(raw.recent).filter(id => typeof id === 'string').slice(0, 30),
       theme: raw.theme === 'dark' ? 'dark' : 'light',
       sort: sortNames.has(raw.sort) ? raw.sort : 'default',
       layout: raw.layout === 'list' ? 'list' : 'grid'
@@ -173,13 +172,15 @@
       const text = norm([p.name, p.description, p.keywords, p.url].join(' '));
       return words.every(term => text.includes(term));
     });
-    const sort = page === 'history' ? 'recent' : state.sort;
-    if (sort === 'name') results.sort((a,b) => a.name.localeCompare(b.name, 'zh-CN', {numeric:true}));
-    if (sort === 'favorite') results.sort((a,b) => Number(isFavorite(b.id)) - Number(isFavorite(a.id)));
-    if (sort === 'recent') {
-      const priority = new Map(state.recent.map((id,i) => [id,i]));
-      results.sort((a,b) => (priority.get(a.id) ?? priority.size) - (priority.get(b.id) ?? priority.size));
-    }
+    // 收藏按星标点击顺序置顶；仅未收藏项使用当前排序。
+    const rank = new Map(state.favorites.map((id, i) => [id, i]));
+    results.sort((a, b) => {
+      const aRank = rank.get(a.id), bRank = rank.get(b.id);
+      if (aRank !== undefined || bRank !== undefined) {
+        return (aRank ?? rank.size) - (bRank ?? rank.size);
+      }
+      return state.sort === 'name' ? a.name.localeCompare(b.name, 'zh-CN', {numeric:true}) : 0;
+    });
     return results;
   }
   function card(item) {
@@ -194,7 +195,6 @@
       image.hidden = true;
     }
     link.href = item.url;
-    link.dataset.open = item.id;
     const external = /^https?:\/\//i.test(item.url) && new URL(item.url).origin !== location.origin;
     if (external) {
       link.target = '_blank';
@@ -213,22 +213,11 @@
   }
 
   function render() {
-    let items = projects;
-    if (page === 'favorites') items = items.filter(p => isFavorite(p.id));
-    if (page === 'history') items = items.filter(p => state.recent.includes(p.id));
-    $$('[data-page]').forEach(btn => {
-      if (btn.dataset.page === page) {
-        btn.setAttribute('aria-current', 'page');
-        $('#shelf-label').textContent = page === 'home' ? '全部工具' : btn.textContent;
-      } else btn.removeAttribute('aria-current');
-    });
-    const shown = matching(items);
+    const shown = matching(projects);
     $('#count').textContent = shown.length;
     $('main').classList.toggle('has-query', !!search.value);
     $('#clear').hidden = !search.value;
     $('#results').textContent = '找到 ' + shown.length + ' 个工具';
-    $('#clear-history').hidden = page !== 'history' || !items.length;
-    $('#sort').parentElement.hidden = page === 'history';
     $('#sort span').textContent = sortNames.get(state.sort);
     $$('[data-sort]').forEach(btn => pressed(btn, btn.dataset.sort === state.sort));
     $$('[data-layout]').forEach(btn => pressed(btn, btn.dataset.layout === state.layout));
@@ -238,23 +227,12 @@
     list.replaceChildren(fragment);
     $('#empty').hidden = !!shown.length;
     if (!shown.length) {
-      const [symbol,title,text] = !items.length && page === 'favorites'
-        ? ['star','还没有收藏','在工具卡片上点一下星标，就能在这里快速找到它。']
-        : !items.length && page === 'history'
-        ? ['history','还没有使用记录','打开过的工具会按时间顺序出现在这里。']
-        : ['search','没有找到匹配的工具','试试别的关键词，或返回工具大厅。'];
-      $('#empty-icon').replaceChildren(icon(symbol));
-      $('#empty h3').textContent = title;
-      $('#empty p').textContent = text;
+      $('#empty-icon').replaceChildren(icon('search'));
+      $('#empty h3').textContent = '没有找到匹配的工具';
+      $('#empty p').textContent = '试试别的关键词，或清空搜索查看全部工具。';
     }
   }
-  function navigate(to) {
-    page = to;
-    search.value = '';
-    render();
-  }
-  $$('[data-page]').forEach(btn => btn.onclick = () => navigate(btn.dataset.page));
-  $('#return-home').onclick = () => navigate('home');
+  $('#return-home').onclick = clearSearch;
   $$('[data-sort]').forEach(btn => btn.onclick = () => {
     state.sort = btn.dataset.sort;
     save(); render(); $('#sort').focus();
@@ -263,15 +241,6 @@
     state.layout = btn.dataset.layout;
     save(); render();
   });
-  function remember(e) {
-    const link = e.target.closest('[data-open]');
-    if (!link || (e.type === 'auxclick' && e.button !== 1)) return;
-    const id = link.dataset.open;
-    state.recent = [id,...state.recent.filter(x => x !== id)].slice(0,30);
-    save();
-  }
-  document.addEventListener('click', remember);
-  document.addEventListener('auxclick', remember);
   list.addEventListener('click', e => {
     const btn = e.target.closest('[data-favorite]');
     if (!btn) return;
@@ -281,7 +250,7 @@
     save(); render();
     const target = $$('[data-favorite]').find(b => b.dataset.favorite === id);
     (target || $('[data-favorite]') || $('#return-home')).focus({preventScroll:true});
-    toast(was ? '已取消收藏' : '已加入我的收藏');
+    toast(was ? '已取消收藏' : '已收藏并置顶');
   });
 
   function clearSearch() { search.value = ''; render(); search.focus(); }
@@ -309,17 +278,6 @@
     }
   });
 
-  const confirm = $('#confirm');
-  $('#clear-history').onclick = () => {
-    confirm.returnValue = '';
-    confirm.showModal();
-  };
-  confirm.onclose = () => {
-    if (confirm.returnValue !== 'ok') return;
-    state.recent = [];
-    save();
-    navigate('history');
-  };
   $$('[data-close]').forEach(btn => btn.onclick = () => btn.closest('dialog').close());
   $$('dialog').forEach(d => d.addEventListener('click', e => {
     const b = d.getBoundingClientRect();
@@ -338,7 +296,6 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       updateClock();
-      if (page === 'history' || state.sort === 'recent') render();
     }
   });
   if (/Mac/i.test(navigator.platform)) $('.search kbd').textContent = '⌘ K';
