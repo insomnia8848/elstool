@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>破防计算器</title>
 <style>
 /* =========================================================
@@ -426,6 +427,374 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 /* ---------- 加成详情弹窗 ---------- */
 .detail-item { padding: 9px 0; border-bottom: 1px dashed #e2e7f0; font-size: 1rem; }
 .detail-item:last-child { border-bottom: none; }
+
+/* =========================================================
+ * 新增：输出弹窗 / 防御公式 / 移除菜单 / 抽屉 / 移动端适配
+ * ========================================================= */
+/* 标题栏内按钮（防御公式） */
+.head-btn {
+    margin-left: auto;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.65);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 4px 14px;
+    border-radius: 40px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+}
+.head-btn:hover { background: rgba(255,255,255,0.36); }
+
+/* 移动端专用元素：桌面端隐藏 */
+.row-head { display: contents; }
+.pick-btn,
+.only-mobile,
+.sheet-layer { display: none; }
+
+/* 表格横向滚动（窄屏/列多时） */
+.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* 输出结果两行辅助类 */
+.row-reduced .out-btn { margin-left: auto; }
+
+/* 详细 / 公式弹窗内容 */
+.bd-body { padding: 16px 18px 18px; }
+.bd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.bd-card {
+    display: flex; flex-direction: column; gap: 2px;
+    background: #f7f9fd; border: 1px solid #e2e7f0; border-radius: 12px;
+    padding: 9px 12px;
+}
+.bd-label { font-size: 0.82rem; color: #6b778c; }
+.bd-card b { font-size: 1.08rem; color: #1c2334; }
+.bd-card b.blue { color: #1d5fa8; }
+.bd-card b.orange { color: #b45f00; }
+.bd-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 2px; border-bottom: 1px dashed #e2e7f0; flex-wrap: wrap;
+}
+.bd-line .ob-note { padding-left: 0; font-size: 0.88rem; text-align: right; flex: 1 1 auto; }
+.bd-tip { margin: 10px 0 14px; font-size: 0.82rem; color: #7b879a; line-height: 1.5; }
+.modal-ok {
+    display: block; margin: 0 auto;
+    background: #4f73f8; border: none; color: #fff;
+    font-size: 0.95rem; font-weight: 600; letter-spacing: 1px;
+    padding: 9px 34px; border-radius: 40px; cursor: pointer;
+}
+.modal-ok:hover { background: #3f61e0; }
+.formula-body { padding: 16px 18px 18px; line-height: 1.6; font-size: 0.92rem; color: #3a465c; }
+.formula-card {
+    display: flex; flex-direction: column; gap: 4px;
+    background: #f7f9fd; border: 1px solid #e2e7f0; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 10px;
+}
+.formula-card span { font-size: 0.8rem; color: #6b778c; font-weight: 600; }
+.formula-card code {
+    font-family: 'Consolas', 'JetBrains Mono', monospace;
+    font-size: 0.88rem; color: #1d5fa8; white-space: normal; word-break: break-word;
+}
+.formula-body p { margin: 8px 0; }
+.formula-tip { color: #8a6a1f; font-size: 0.82rem; }
+
+/* ---------- 拖动删除区 + 拖拽浮层（桌面/移动通用） ---------- */
+.dropzone .chip { touch-action: none; -webkit-touch-callout: none; }
+.chip.src-dragging { opacity: 0.25; }
+.drag-ghost {
+    position: fixed; margin: 0 !important; z-index: 1400;
+    pointer-events: none; transform: translate(-50%, -50%) scale(1.08);
+    opacity: 0.94; box-shadow: 0 12px 26px rgba(31,45,80,0.28);
+    transition: none !important;
+}
+.delete-zone {
+    position: fixed; left: 50%; bottom: 22px;
+    transform: translateX(-50%) translateY(14px) scale(0.96);
+    z-index: 1300;
+    display: flex; align-items: center; gap: 8px;
+    background: #fff5f4; border: 2px dashed #e5484d; color: #c92a2a;
+    font-size: 0.92rem; font-weight: 700; letter-spacing: 0.5px;
+    padding: 12px 26px; border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(31,45,80,0.18);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease, visibility .16s;
+}
+body.chip-dragging .delete-zone {
+    opacity: 1; visibility: visible;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+.delete-zone.over {
+    background: #ffdedb; border-color: #b42318; color: #912018;
+    transform: translateX(-50%) translateY(-4px) scale(1.06);
+}
+.delete-zone .dz-ico { font-size: 1.15rem; }
+
+/* ---------- 抽屉（选择职业 / 加成）内容 ---------- */
+.sheet-count { margin-left: 8px; font-size: 0.78rem; font-weight: 500; color: #6b778c; }
+.sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px 10px; border-bottom: 1px solid #e6ecf5;
+}
+.sheet-head h3 { margin: 0; font-size: 1.02rem; color: #1c2334; letter-spacing: 0.5px; }
+.sheet-close {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid #dfe6f0; background: #f7f9fd; color: #4a5568;
+    font-size: 1.25rem; line-height: 1; cursor: pointer;
+}
+.sheet-body { padding: 12px 14px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+.sheet-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid #e6ecf5; background: #fff;
+}
+.sheet-hint { font-size: 0.78rem; color: #7b879a; line-height: 1.35; }
+.sheet-done {
+    flex: none; background: #4f73f8; color: #fff; border: none;
+    font-size: 0.9rem; font-weight: 600; padding: 9px 24px; border-radius: 40px; cursor: pointer;
+}
+.pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pick-card {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 54px; padding: 6px 8px;
+    border: 1px solid #dfe6f0; border-radius: 12px;
+    background: #f7f9fd; color: #2c3a52;
+    font-size: 0.84rem; font-weight: 600; line-height: 1.25;
+    text-align: center; word-break: break-all; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(31,45,80,0.07);
+    -webkit-tap-highlight-color: transparent;
+}
+.pick-card:active { transform: scale(0.97); }
+.pick-card.picked { opacity: 0.62; cursor: default; box-shadow: none; }
+.pick-card .pc-check {
+    position: absolute; top: -6px; right: -4px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #1b9a59; color: #fff; font-size: 0.75rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18);
+}
+.pick-card .pc-name { pointer-events: none; }
+
+@keyframes sheetUp {
+    from { transform: translateY(36px); opacity: 0.4; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* =========================================================
+ * 移动端适配（≤840px）
+ * ========================================================= */
+@media (max-width: 840px) {
+    html.sheet-open,
+    html.sheet-open body { overflow: hidden; }
+
+    body { padding: 8px; align-items: flex-start; }
+
+    .app-container {
+        padding: 12px 12px 12px;
+        border-radius: 16px;
+        margin: 0 auto;
+    }
+
+    .title-row {
+        gap: 8px;
+        margin-bottom: 8px;
+        padding: 0;
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+    .app-title {
+        font-size: 1.35rem;
+        letter-spacing: 1px;
+        padding: 2px 8px 4px;
+        border-radius: 8px;
+        order: -1;
+        white-space: nowrap;
+        flex: 1 1 auto;
+    }
+    .title-row .btn {
+        font-size: 0.82rem;
+        padding: 7px 14px;
+        flex: none;
+    }
+
+    .main-cols { flex-direction: column; gap: 8px; }
+    .main-cols .mod-3 { flex: none; width: 100%; }
+    .mod-4 { margin-top: 8px; }
+
+    .module { border-radius: 14px; }
+    .module-head {
+        padding: 8px 11px;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+    .clear-btn { font-size: 0.72rem; padding: 3px 10px; }
+    .head-btn { font-size: 0.72rem; padding: 3px 12px; }
+    .module-body { padding: 8px 10px; }
+
+    /* 仅保留已选职业位 / 加成位 */
+    .row-pick { display: none; }
+    .con-body { gap: 7px; }
+    .con-row.slot-row { flex-direction: column; gap: 5px; }
+    .row-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .row-tag {
+        flex: none; align-self: flex-start;
+        padding: 3px 10px; border-radius: 8px;
+        font-size: 0.78rem; letter-spacing: 1px;
+    }
+    .pick-btn {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 5px 12px; border-radius: 999px;
+        font-size: 0.8rem; font-weight: 600; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .pick-btn.job { background: #e3f0ff; border: 1px solid #b9d6f7; color: #1d5fa8; }
+    .pick-btn.buff { background: #fff1d6; border: 1px solid #f0d190; color: #8a5a00; }
+    .pick-btn:active { transform: scale(0.96); }
+
+    .dropzone.dz-h {
+        flex: none; width: 100%;
+        min-height: 46px; padding: 5px 8px; gap: 6px;
+        border-radius: 10px;
+    }
+    .zone-items { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+    .zone-empty { font-size: 0.8rem; }
+    .only-desktop { display: none; }
+    .only-mobile { display: inline; }
+
+    .chip {
+        width: 42px; height: 42px; margin: 0;
+        border-radius: 9px; font-size: 0.76rem;
+    }
+    .chip .cname { padding: 0 3px; }
+
+    /* 技能横排 */
+    .skill-strip {
+        flex-direction: row; flex-wrap: wrap; align-items: center;
+        gap: 6px; max-height: none; overflow: visible;
+        padding: 1px 0; width: 100%;
+    }
+    .skill-card {
+        flex-direction: row; width: auto; min-width: 58px; height: 36px;
+        padding: 0 10px; gap: 5px; border-radius: 9px; font-size: 0.8rem;
+    }
+    .skill-card .cname { padding: 0; white-space: nowrap; word-break: normal; }
+    .skill-card .sval { font-size: 0.72rem; }
+
+    /* 输出结果：紧凑排布 */
+    .out-rows { gap: 6px; }
+    .out-row {
+        padding: 7px 10px; gap: 6px 8px; border-radius: 11px;
+        flex-wrap: wrap;
+    }
+    .out-row .label { width: auto; font-size: 0.84rem; white-space: nowrap; }
+    .out-row .input { width: 88px; font-size: 0.95rem; padding: 5px 8px; }
+    .out-row .unit { font-size: 0.8rem; }
+    .out-row .right { font-size: 0.72rem; line-height: 1.25; }
+    .out-row .right br { display: none; }
+    .out-row .right { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+    .big { font-size: 1.15rem; }
+    .ob-note { font-size: 0.8rem; padding-left: 0; }
+
+    /* 目标防御行：第一行 标签+输入+面板数值，第二行 快捷按钮 */
+    .row-target .label { flex: 1 1 auto; order: 1; }
+    .row-target .input { order: 2; }
+    .row-target .unit { order: 3; margin-left: -6px; }
+    .row-target .right { margin-left: auto; order: 4; }
+    .quick-row { gap: 5px; flex: 1 1 100%; order: 5; }
+    .q-btn { font-size: 0.75rem; padding: 4px 10px; }
+
+    /* 破防后减伤剩余行 */
+    .row-reduced .label { flex: 1 1 auto; }
+    .out-btn { font-size: 0.8rem; padding: 6px 15px; }
+
+    /* BUFF 行：第一行 标签 + 总加成 + 详情；第二行 破防/技能/辅助开关 */
+    .row-buff .label { flex: 0 1 auto; order: 1; }
+    .row-buff #totalBonus { order: 2; }
+    .row-buff .out-btn { order: 3; margin-left: auto; padding: 5px 14px; }
+    .row-buff .big { font-size: 1.05rem; }
+    .bw-wrap { padding: 2px 9px; font-size: 0.75rem; gap: 4px; order: 4; white-space: nowrap; flex: none; }
+    .bw-wrap .big { font-size: 0.95rem; }
+    .support-item { font-size: 0.8rem; padding: 4px 9px; gap: 5px; order: 5; white-space: nowrap; flex: none; }
+    .support-item input { width: 15px; height: 15px; }
+
+    /* 弹窗：底部拉出 */
+    .modal-overlay {
+        padding: 0; align-items: flex-end;
+    }
+    .modal {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 88vh; max-height: 88dvh;
+        margin: 0 !important;
+        border-radius: 20px 20px 0 0;
+        border-left: none; border-right: none; border-bottom: none;
+        animation: sheetUp .22s ease;
+    }
+    .modal-header { padding: 12px 16px; font-size: 1rem; }
+    .modal-close { font-size: 1.5rem; }
+    .modal-actions { padding: 10px 16px; gap: 8px; }
+    .modal-actions .btn { font-size: 0.84rem; padding: 7px 14px; }
+    .table-section { padding: 12px 16px 2px; }
+    .section-head { flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .section-head h3 { font-size: 0.9rem; }
+    .section-head .btn { font-size: 0.8rem; padding: 6px 14px; }
+    .ver-field { min-width: 0; flex: 1 1 120px; font-size: 0.8rem; }
+    .tbl thead th { position: static; }
+    .tbl th, .tbl td { height: 40px; }
+    .tbl input { font-size: 0.9rem; }
+    .bd-body { padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .formula-body { padding: 12px 14px calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+    /* 选择抽屉：底部拉出 */
+    .sheet-layer {
+        display: flex;
+        position: fixed; inset: 0; z-index: 1100;
+        align-items: flex-end;
+        background: rgba(28,35,52,0.45);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity .22s ease, visibility 0s linear .22s;
+    }
+    .sheet-layer.open {
+        opacity: 1; visibility: visible; pointer-events: auto;
+        transition: opacity .22s ease, visibility 0s;
+    }
+    .sheet {
+        width: 100%;
+        max-height: 78vh; max-height: 78dvh;
+        background: #fff;
+        border-radius: 22px 22px 0 0;
+        display: flex; flex-direction: column;
+        transform: translateY(100%);
+        transition: transform .28s cubic-bezier(0.32, 0.72, 0, 1);
+        box-shadow: 0 -12px 32px rgba(31,45,80,0.2);
+    }
+    .sheet-layer.open .sheet { transform: translateY(0); }
+    .sheet-body { padding: 12px 14px; }
+
+    /* 删除区贴近底部并避开安全区 */
+    .delete-zone {
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+        font-size: 0.88rem; padding: 12px 22px;
+    }
+}
+
+@media (max-width: 380px) {
+    .app-container { padding: 10px 10px 10px; }
+    .app-title { font-size: 1.2rem; }
+    .big { font-size: 1.05rem; }
+    .chip { width: 40px; height: 40px; font-size: 0.74rem; }
+    .out-row { padding: 6px 9px; gap: 5px 7px; }
+    .bd-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet-layer, .sheet, .modal, .delete-zone { transition: none !important; animation: none !important; }
+}
 </style>
 </head>
 <body>
@@ -448,25 +817,31 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
             <div class="module-head">队伍构成<button class="clear-btn" id="clearBtn">一键清空</button></div>
             <div class="module-body">
                 <div class="con-body">
-                    <div class="con-row">
+                    <div class="con-row row-pick">
                         <div class="row-tag job">职业</div>
                         <div class="sel-strip" id="jobStrip"></div>
                     </div>
-                    <div class="con-row">
-                        <div class="row-tag jobDark">职业位</div>
+                    <div class="con-row slot-row">
+                        <div class="row-head">
+                            <div class="row-tag jobDark">职业位</div>
+                            <button class="pick-btn job js-pick" type="button" data-sheet="job">＋ 选择职业</button>
+                        </div>
                         <div class="dropzone dz-h" id="zoneJob" data-accept="job">
                             <div class="zone-items" id="jobItems"></div>
-                            <div class="zone-empty" id="jobEmpty">从第一排拖入职业…</div>
+                            <div class="zone-empty" id="jobEmpty"><span class="only-desktop">从第一排拖入职业…</span><span class="only-mobile">点「选择职业」添加，按住已选可拖到删除区</span></div>
                         </div>
                     </div>
-                    <div class="con-row">
-                        <div class="row-tag buffDark">加成位</div>
+                    <div class="con-row slot-row">
+                        <div class="row-head">
+                            <div class="row-tag buffDark">加成位</div>
+                            <button class="pick-btn buff js-pick" type="button" data-sheet="buff">＋ 选择加成</button>
+                        </div>
                         <div class="dropzone dz-h" id="zoneBuff" data-accept="buff">
                             <div class="zone-items" id="buffItems"></div>
-                            <div class="zone-empty" id="buffEmpty">从第四排拖入加成…</div>
+                            <div class="zone-empty" id="buffEmpty"><span class="only-desktop">从第四排拖入加成…</span><span class="only-mobile">点「选择加成」添加，按住已选可拖到删除区</span></div>
                         </div>
                     </div>
-                    <div class="con-row">
+                    <div class="con-row row-pick">
                         <div class="row-tag buff">加成</div>
                         <div class="sel-strip" id="buffStrip"></div>
                     </div>
@@ -486,10 +861,10 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
     <!-- 模块4 红色：输出结果 -->
     <section class="module mod-4">
-        <div class="module-head">输出结果<span class="head-note">防御计算公式套用：减伤 = 面板防御 ÷ (面板防御 + 4150) × 100%</span><span class="head-note">（结果仅供参考）</span></div>
+        <div class="module-head">输出结果<button class="head-btn" id="formulaBtn" type="button">防御公式</button></div>
         <div class="module-body">
             <div class="out-rows">
-                <div class="out-row">
+                <div class="out-row row-target">
                     <div class="label">目标当前防御百分比</div>
                     <input type="number" class="input" id="targetDefPct" step="0.01" min="0" max="100" value="83.91">
                     <span class="unit">%</span>
@@ -501,13 +876,12 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
                     </div>
                     <div class="right">面板数值<br><span id="targetPanel" class="big blue">0</span></div>
                 </div>
-                <div class="out-row">
+                <div class="out-row row-reduced">
                     <div class="label">破防后减伤剩余</div>
                     <span id="reducedDef" class="big red">0%</span>
-                    <span id="reducedBreakdown" class="ob-note"></span>
-                    <div class="right">面板数值<br><span id="reducedPanel" class="big blue">0</span></div>
+                    <button id="breakDetailBtn" class="out-btn" type="button">详细</button>
                 </div>
-                <div class="out-row">
+                <div class="out-row row-buff">
                     <div class="label">队伍BUFF总加成</div>
                     <span id="totalBonus" class="big green">0%</span>
                     <span class="bw-wrap">破防加成<span id="breakBonus" class="big orange">0%</span></span>
@@ -521,6 +895,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
             </div>
         </div>
     </section>
+</div>
 
     <!-- 模块1 编辑弹窗 -->
     <div id="editModal" class="modal-overlay hidden">
@@ -530,16 +905,15 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
                 <button class="modal-close" id="closeEdit">×</button>
             </div>
             <div class="modal-actions">
-                <button class="btn primary" id="addJob">添加职业</button>
                 <span class="spacer"></span>
                 <button class="btn export-btn" id="exportBtn">导出配置</button>
                 <button class="btn import-btn" id="importBtn">导入配置</button>
                 <input type="file" id="importFile" accept=".json" hidden>
             </div>
-            <div class="table-section"><div class="section-head"><h3>职业</h3><input class="ver-field" id="verField" title="游戏版本（单击编辑，失焦保存）"></div><div class="tbl-wrap"><div id="jobTableWrap"></div></div></div>
-            <div class="table-section"><div class="section-head"><h3>加成</h3><button class="btn primary" id="addBuff">添加加成</button></div><div class="tbl-wrap"><div id="buffTableWrap"></div></div></div>
-            <div class="table-section"><h3>辅助</h3><div class="tbl-wrap"><div id="supportTableWrap"></div></div></div>
             <div class="table-section"><div class="section-head"><h3>技能</h3><button class="btn primary" id="addSkill">添加技能</button></div><div class="tbl-wrap"><div id="skillTableWrap"></div></div></div>
+            <div class="table-section"><div class="section-head"><h3>加成</h3><button class="btn primary" id="addBuff">添加加成</button></div><div class="tbl-wrap"><div id="buffTableWrap"></div></div></div>
+            <div class="table-section"><div class="section-head"><h3>职业</h3><input class="ver-field" id="verField" title="游戏版本（单击编辑，失焦保存）"><button class="btn primary" id="addJob">添加职业</button></div><div class="tbl-wrap"><div id="jobTableWrap"></div></div></div>
+            <div class="table-section"><h3>辅助</h3><div class="tbl-wrap"><div id="supportTableWrap"></div></div></div>
         </div>
     </div>
 
@@ -554,7 +928,91 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
         </div>
     </div>
 
-</div>
+    <!-- 破防后减伤剩余：详细计算弹窗 -->
+    <div id="breakDetailModal" class="modal-overlay hidden">
+        <div class="modal" style="max-width:460px;">
+            <div class="modal-header">
+                <span>破防后减伤剩余 · 详细</span>
+                <button class="modal-close" id="closeBreakDetail">×</button>
+            </div>
+            <div class="module-body bd-body">
+                <div class="bd-grid">
+                    <div class="bd-card"><span class="bd-label">目标当前防御</span><b id="bdTargetPct">0%</b></div>
+                    <div class="bd-card"><span class="bd-label">目标面板防御</span><b id="bdTargetPanel" class="blue">0</b></div>
+                    <div class="bd-card"><span class="bd-label">破防总幅度</span><b id="bdTotalBreak" class="orange">0%</b></div>
+                    <div class="bd-card"><span class="bd-label">破防后剩余面板</span><b id="reducedPanel" class="blue">0</b></div>
+                </div>
+                <div class="bd-line">
+                    <span class="bd-label">破防构成</span>
+                    <span id="reducedBreakdown" class="ob-note"></span>
+                </div>
+                <div class="bd-line">
+                    <span class="bd-label">破防后减伤剩余</span>
+                    <span id="bdReduced" class="big red">0%</span>
+                </div>
+                <p class="bd-tip">剩余减伤 = 破防后剩余面板 ÷ (破防后剩余面板 + 4150) × 100%<br>多个破防来源按乘算叠加；技能无视在破防结果上继续乘算。</p>
+                <button class="modal-ok" id="closeBreakDetail2" type="button">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 防御公式弹窗 -->
+    <div id="formulaModal" class="modal-overlay hidden">
+        <div class="modal" style="max-width:480px;">
+            <div class="modal-header">
+                <span>防御公式</span>
+                <button class="modal-close" id="closeFormula">×</button>
+            </div>
+            <div class="module-body formula-body">
+                <div class="formula-card">
+                    <span>减伤百分比</span>
+                    <code>减伤 = 面板防御 ÷ (面板防御 + 4150) × 100%</code>
+                </div>
+                <div class="formula-card">
+                    <span>破防计算</span>
+                    <code>剩余面板 = 面板防御 × ∏(1 − 破防%)</code>
+                </div>
+                <div class="formula-card">
+                    <span>技能无视</span>
+                    <code>在破防结果上继续乘算 (1 − 无视%)</code>
+                </div>
+                <p>多个破防来源互相乘算；面板数值由目标防御百分比反推。</p>
+                <p class="formula-tip">结果仅供参考。</p>
+                <button class="modal-ok" id="closeFormula2" type="button">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 移动端抽屉：选择职业 / 选择加成 -->
+    <div class="sheet-layer" id="jobSheet" aria-hidden="true">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="选择职业">
+            <div class="sheet-head">
+                <h3>选择职业<span class="sheet-count" id="jobSheetCount">已选 0 / 8</span></h3>
+                <button class="sheet-close" type="button" data-close-sheet="job" aria-label="关闭">×</button>
+            </div>
+            <div class="sheet-body"><div class="pick-grid" id="jobPickGrid"></div></div>
+            <div class="sheet-foot">
+                <span class="sheet-hint">点击卡片加入职业位；关闭后在职业位长按拖动可删除</span>
+                <button class="sheet-done" type="button" data-close-sheet="job">完成</button>
+            </div>
+        </div>
+    </div>
+    <div class="sheet-layer" id="buffSheet" aria-hidden="true">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="选择加成">
+            <div class="sheet-head">
+                <h3>选择加成<span class="sheet-count" id="buffSheetCount">已选 0</span></h3>
+                <button class="sheet-close" type="button" data-close-sheet="buff" aria-label="关闭">×</button>
+            </div>
+            <div class="sheet-body"><div class="pick-grid" id="buffPickGrid"></div></div>
+            <div class="sheet-foot">
+                <span class="sheet-hint">点击卡片加入加成位；关闭后在加成位长按拖动可删除</span>
+                <button class="sheet-done" type="button" data-close-sheet="buff">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 拖动删除区（按住拖动已选职业/加成时出现） -->
+    <div class="delete-zone" id="deleteZone" aria-hidden="true"><span class="dz-ico">🗑</span>拖到这里删除</div>
 
 <script>
 /* =====================================================================
@@ -787,9 +1245,24 @@ function restoreSel(saved){
 }
 
 /* ---------- 本地保存 / 读取 ---------- */
+/* 目标防御 / 辅助开关的恢复（旧存档或旧导出文件缺字段时回到默认值） */
+function restoreCalcInputs(saved){
+  const defInput = document.getElementById('targetDefPct');
+  const supToggle = document.getElementById('supportToggle');
+  let defVal = '83.91';
+  if (saved && saved.targetDefPct !== undefined && saved.targetDefPct !== null){
+    const s = String(saved.targetDefPct).trim();
+    if (s === '') defVal = '';
+    else if (isFinite(Number(s))) defVal = String(Number(s));
+  }
+  defInput.value = defVal;
+  supToggle.checked = !!(saved && saved.supportEnabled === true);
+}
 function saveState(){
   const d = { _magic: MAGIC, _v:1, balanceRevision:BALANCE_REVISION, version:state.version, columns:state.columns, occupations:state.occupations, bonuses:state.bonuses, supports:state.supports, skills:state.skills,
-    sel: { job: sel.job.map(x=>x.uid), buff: sel.buff.map(x=>x.uid), skill: sel.skillUid } };   // 记录拖入/勾选后的状态，重新打开不清空
+    sel: { job: sel.job.map(x=>x.uid), buff: sel.buff.map(x=>x.uid), skill: sel.skillUid },
+    targetDefPct: document.getElementById('targetDefPct').value,
+    supportEnabled: !!document.getElementById('supportToggle').checked };   // 记录拖入/勾选、目标防御、辅助开关，重建结果一致
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e){}
 }
 // 只迁移旧表的三项原值。用独立标记保护升级后手动调整的数值和导出文件。
@@ -855,6 +1328,7 @@ function renderSelector(){
   document.getElementById('jobStrip').innerHTML = jobHtml;
   document.getElementById('buffStrip').innerHTML = buffHtml;
   renderSkillStrip();   // 技能卡片（竖排单选）
+  renderDrawers();      // 移动端抽屉：职业/加成可选列表（含已选标记）
   // 绑定 HTML5 原生拖拽事件（卡片每次重绘后重新绑定）
   bindCardDrag();
 }
@@ -889,7 +1363,7 @@ function boxChipHtml(item, type){
   const st = (type === 'job' && item.color)
     ? ' style="background:'+item.color+';border-color:'+item.color+';color:#fff"'
     : '';
-  return '<span class="chip pop" draggable="true" data-uid="'+item.uid+'" title="拖出删除"'+st+'>' +
+  return '<span class="chip pop" data-uid="'+item.uid+'" title="按住拖到删除区删除"'+st+'>' +
     '<span class="cname">'+esc(item.name)+'</span>' +
   '</span>';
 }
@@ -992,24 +1466,161 @@ function bindDropZones(){
   });
 }
 
-/* ---------- 框内条目：拖出任意地方 = 删除 ---------- */
+/* ---------- 移动端抽屉内容：选择职业 / 选择加成 ---------- */
+function pickCardHtml(type, item, picked){
+  const st = (type === 'job' && item.color)
+    ? ' style="background:'+item.color+';border-color:'+item.color+';color:#fff"'
+    : '';
+  return '<button type="button" class="pick-card'+(type==='job'?' job':'')+(picked?' picked':'')+'" data-uid="'+item.uid+'"'+st+'>' +
+    '<span class="pc-name">'+esc(item.name)+'</span>' +
+    (picked ? '<span class="pc-check">✓</span>' : '') +
+  '</button>';
+}
+function renderDrawers(){
+  const jobGrid = document.getElementById('jobPickGrid');
+  const buffGrid = document.getElementById('buffPickGrid');
+  if (jobGrid){
+    jobGrid.innerHTML = state.occupations.length
+      ? state.occupations.map(it=>pickCardHtml('job', it, sel.job.some(x=>x.uid===it.uid))).join('')
+      : '<span class="zone-empty">暂无职业，请到编辑页添加</span>';
+  }
+  if (buffGrid){
+    buffGrid.innerHTML = state.bonuses.length
+      ? state.bonuses.map(it=>pickCardHtml('buff', it, sel.buff.some(x=>x.uid===it.uid))).join('')
+      : '<span class="zone-empty">暂无加成，请到编辑页添加</span>';
+  }
+  const jc = document.getElementById('jobSheetCount');
+  if (jc) jc.textContent = '已选 ' + sel.job.length + ' / 8';
+  const bc = document.getElementById('buffSheetCount');
+  if (bc) bc.textContent = '已选 ' + sel.buff.length;
+}
+function pickFromDrawer(type, uid){
+  const arr = (type === 'job') ? state.occupations : state.bonuses;
+  const item = arr.find(x=>x.uid===uid);
+  if (!item) return;
+  if (type === 'job'){
+    if (sel.job.some(x=>x.uid===uid) || sel.job.length >= 8) return;
+    pushItem('job', item);
+  } else {
+    if (sel.buff.some(x=>x.uid===uid)) return;
+    pushItem('buff', item);
+  }
+}
+function openSheet(type){
+  if (!window.matchMedia || !window.matchMedia('(max-width: 840px)').matches) return;
+  closeSheets();
+  const el = document.getElementById(type === 'job' ? 'jobSheet' : 'buffSheet');
+  if (!el) return;
+  renderDrawers();
+  el.classList.add('open');
+  el.setAttribute('aria-hidden', 'false');
+  document.documentElement.classList.add('sheet-open');
+}
+function closeSheets(){
+  document.querySelectorAll('.sheet-layer.open').forEach(el=>{
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+  });
+  document.documentElement.classList.remove('sheet-open');
+}
+document.querySelectorAll('.js-pick').forEach(btn=>{
+  btn.addEventListener('click', ()=>openSheet(btn.dataset.sheet));
+});
+document.querySelectorAll('.sheet-layer').forEach(layer=>{
+  layer.addEventListener('click', e=>{
+    if (e.target === layer) closeSheets();
+  });
+  const grid = layer.querySelector('.pick-grid');
+  if (grid){
+    grid.addEventListener('click', e=>{
+      const card = e.target.closest('.pick-card');
+      if (!card) return;
+      pickFromDrawer(layer.id === 'jobSheet' ? 'job' : 'buff', card.dataset.uid);
+    });
+  }
+});
+document.querySelectorAll('[data-close-sheet]').forEach(btn=>{
+  btn.addEventListener('click', closeSheets);
+});
+window.addEventListener('resize', ()=>{
+  if (!window.matchMedia || !window.matchMedia('(max-width: 840px)').matches) closeSheets();
+});
+
+/* ---------- 框内条目：按住拖动出现删除区，拖入删除区才删除 ---------- */
+let chipDrag = null;
+
 function bindChipDrag(){
   document.querySelectorAll('.dropzone .chip').forEach(chip=>{
-    chip.addEventListener('dragstart', function(e){
-      dragPayload = { uid: this.dataset.uid, fromBox: true };
-      this.classList.add('dragging');
-      try {
-        e.dataTransfer.setData('text/plain', 'box|' + this.dataset.uid);
-        e.dataTransfer.effectAllowed = 'move';
-      } catch(_){}
-    });
-    chip.addEventListener('dragend', function(){
-      const uid = this.dataset.uid;
-      dragPayload = null;
-      document.querySelectorAll('.dropzone.over').forEach(z=>z.classList.remove('over'));
-      removeFromBox(uid);   // 拖出即删除
-    });
+    chip.addEventListener('pointerdown', startChipDrag);
+    chip.addEventListener('contextmenu', e=>e.preventDefault());
   });
+}
+function startChipDrag(e){
+  if (chipDrag) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const chip = e.currentTarget;
+  const st = {
+    chip: chip, uid: chip.dataset.uid, pointerId: e.pointerId,
+    startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY,
+    active: false, overZone: false, ghost: null, timer: null
+  };
+  chipDrag = st;
+  // 按住 160ms 即出现删除区；或直接拖动超过 5px 也会进入拖动
+  st.timer = setTimeout(()=>{ if (chipDrag === st && !st.active) activateChipDrag(st); }, 160);
+  window.addEventListener('pointermove', onChipDragMove, { passive: false });
+  window.addEventListener('pointerup', onChipDragEnd);
+  window.addEventListener('pointercancel', onChipDragEnd);
+}
+function activateChipDrag(st){
+  st.active = true;
+  clearTimeout(st.timer);
+  document.body.classList.add('chip-dragging');
+  st.chip.classList.add('src-dragging');
+  const ghost = st.chip.cloneNode(true);
+  ghost.classList.remove('pop', 'src-dragging');
+  ghost.classList.add('drag-ghost');
+  ghost.removeAttribute('title');
+  document.body.appendChild(ghost);
+  st.ghost = ghost;
+  moveChipGhost(st);
+}
+function moveChipGhost(st){
+  if (!st.ghost) return;
+  st.ghost.style.left = st.x + 'px';
+  st.ghost.style.top = st.y + 'px';
+  const zone = document.getElementById('deleteZone');
+  if (!zone){ st.overZone = false; return; }
+  const r = zone.getBoundingClientRect();
+  st.overZone = st.x >= r.left && st.x <= r.right && st.y >= r.top && st.y <= r.bottom;
+  zone.classList.toggle('over', st.overZone);
+}
+function onChipDragMove(e){
+  const st = chipDrag;
+  if (!st || e.pointerId !== st.pointerId) return;
+  st.x = e.clientX; st.y = e.clientY;
+  if (!st.active){
+    if (Math.hypot(e.clientX - st.startX, e.clientY - st.startY) < 5) return;
+    activateChipDrag(st);
+  }
+  e.preventDefault();
+  moveChipGhost(st);
+}
+function onChipDragEnd(e){
+  const st = chipDrag;
+  if (!st || e.pointerId !== st.pointerId) return;
+  window.removeEventListener('pointermove', onChipDragMove, { passive: false });
+  window.removeEventListener('pointerup', onChipDragEnd);
+  window.removeEventListener('pointercancel', onChipDragEnd);
+  clearTimeout(st.timer);
+  chipDrag = null;
+  if (!st.active) return;
+  if (e.cancelable) e.preventDefault();
+  const zone = document.getElementById('deleteZone');
+  document.body.classList.remove('chip-dragging');
+  if (zone) zone.classList.remove('over');
+  if (st.ghost) st.ghost.remove();
+  st.chip.classList.remove('src-dragging');
+  if (st.overZone && e.type !== 'pointercancel') removeFromBox(st.uid);
 }
 
 /* ---------- 放入/移除计算框 ---------- */
@@ -1028,7 +1639,7 @@ function pushItem(type, item){
 function removeFromBox(uid){
   sel.job  = sel.job.filter(x=>x.uid!==uid);
   sel.buff = sel.buff.filter(x=>x.uid!==uid);
-  renderBoxes(); renderSelector();   // 拖出删除后恢复显示
+  renderBoxes(); renderSelector();   // 删除后恢复可选状态
   saveState(); recompute();
 }
 
@@ -1062,12 +1673,17 @@ function recompute(){
   const D2 = D * rem;
   const dr = Math.max(0, D2 / (D2 + 4150) * 100);
   document.getElementById('reducedDef').textContent = fmtNum(dr) + '%';
-  // 明细：例如 （VI15%+风球50%=总计57.5%破防），57.5% = 1 - (0.85×0.5) = 乘算后的总破防
+  // 明细（展示于「详细」弹窗）：多处破防按乘算累加
+  const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
   const breakText = breakParts.length
-    ? '（' + breakParts.map(p=>p.name+fmtNum(p.v)+'%').join('+') + '=总计' + fmtNum((1-rem)*100) + '%破防）'
-    : '';
-  document.getElementById('reducedBreakdown').textContent = breakText;
-  document.getElementById('reducedPanel').textContent = fmtPanel(D2);
+    ? breakParts.map(p=>p.name + ' ' + fmtNum(p.v) + '%').join('  ＋  ') + '（乘算总计 ' + fmtNum((1-rem)*100) + '% 破防）'
+    : '暂无破防加成，按目标防御直接计算';
+  setTxt('reducedBreakdown', breakText);
+  setTxt('reducedPanel', fmtPanel(D2));
+  setTxt('bdTargetPct', (isFinite(inp) ? fmtNum(inp) : '0') + '%');
+  setTxt('bdTargetPanel', fmtPanel(D));
+  setTxt('bdTotalBreak', fmtNum((1-rem)*100) + '%');
+  setTxt('bdReduced', fmtNum(dr) + '%');
 
   // 2.5) 技能无视：算法同破防，在破防结果上继续乘算（单选技能，未勾选时为0）
   const skillItem = sel.skillUid ? findItem(sel.skillUid) : null;
@@ -1108,7 +1724,7 @@ function recompute(){
   const breakGain = defBefore > 0 ? (defAfter / defBefore - 1) * 100 : 0;
   document.getElementById('breakBonus').textContent = fmtNum(breakGain) + '%';
 }
-document.getElementById('supportToggle').addEventListener('change', recompute);
+document.getElementById('supportToggle').addEventListener('change', ()=>{ saveState(); recompute(); });
 
 /* ---------- 取消编辑表格数据时滚轮调整数值的功能（number输入框默认响应滚轮） ---------- */
 document.addEventListener('wheel', e=>{
@@ -1245,7 +1861,9 @@ document.addEventListener('input', e=>{
 
 /* ---------- 导出 / 导入 ---------- */
 function exportData(){
-  const d = { _magic:MAGIC, _v:1, balanceRevision:BALANCE_REVISION, version:state.version, columns:state.columns, occupations:state.occupations, bonuses:state.bonuses, supports:state.supports, skills:state.skills };
+  const d = { _magic:MAGIC, _v:1, balanceRevision:BALANCE_REVISION, version:state.version, columns:state.columns, occupations:state.occupations, bonuses:state.bonuses, supports:state.supports, skills:state.skills,
+    targetDefPct: document.getElementById('targetDefPct').value,
+    supportEnabled: !!document.getElementById('supportToggle').checked };
   const blob = new Blob([JSON.stringify(d, null, 2)], { type:'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1272,7 +1890,7 @@ function importData(file){
       state.version = (typeof d.version === 'string' && d.version.trim()) ? d.version.trim() : DEFAULT_DATA.version;
       syncUidCounter(); ensureUids(); normalizeItems(); normalizeSupports();
       sel.job = []; sel.buff = []; sel.skillUid = null;
-      document.getElementById('supportToggle').checked = false;
+      restoreCalcInputs(d);
       saveState(); renderEditTables(); renderSelector(); renderBoxes(); renderSupport(); recompute(); updateVerField();
     } catch(err){ alert('导入失败：文件格式错误'); }
   };
@@ -1307,9 +1925,17 @@ document.getElementById('importFile').addEventListener('change', e=>{
   if (f) importData(f);
   e.target.value = '';
 });
-['editModal','detailModal'].forEach(id=>{
+['editModal','detailModal','formulaModal','breakDetailModal'].forEach(id=>{
   document.getElementById(id).addEventListener('click', e=>{ if (e.target === e.currentTarget) hide(id); });
 });
+
+/* ---------- 防御公式 / 破防详细 / 加成详情 按钮 ---------- */
+document.getElementById('formulaBtn').onclick = ()=>show('formulaModal');
+document.getElementById('closeFormula').onclick = ()=>hide('formulaModal');
+document.getElementById('closeFormula2').onclick = ()=>hide('formulaModal');
+document.getElementById('breakDetailBtn').onclick = ()=>show('breakDetailModal');
+document.getElementById('closeBreakDetail').onclick = ()=>hide('breakDetailModal');
+document.getElementById('closeBreakDetail2').onclick = ()=>hide('breakDetailModal');
 
 /* ---------- 加成详情弹窗 ---------- */
 function renderDetail(){
@@ -1329,23 +1955,28 @@ document.getElementById('detailBtn').onclick = ()=>{ renderDetail(); show('detai
 document.getElementById('closeDetail').onclick = ()=>hide('detailModal');
 
 /* ---------- 目标防御输入实时计算 ---------- */
-document.getElementById('targetDefPct').addEventListener('input', recompute);
+document.getElementById('targetDefPct').addEventListener('input', ()=>{ saveState(); recompute(); });
 
 /* ---------- 一键套用目标防御百分比 ---------- */
 document.querySelectorAll('.q-btn').forEach(b=>{
   b.addEventListener('click', ()=>{
     document.getElementById('targetDefPct').value = b.dataset.v;
+    saveState();
     recompute();
   });
 });
 
 /* ---------- Esc 关闭弹窗 ---------- */
 document.addEventListener('keydown', e=>{
-  if (e.key === 'Escape'){ hide('editModal'); hide('detailModal'); }
+  if (e.key === 'Escape'){
+    hide('editModal'); hide('detailModal'); hide('formulaModal'); hide('breakDetailModal');
+    closeSheets();
+  }
 });
 
 /* ---------- 初始化 ---------- */
 syncUidCounter(); ensureUids(); syncColumns(); normalizeItems(); normalizeSupports();
+restoreCalcInputs(savedRaw);   // 恢复目标防御与辅助开关，保证刷新后同队结果一致
 restoreSel(savedRaw);   // 恢复上次拖入的职业/加成（重新打开不清空）
 bindDropZones();      // 拖放框是静态元素，只绑定一次，避免重复叠加监听器
 bindStripWheel();     // 职业/加成选择条：鼠标滚轮横向滚动
