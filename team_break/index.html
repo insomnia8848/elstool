@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fc">
 <title>破防计算器</title>
+<script>
+    try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
 <style>
 /* =========================================================
  * 深色主题 UI —— 1:1 参考 周常记录.html 的样式风格
@@ -554,6 +558,36 @@ body.chip-dragging .delete-zone {
     font-size: 0.9rem; font-weight: 600; padding: 9px 24px; border-radius: 40px; cursor: pointer;
 }
 .pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* 选择职业：按颜色分组，每种颜色独占一行；卡片固定 72×52 */
+.pick-grid.job-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.pick-grid.job-groups .zone-empty {
+    display: block;
+    text-align: center;
+    padding: 24px 0;
+}
+.job-color-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 4px 4px 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.job-color-row::-webkit-scrollbar { display: none; }
+.job-color-row .pick-card.job {
+    flex: 0 0 72px;
+    width: 72px;
+    height: 52px;
+    min-height: 0;
+    padding: 4px 6px;
+}
 .pick-card {
     position: relative;
     display: flex; align-items: center; justify-content: center;
@@ -574,7 +608,7 @@ body.chip-dragging .delete-zone {
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 2px 4px rgba(0,0,0,0.18);
 }
-.pick-card .pc-name { pointer-events: none; }
+.pick-card .pc-name { pointer-events: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @keyframes sheetUp {
     from { transform: translateY(36px); opacity: 0.4; }
@@ -795,6 +829,227 @@ body.chip-dragging .delete-zone {
 @media (prefers-reduced-motion: reduce) {
     .sheet-layer, .sheet, .modal, .delete-zone { transition: none !important; animation: none !important; }
 }
+
+/* =========================================================
+ * 亮色 / 暗色主题切换按钮（同主页图标按钮）
+ * ========================================================= */
+.theme-btn {
+    flex: none;
+    margin-left: auto;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid #d5deec;
+    background: #ffffff;
+    color: #33405a;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(31, 45, 80, 0.08);
+    transition: background-color .15s, color .15s, border-color .15s, transform .15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.theme-btn:hover { background: #f1f5fc; color: #1c2334; }
+.theme-btn:active { transform: scale(0.94); }
+.theme-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* =========================================================
+ * 暗色主题
+ * ========================================================= */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] #bgLayer { background: radial-gradient(circle at 20% 0%, #1a2434 0%, #0e1219 55%, #0a0d13 100%); }
+html[data-theme="dark"] body { color: #e6ecf7; }
+html[data-theme="dark"] .app-container {
+    background: rgba(20, 26, 36, 0.9);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px #2a3446 inset;
+}
+html[data-theme="dark"] .app-title { color: #eef3fb; background: rgba(34, 43, 58, 0.9); }
+
+html[data-theme="dark"] .btn {
+    background: #1e2736;
+    border-color: #334157;
+    color: #dbe5f5;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="dark"] .btn:hover { background: #263246; border-color: #445572; color: #ffffff; }
+html[data-theme="dark"] #openEditBtn { background: #22324d; border-color: #3c5782; color: #a9c7ff; }
+html[data-theme="dark"] #openEditBtn:hover { background: #293c5c; border-color: #5175aa; }
+
+html[data-theme="dark"] .module {
+    background: #19212f;
+    border-color: #2c384b;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+html[data-theme="dark"] .head-btn { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.4); }
+html[data-theme="dark"] .head-btn:hover { background: rgba(255, 255, 255, 0.24); }
+html[data-theme="dark"] .clear-btn { background: #3d2224; border-color: #6d3a3d; color: #ffb4ac; }
+html[data-theme="dark"] .clear-btn:hover { background: #4a282b; }
+
+html[data-theme="dark"] .row-tag { color: #c2cfe2; background: #222c3d; border-color: #344257; }
+html[data-theme="dark"] .row-tag.job { color: #a9cbff; background: #1f3352; border-color: #34557f; }
+html[data-theme="dark"] .row-tag.jobDark { color: #bbd7ff; background: #25406a; border-color: #3b5f91; }
+html[data-theme="dark"] .row-tag.buff { color: #f4d18c; background: #3a2f1a; border-color: #65522b; }
+html[data-theme="dark"] .row-tag.buffDark { color: #ffe0a3; background: #463719; border-color: #735d2c; }
+
+html[data-theme="dark"] .sel-strip { background: #151d2a; border-color: #2c384b; }
+html[data-theme="dark"] .dropzone.dz-h { background: #151d2a; border-color: #3b4b63; }
+html[data-theme="dark"] .dropzone.over { border-color: #e0a21a; background: #2a2517; box-shadow: 0 0 0 3px rgba(224, 162, 26, 0.18); }
+html[data-theme="dark"] .zone-empty { color: #8796ad; }
+
+html[data-theme="dark"] .sel-card,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .skill-card {
+    background: #1d2737;
+    border-color: #344258;
+    color: #dbe5f5;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+html[data-theme="dark"] .sel-card:hover,
+html[data-theme="dark"] .chip:hover,
+html[data-theme="dark"] .skill-card:hover { border-color: #5a7092; }
+html[data-theme="dark"] .skill-card.on {
+    background: #3a2f18;
+    border-color: #d0a23b;
+    color: #ffe0a3;
+    box-shadow: 0 0 0 2px rgba(208, 162, 59, 0.22);
+}
+html[data-theme="dark"] .skill-card .sval { color: #f0c76d; }
+html[data-theme="dark"] .support-item { background: #1d2737; border-color: #344258; color: #dbe5f5; }
+html[data-theme="dark"] .support-item:hover { border-color: #5a7092; }
+
+html[data-theme="dark"] .out-row { background: #19212f; border-color: #2c384b; }
+html[data-theme="dark"] .out-row .label { color: #b7c6dc; }
+html[data-theme="dark"] .out-row .input { background: #101621; border-color: #3a4861; color: #e6ecf7; }
+html[data-theme="dark"] .out-row .unit { color: #8796ad; }
+html[data-theme="dark"] .out-row .right { color: #93a4bd; }
+html[data-theme="dark"] .big.blue { color: #7fb3ff; }
+html[data-theme="dark"] .big.red { color: #ff8a8a; }
+html[data-theme="dark"] .big.green { color: #69d6a0; }
+html[data-theme="dark"] .big.orange { color: #ffb866; }
+html[data-theme="dark"] .ob-note { color: #e0bf7d; }
+html[data-theme="dark"] .out-btn { background: #232f42; border-color: #3a4a62; color: #dbe5f5; }
+html[data-theme="dark"] .out-btn:hover { background: #2c3b52; }
+html[data-theme="dark"] .q-btn { background: #20324d; border-color: #3a5a88; color: #a9cbff; }
+html[data-theme="dark"] .q-btn:hover { background: #294063; }
+html[data-theme="dark"] .bw-wrap { background: #1d2737; border-color: #3a4a62; color: #b7c6dc; }
+
+html[data-theme="dark"] .modal-overlay { background: rgba(4, 7, 12, 0.68); }
+html[data-theme="dark"] .modal {
+    background: #18202e;
+    border-color: #344258;
+    color: #dbe5f5;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="dark"] .modal-header { background: #18202e; color: #eef3fb; border-bottom-color: #2b374a; }
+html[data-theme="dark"] .modal-close { color: #a9b8ce; }
+html[data-theme="dark"] .modal-close:hover { color: #ffffff; }
+html[data-theme="dark"] .modal-actions { border-bottom-color: #2b374a; }
+html[data-theme="dark"] .modal-actions .btn.export-btn { background: #1c3a2c; border-color: #336650; color: #8fe3b8; }
+html[data-theme="dark"] .modal-actions .btn.import-btn { background: #3a3019; border-color: #6a572d; color: #f2d28d; }
+html[data-theme="dark"] .table-section h3 { color: #a9b9d0; }
+html[data-theme="dark"] .ver-field { color: #e0bf7d; }
+html[data-theme="dark"] .ver-field:hover { border-color: #4a5d78; }
+html[data-theme="dark"] .ver-field:focus { background: #101621; border-color: #c79a3c; color: #e6ecf7; }
+html[data-theme="dark"] .tbl-wrap { background: #111823; border-color: #2d394c; box-shadow: none; }
+html[data-theme="dark"] .tbl th,
+html[data-theme="dark"] .tbl td { background: #172030; border-color: #2b374a; color: #dbe5f5; }
+html[data-theme="dark"] .tbl th { background: #202c3e; color: #aebed5; }
+html[data-theme="dark"] .tbl th:hover { background: #273549; color: #eef3fb; }
+html[data-theme="dark"] .tbl th.sort-active { background: #2b3c55; color: #eef3fb; }
+html[data-theme="dark"] .tbl input { color: #e6ecf7; }
+html[data-theme="dark"] .tbl input:focus { background: #21304a; }
+html[data-theme="dark"] .tbl tr:hover td { background: #1d2839; }
+html[data-theme="dark"] .tbl .del { color: #ff8a80; }
+html[data-theme="dark"] .tbl .del:hover { background: #422326; color: #ffb4ac; }
+
+html[data-theme="dark"] .detail-item { border-bottom-color: #2b374a; }
+html[data-theme="dark"] .bd-card { background: #111925; border-color: #2c384b; }
+html[data-theme="dark"] .bd-label { color: #93a4bd; }
+html[data-theme="dark"] .bd-card b { color: #eef3fb; }
+html[data-theme="dark"] .bd-card b.blue { color: #7fb3ff; }
+html[data-theme="dark"] .bd-card b.orange { color: #ffb866; }
+html[data-theme="dark"] .bd-line { border-bottom-color: #2b374a; }
+html[data-theme="dark"] .bd-tip { color: #93a4bd; }
+html[data-theme="dark"] .formula-body { color: #c5d2e4; }
+html[data-theme="dark"] .formula-card { background: #111925; border-color: #2c384b; }
+html[data-theme="dark"] .formula-card span { color: #93a4bd; }
+html[data-theme="dark"] .formula-card code { color: #8fc0ff; }
+html[data-theme="dark"] .formula-tip { color: #e0bf7d; }
+
+html[data-theme="dark"] .sheet-layer { background: rgba(4, 7, 12, 0.6); }
+html[data-theme="dark"] .sheet { background: #18202e; color: #dbe5f5; box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.5); }
+html[data-theme="dark"] .sheet-head { border-bottom-color: #2b374a; }
+html[data-theme="dark"] .sheet-head h3 { color: #eef3fb; }
+html[data-theme="dark"] .sheet-count { color: #93a4bd; }
+html[data-theme="dark"] .sheet-close { background: #202c3e; border-color: #344258; color: #cbd5e8; }
+html[data-theme="dark"] .sheet-foot { background: #18202e; border-top-color: #2b374a; }
+html[data-theme="dark"] .sheet-hint { color: #93a4bd; }
+html[data-theme="dark"] .pick-card { background: #1d2737; border-color: #344258; color: #dbe5f5; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
+html[data-theme="dark"] .pick-btn.job { background: #1f3352; border-color: #34557f; color: #a9cbff; }
+html[data-theme="dark"] .pick-btn.buff { background: #3a2f1a; border-color: #65522b; color: #f4d18c; }
+html[data-theme="dark"] .theme-btn {
+    background: #1f2939;
+    border-color: #344258;
+    color: #e6ecf7;
+    box-shadow: none;
+}
+html[data-theme="dark"] .theme-btn:hover { background: #273449; color: #ffffff; }
+
+@media (max-width: 840px) {
+    .theme-btn { width: 34px; height: 34px; margin-left: 0; border-radius: 9px; }
+}
+
+/* =========================================================
+ * 返回主页按钮（同冰装模拟器）
+ * ========================================================= */
+.home-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    padding: 0 10px 0 6px;
+    border: 1px solid #d5deec;
+    background: #ffffff;
+    color: #4a5568;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color .15s, color .15s, border-color .15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.home-btn:hover { color: #2457a6; border-color: #9fb8e8; background: #eef4ff; }
+.home-btn svg { width: 16px; height: 16px; flex: none; }
+html[data-theme="dark"] .home-btn {
+    background: #1f2939;
+    border-color: #344258;
+    color: #bdcbe0;
+}
+html[data-theme="dark"] .home-btn:hover {
+    color: #bcd6ff;
+    border-color: #4f6c98;
+    background: #243247;
+}
+@media (max-width: 840px) {
+    .home-btn { order: -2; height: 32px; padding: 0 7px 0 4px; font-size: 0.7rem; gap: 1px; }
+    .home-btn svg { width: 14px; height: 14px; }
+    .title-row { gap: 6px; }
+    .title-row .btn { font-size: 0.78rem; padding: 7px 11px; }
+}
 </style>
 </head>
 <body>
@@ -807,7 +1062,12 @@ body.chip-dragging .delete-zone {
     <!-- 标题行：模块1按钮在左上方 -->
     <div class="title-row">
         <button class="btn" id="openEditBtn">职业/加成编辑</button>
+        <a class="home-btn" href="../index.html" aria-label="返回主页" title="返回主页">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>主页</span>
+        </a>
         <h1 class="app-title">破防计算器</h1>
+        <button class="theme-btn" id="themeToggleBtn" type="button" aria-label="切换深色模式" title="切换深色模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z"/></svg></button>
     </div>
 
     <!-- 队伍构成（蓝）+ 技能无视计算（黄）并排 -->
@@ -874,7 +1134,7 @@ body.chip-dragging .delete-zone {
                         <button class="q-btn" data-v="71.92">71.92%</button>
                         <button class="q-btn" data-v="59.94">59.94%</button>
                     </div>
-                    <div class="right">面板数值<br><span id="targetPanel" class="big blue">0</span></div>
+                    <div class="right">防御值<br><span id="targetPanel" class="big blue">0</span></div>
                 </div>
                 <div class="out-row row-reduced">
                     <div class="label">破防后减伤剩余</div>
@@ -937,10 +1197,10 @@ body.chip-dragging .delete-zone {
             </div>
             <div class="module-body bd-body">
                 <div class="bd-grid">
-                    <div class="bd-card"><span class="bd-label">目标当前防御</span><b id="bdTargetPct">0%</b></div>
-                    <div class="bd-card"><span class="bd-label">目标面板防御</span><b id="bdTargetPanel" class="blue">0</b></div>
+                    <div class="bd-card"><span class="bd-label">目标当前防御百分比</span><b id="bdTargetPct">0%</b></div>
+                    <div class="bd-card"><span class="bd-label">目标防御值（反推）</span><b id="bdTargetPanel" class="blue">0</b></div>
                     <div class="bd-card"><span class="bd-label">破防总幅度</span><b id="bdTotalBreak" class="orange">0%</b></div>
-                    <div class="bd-card"><span class="bd-label">破防后剩余面板</span><b id="reducedPanel" class="blue">0</b></div>
+                    <div class="bd-card"><span class="bd-label">破防后剩余防御值</span><b id="reducedPanel" class="blue">0</b></div>
                 </div>
                 <div class="bd-line">
                     <span class="bd-label">破防构成</span>
@@ -950,7 +1210,7 @@ body.chip-dragging .delete-zone {
                     <span class="bd-label">破防后减伤剩余</span>
                     <span id="bdReduced" class="big red">0%</span>
                 </div>
-                <p class="bd-tip">剩余减伤 = 破防后剩余面板 ÷ (破防后剩余面板 + 4150) × 100%<br>多个破防来源按乘算叠加；技能无视在破防结果上继续乘算。</p>
+                <p class="bd-tip">等级系数 K = 258.65 + 39.35 × 怪物等级（99级 K = 4154.3）<br>目标防御值 = K × 防御百分比 ÷ (100 − 防御百分比)<br>剩余防御值 = 防御值 × ∏(1 − 破防%) × (1 − 技能无视%)<br>破防后减伤 = 100 × 剩余防御值 ÷ (K + 剩余防御值)</p>
                 <button class="modal-ok" id="closeBreakDetail2" type="button">知道了</button>
             </div>
         </div>
@@ -965,19 +1225,29 @@ body.chip-dragging .delete-zone {
             </div>
             <div class="module-body formula-body">
                 <div class="formula-card">
-                    <span>减伤百分比</span>
-                    <code>减伤 = 面板防御 ÷ (面板防御 + 4150) × 100%</code>
+                    <span>等级系数</span>
+                    <code>K = 258.65 + 39.35 × 怪物等级（99级时 K = 4154.3）</code>
                 </div>
                 <div class="formula-card">
-                    <span>破防计算</span>
-                    <code>剩余面板 = 面板防御 × ∏(1 − 破防%)</code>
+                    <span>防御值 → 防御百分比</span>
+                    <code>防御百分比 = 防御值 ÷ (K + 防御值) × 100</code>
                 </div>
                 <div class="formula-card">
-                    <span>技能无视</span>
-                    <code>在破防结果上继续乘算 (1 − 无视%)</code>
+                    <span>防御百分比 → 防御值</span>
+                    <code>防御值 = K × 防御百分比 ÷ (100 − 防御百分比)</code>
                 </div>
-                <p>多个破防来源互相乘算；面板数值由目标防御百分比反推。</p>
-                <p class="formula-tip">结果仅供参考。</p>
+                <div class="formula-card">
+                    <span>破防 / 技能无视</span>
+                    <code>剩余防御值 = 防御值 × ∏(1 − 破防%) × (1 − 技能无视%)</code>
+                </div>
+                <div class="formula-card">
+                    <span>破防后防御百分比</span>
+                    <code>防御百分比 = 100 × 剩余防御值 ÷ (K + 剩余防御值)</code>
+                </div>
+                <p>反算时直接填百分比：47.94% 填 47.94，不是 0.4794；100% 会限制为 99.999%，避免除以 0。</p>
+                <p>例：99级怪物有 3826 防御值，防御百分比 = 3826 ÷ (4154.3 + 3826) × 100 ≈ 47.94%。</p>
+                <p>伤害倍率 = 1 − 防御百分比 ÷ 100；破防加成按伤害倍率的提升比例计算。</p>
+                <p class="formula-tip">防御公式为数据反推近似值，与游戏本来的公式有所差距。<br>结果仅供参考。</p>
                 <button class="modal-ok" id="closeFormula2" type="button">知道了</button>
             </div>
         </div>
@@ -990,7 +1260,7 @@ body.chip-dragging .delete-zone {
                 <h3>选择职业<span class="sheet-count" id="jobSheetCount">已选 0 / 8</span></h3>
                 <button class="sheet-close" type="button" data-close-sheet="job" aria-label="关闭">×</button>
             </div>
-            <div class="sheet-body"><div class="pick-grid" id="jobPickGrid"></div></div>
+            <div class="sheet-body"><div class="pick-grid job-groups" id="jobPickGrid"></div></div>
             <div class="sheet-foot">
                 <span class="sheet-hint">点击卡片加入职业位；关闭后在职业位长按拖动可删除</span>
                 <button class="sheet-done" type="button" data-close-sheet="job">完成</button>
@@ -1017,20 +1287,22 @@ body.chip-dragging .delete-zone {
 <script>
 /* =====================================================================
  * 破防计算器
- * 计算公式：
- *   1. 减伤 = 面板防御 / (面板防御 + 4150) × 100%
- *   2. 破防：先把目标防御面板乘算后再转成减伤；多个破防互相乘算
- *      例：20% + 20% 破防 → 剩余防御 = 0.8 × 0.8 = 0.64
- *   3. 普通加成：同一种加成之间加算，不同加成之间乘算
- *
- * 拖拽实现：HTML5 原生 draggable（与周常记录.html 同款）
- *   关键点：dropzone 的 dragover 必须 e.preventDefault()，否则 drop 不会触发
+ * 计算公式（来自 CoboDex 反推公式）：
+ *   等级系数 K = 258.65 + 39.35 × 怪物等级（99级时 K = 4154.3）
+ *   防御值 → 防御百分比：防御值 ÷ (K + 防御值) × 100
+ *   防御百分比 → 防御值：K × 防御百分比 ÷ (100 − 防御百分比)
+ *   破防：多个破防来源按乘算叠加，技能无视在破防后继续乘算
+ *      剩余防御值 = 防御值 × ∏(1 − 破防%) × (1 − 技能无视%)
+ *      破防后防御百分比 = 100 × 剩余防御值 ÷ (K + 剩余防御值)
+ *   普通加成：同一种加成之间加算，不同加成之间乘算
  * ===================================================================== */
 
 /* ---------- 常量 ---------- */
 const STORAGE_KEY = '破防计算器_data_v9';
 const BALANCE_REVISION = 20261214; // 独立于用户可编辑的版本标题
 const MAGIC = '破防计算器';
+const MONSTER_LEVEL = 99;          // 默认按 99 级怪物计算
+const DEF_K = Math.round((258.65 + 39.35 * MONSTER_LEVEL) * 100) / 100; // 4154.3
 
 const DEFAULT_COLUMNS = [
   { id: '破防',     name: '破防' },
@@ -1480,9 +1752,23 @@ function renderDrawers(){
   const jobGrid = document.getElementById('jobPickGrid');
   const buffGrid = document.getElementById('buffPickGrid');
   if (jobGrid){
-    jobGrid.innerHTML = state.occupations.length
-      ? state.occupations.map(it=>pickCardHtml('job', it, sel.job.some(x=>x.uid===it.uid))).join('')
-      : '<span class="zone-empty">暂无职业，请到编辑页添加</span>';
+    if (!state.occupations.length){
+      jobGrid.innerHTML = '<span class="zone-empty">暂无职业，请到编辑页添加</span>';
+    } else {
+      // 按颜色分组：每种颜色的职业卡片独占一行，卡片固定尺寸
+      const groups = [];
+      const byColor = new Map();
+      state.occupations.forEach(it=>{
+        const key = it.color || '';
+        if (!byColor.has(key)){ byColor.set(key, []); groups.push(key); }
+        byColor.get(key).push(it);
+      });
+      jobGrid.innerHTML = groups.map(color =>
+        '<div class="job-color-row" data-color="'+esc(color)+'">' +
+          byColor.get(color).map(it=>pickCardHtml('job', it, sel.job.some(x=>x.uid===it.uid))).join('') +
+        '</div>'
+      ).join('');
+    }
   }
   if (buffGrid){
     buffGrid.innerHTML = state.bonuses.length
@@ -1651,13 +1937,13 @@ document.addEventListener('click', e=>{
 
 /* ---------- 计算：模块4 输出 ---------- */
 function recompute(){
-  // 1) 目标当前防御百分比（即减伤百分比）→ 反推面板数值
+  // 1) 目标当前防御百分比 → 反推防御值（K = 258.65 + 39.35 × 怪物等级；反算时上限 99.999%）
   const inp = parseFloat(document.getElementById('targetDefPct').value);
-  const R = isFinite(inp) ? Math.min(Math.max(inp,0), 99.999999) : 0;
-  const D = 4150 * R / (100 - R);
+  const R = isFinite(inp) ? Math.min(Math.max(inp, 0), 99.999) : 0;
+  const D = DEF_K * R / (100 - R);
   document.getElementById('targetPanel').textContent = fmtPanel(D);
 
-  // 2) 破防：所有破防乘算 → 剩余面板 → 转减伤
+  // 2) 破防：多个破防来源乘算 (1 − 破防%) → 剩余防御值 → 换算防御百分比
   const items = sel.job.concat(sel.buff);
   if (document.getElementById('supportToggle').checked && state.supports[0]) items.push(state.supports[0]);
   const breakId = state.columns[0].id;
@@ -1671,7 +1957,7 @@ function recompute(){
     }
   });
   const D2 = D * rem;
-  const dr = Math.max(0, D2 / (D2 + 4150) * 100);
+  const dr = Math.max(0, 100 * D2 / (DEF_K + D2));
   document.getElementById('reducedDef').textContent = fmtNum(dr) + '%';
   // 明细（展示于「详细」弹窗）：多处破防按乘算累加
   const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
@@ -1680,17 +1966,17 @@ function recompute(){
     : '暂无破防加成，按目标防御直接计算';
   setTxt('reducedBreakdown', breakText);
   setTxt('reducedPanel', fmtPanel(D2));
-  setTxt('bdTargetPct', (isFinite(inp) ? fmtNum(inp) : '0') + '%');
+  setTxt('bdTargetPct', (R >= 99.999 ? '99.999' : fmtNum(R)) + '%');
   setTxt('bdTargetPanel', fmtPanel(D));
   setTxt('bdTotalBreak', fmtNum((1-rem)*100) + '%');
   setTxt('bdReduced', fmtNum(dr) + '%');
 
-  // 2.5) 技能无视：算法同破防，在破防结果上继续乘算（单选技能，未勾选时为0）
+  // 2.5) 技能无视：剩余防御值继续乘 (1 − 无视%)，再换算防御百分比
   const skillItem = sel.skillUid ? findItem(sel.skillUid) : null;
   const sPct = skillItem ? (skillItem.item.无视 || 0) : 0;
   const rem2 = sPct > 0 ? rem * Math.max(0, 1 - sPct/100) : rem;
   const D3 = D * rem2;
-  const dr2 = sPct > 0 ? Math.max(0, D3 / (D3 + 4150) * 100) : dr;
+  const dr2 = sPct > 0 ? Math.max(0, 100 * D3 / (DEF_K + D3)) : dr;
   // 技能无视加成（用户选定算法：破防后额外提升）= ( (1-dr2) / (1-dr) - 1 ) × 100%
   const defBefore2 = Math.max(0, 1 - dr/100);
   const defAfter2  = Math.max(0, 1 - dr2/100);
@@ -1981,6 +2267,51 @@ restoreSel(savedRaw);   // 恢复上次拖入的职业/加成（重新打开不�
 bindDropZones();      // 拖放框是静态元素，只绑定一次，避免重复叠加监听器
 bindStripWheel();     // 职业/加成选择条：鼠标滚轮横向滚动
 renderSelector(); renderBoxes(); renderSupport(); recompute(); updateVerField();
+</script>
+<script>
+/* 亮色 / 暗色主题切换（与主页共用偏好 elstool.hub.v1.theme） */
+(function() {
+    var html = document.documentElement;
+    var KEY = 'elstool.hub.v1';
+    var btn = document.getElementById('themeToggleBtn');
+    var MOON = 'M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z';
+    var SUN = 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5';
+    function readTheme() {
+        try { var p = JSON.parse(localStorage.getItem(KEY)); return p && p.theme === 'dark' ? 'dark' : 'light'; }
+        catch (e) { return 'light'; }
+    }
+    function applyTheme(theme) {
+        var dark = theme === 'dark';
+        html.dataset.theme = dark ? 'dark' : 'light';
+        var lightStyle = document.getElementById('weeklyLightTheme');
+        if (lightStyle) lightStyle.disabled = dark;
+        if (btn) {
+            btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dark ? SUN : MOON) + '"/></svg>';
+            var label = dark ? '切换浅色模式' : '切换深色模式';
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#14161f' : '#f5f7fc';
+    }
+    function saveTheme(theme) {
+        try {
+            var raw = JSON.parse(localStorage.getItem(KEY));
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+            raw.theme = theme;
+            localStorage.setItem(KEY, JSON.stringify(raw));
+        } catch (e) {}
+    }
+    applyTheme(readTheme());
+    if (btn) {
+        btn.addEventListener('click', function() {
+            var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            saveTheme(next);
+        });
+    }
+    window.addEventListener('storage', function(e) { if (e.key === KEY) applyTheme(readTheme()); });
+})();
 </script>
 </body>
 </html>

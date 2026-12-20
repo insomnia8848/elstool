@@ -1,0 +1,25 @@
+  <dialog id="app-versions" aria-labelledby="update-heading">
+    <div class="dialog-title">
+      <h2 id="update-heading">应用更新</h2>
+      <button type="button" class="icon-btn" data-close aria-label="关闭更新窗口"><i data-icon="close"></i></button>
+    </div>
+    <div class="update-info">
+      <span>Elstool</span><span id="update-installed"></span>
+    </div>
+    <div role="status" aria-live="polite">
+      <h3 id="update-status"></h3>
+      <p id="update-message"></p>
+    </div>
+    <section id="update-notes" hidden>
+      <h3>版本说明</h3>
+      <p></p>
+    </section>
+    <div class="update-links">
+      <a id="update-releases" rel="noreferrer noopener">在 GitHub 查看版本</a>
+      <button type="button" id="update-retry">重新检查</button>
+    </div>
+    <div class="buttons">
+      <button class="secondary" type="button" id="update-dismiss" data-close>关闭</button>
+      <a class="primary" id="update-download" rel="noreferrer noopener" hidden>下载 APK</a>
+    </div>
+  </dialog>

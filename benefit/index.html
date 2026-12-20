@@ -1,9 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ee">
   <title>这个收益高吗？</title>
+  <script>
+    try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -234,11 +238,116 @@
       .panel-field input { min-height: 36px; padding-inline: 4px 19px; }
       .panel-field .unit { inset-inline-end: 5px; font-size: .75rem; }
     }
+
+    /* ============================================================
+       标题行：返回主页（同冰装模拟器）+ 标题 + 主题切换按钮
+    ============================================================ */
+    .page-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: nowrap;
+    }
+    .page-head h1 {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+    }
+    .home-btn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      height: 32px;
+      padding: 0 10px 0 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      transition: background-color .15s, color .15s, border-color .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .home-btn:hover { color: var(--focus); border-color: var(--focus); background: var(--well); }
+    .home-btn svg { width: 16px; height: 16px; flex: none; }
+    .theme-btn {
+      flex: none;
+      margin-left: auto;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color .15s, color .15s, border-color .15s, transform .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .theme-btn:hover { color: var(--focus); border-color: var(--focus); background: var(--well); }
+    .theme-btn:active { transform: scale(0.94); }
+    .theme-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       暗色主题
+    ============================================================ */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #0f1512;
+      --surface: #18211c;
+      --ink: #e7f0e9;
+      --muted: #95a59b;
+      --line: #2c3a33;
+      --field-line: #3d5148;
+      --well: #141c18;
+      --accent: #d9fa79;
+      --result: #102119;
+      --focus: #6fb88f;
+    }
+    :root[data-theme="dark"] .name-switch input { background: #4a5b51; }
+    :root[data-theme="dark"] .item-group[data-sign="-1"] h3 { color: #ff9c8f; }
+    :root[data-theme="dark"] .result-note { color: #c7d9cd; }
+    :root[data-theme="dark"] .attribute-picker { box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5); }
+    :root[data-theme="dark"] .attribute-picker::backdrop { background: rgba(0, 0, 0, 0.55); }
+
+    @media (max-width: 800px) {
+      .page-head { margin-bottom: 16px; gap: 8px; }
+      .home-btn { height: 32px; padding: 0 8px 0 5px; font-size: 0.74rem; gap: 1px; }
+      .home-btn svg { width: 15px; height: 15px; }
+      .theme-btn { width: 34px; height: 34px; border-radius: 9px; }
+    }
+    @media (max-width: 380px) {
+      .page-head h1 { font-size: 1.55rem; }
+    }
   </style>
 </head>
 <body>
   <main class="page">
-    <h1>这个收益高吗？</h1>
+    <header class="page-head">
+      <a class="home-btn" href="../index.html" aria-label="返回主页" title="返回主页">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>主页</span>
+      </a>
+      <h1>这个收益高吗？</h1>
+      <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="切换深色模式" title="切换深色模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z"/></svg></button>
+    </header>
     <div class="layout">
       <div class="rail">
         <div class="result">
@@ -702,6 +811,49 @@
       if (picker.open) positionPicker();
     });
     updateResult();
+  </script>
+  <script>
+  /* 亮色 / 暗色主题切换（与主页共用偏好 elstool.hub.v1.theme） */
+  (function() {
+    var html = document.documentElement;
+    var KEY = 'elstool.hub.v1';
+    var btn = document.getElementById('themeToggleBtn');
+    var MOON = 'M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z';
+    var SUN = 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5';
+    function readTheme() {
+      try { var p = JSON.parse(localStorage.getItem(KEY)); return p && p.theme === 'dark' ? 'dark' : 'light'; }
+      catch (e) { return 'light'; }
+    }
+    function applyTheme(theme) {
+      var dark = theme === 'dark';
+      html.dataset.theme = dark ? 'dark' : 'light';
+      if (btn) {
+        btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dark ? SUN : MOON) + '"/></svg>';
+        var label = dark ? '切换浅色模式' : '切换深色模式';
+        btn.setAttribute('aria-label', label);
+        btn.title = label;
+      }
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = dark ? '#0f1512' : '#f5f4ee';
+    }
+    function saveTheme(theme) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(KEY));
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+        raw.theme = theme;
+        localStorage.setItem(KEY, JSON.stringify(raw));
+      } catch (e) {}
+    }
+    applyTheme(readTheme());
+    if (btn) {
+      btn.addEventListener('click', function() {
+        var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        saveTheme(next);
+      });
+    }
+    window.addEventListener('storage', function(e) { if (e.key === KEY) applyTheme(readTheme()); });
+  })();
   </script>
 </body>
 </html>

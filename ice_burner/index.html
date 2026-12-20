@@ -10,7 +10,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fc">
 <title>冰装模拟器</title>
+<script>
+  // 首屏前读取大厅保存的主题偏好，避免闪烁
+  try {
+    const prefs = JSON.parse(localStorage.getItem('elstool.hub.v1'));
+    if (prefs && prefs.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+  } catch (e) {}
+</script>
 
 
 <style>
@@ -20,6 +28,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
+  color-scheme: light;
   /* 主色调 —— 亮色调主题 */
   --bg: #f5f7fa;              /* 主背景：浅灰白 */
   --bg-soft: #ffffff;         /* 次级背景：纯白卡片 */
@@ -40,6 +49,35 @@
   --shadow-lg: 0 12px 48px rgba(91,124,250,0.18);   /* 亮调阴影带蓝调 */
   --shadow-md: 0 6px 24px rgba(0,0,0,0.08);
   --shadow-inset: inset 0 1px 0 rgba(255,255,255,0.6);
+  /* 非变量硬编码色的主题覆盖（见下方 [data-theme="dark"]） */
+  --soft-bg: rgba(0,0,0,0.025);        /* 浅色底块（空卡片/列表项/属性项） */
+  --field-bg: rgba(0,0,0,0.035);       /* 输入框底色 */
+  --seg-bg: rgba(0,0,0,0.06);          /* 分段控制器底 */
+  --scrollbar: rgba(0,0,0,0.16);
+}
+
+/* 暗色主题（配色对齐大厅深色模式） */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14161f;
+  --bg-soft: #1f2331;
+  --accent: #7c9cff;
+  --accent-2: #a78bfa;
+  --accent-grad: linear-gradient(135deg, #6f8dff, #9b7bff);
+  --text: #f3f5ff;
+  --text-dim: #bcc5d8;
+  --text-faint: #8f99b0;
+  --border: rgba(255,255,255,0.10);
+  --border-strong: rgba(255,255,255,0.20);
+  --glass: rgba(31,35,49,0.82);
+  --glass-2: rgba(31,35,49,0.92);
+  --shadow-lg: 0 12px 48px rgba(0,0,0,0.45);
+  --shadow-md: 0 6px 24px rgba(0,0,0,0.35);
+  --shadow-inset: inset 0 1px 0 rgba(255,255,255,0.04);
+  --soft-bg: rgba(255,255,255,0.04);
+  --field-bg: rgba(255,255,255,0.06);
+  --seg-bg: rgba(255,255,255,0.07);
+  --scrollbar: rgba(255,255,255,0.18);
 }
 
 html, body {
@@ -242,7 +280,7 @@ select.btn { padding-right: 8px; }
   height: 112px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-xs);
-  background: rgba(0,0,0,0.025);
+  background: var(--soft-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -299,7 +337,7 @@ select.btn { padding-right: 8px; }
   height: 80px;
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius-xs);
-  background: rgba(0,0,0,0.025);
+  background: var(--soft-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -419,7 +457,7 @@ select.btn { padding-right: 8px; }
   font-size: 11px;
   font-weight: 600;
   color: var(--text);
-  background: rgba(0,0,0,0.05);
+  background: var(--soft-bg);
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   cursor: pointer;
@@ -665,7 +703,7 @@ select.btn { padding-right: 8px; }
 .clear-all    { background: linear-gradient(135deg, #ef4444, #dc2626); }
 /* 取消：白色 */
 .clear-cancel {
-  background: rgba(0,0,0,0.04);
+  background: var(--soft-bg);
   color: var(--text);
   border: 1px solid var(--border-strong);
 }
@@ -680,7 +718,7 @@ select.btn { padding-right: 8px; }
   align-items: center;
   padding: 6px 8px;
   border-radius: 6px;
-  background: rgba(0,0,0,0.025);
+  background: var(--soft-bg);
   font-size: 13px;
 }
 /* 属性分类标题（跨两列） */
@@ -776,7 +814,7 @@ select.btn { padding-right: 8px; }
   justify-content: center;
   transition: all 0.15s;
 }
-.modal-close:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+.modal-close:hover { background: var(--soft-bg); color: var(--text); }
 
 .modal-body {
   padding: 20px;
@@ -835,7 +873,7 @@ select.btn { padding-right: 8px; }
 .input {
   height: 30px;
   padding: 0 10px;
-  background: rgba(0,0,0,0.035);
+  background: var(--field-bg);
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--text);
@@ -871,7 +909,7 @@ textarea.input {
    七、装备库弹窗
 ============================================================ */
 .lib-item {
-  background: rgba(255,255,255,0.03);
+  background: var(--soft-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 12px;
@@ -910,7 +948,7 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(0,0,0,0.025);
+  background: var(--soft-bg);
   transition: all 0.15s;
 }
 .pick-item:hover {
@@ -997,7 +1035,7 @@ textarea.input {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(0,0,0,0.025);
+  background: var(--soft-bg);
 }
 .activate-item.checked {
   border-color: var(--accent);
@@ -1058,12 +1096,367 @@ textarea.input {
 /* 滚动条美化 */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
 
 /* 卡片淡入动画 */
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .fade-in { animation: fadeIn 0.2s ease; }
+
+/* ============================================================
+   八、标题行 / 分段控制器 / 底部面板 / 全屏覆盖层
+============================================================ */
+  /* 标题行：返回主页按钮 + 标题 + 主题切换按钮 */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.theme-btn {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--glass-2);
+  color: var(--text-dim);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.theme-btn:hover { color: var(--accent); border-color: var(--accent); background: rgba(108,142,255,0.10); }
+.theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+:root[data-theme="dark"] .toggle-slider { background: #4a546b; }
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--border);
+  background: var(--glass-2);
+  color: var(--text-dim);
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+.home-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(108,142,255,0.10);
+}
+.page-title {
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--accent-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.5px;
+}
+.topbar-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+.topbar-spacer { flex: 1; }
+/* 移动端专用控件：桌面隐藏 */
+.build-sheet-trigger { display: none; }
+.attr-open-btn { display: none; }
+
+/* 分段控制器（Segmented Control） */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--seg-bg);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.segmented button {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.segmented button:hover { color: var(--text); }
+.segmented button.active {
+  background: var(--accent-grad);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(91,124,250,0.28);
+}
+
+/* 详细属性面板头部 */
+.attr-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.attr-head h3 {
+  font-size: 14px;
+  color: var(--text-dim);
+  font-weight: 600;
+  margin: 0;
+}
+.attr-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1 0 100%;
+}
+.attr-tools .btn-panel-edit,
+.attr-tools .btn-compare { padding: 4px 10px; font-size: 12px; border-radius: 10px; }
+.attr-tools .segmented button { padding: 3px 9px; }
+.attr-tools .toggle-label { font-size: 12px; }
+/* 全屏覆盖层左上角返回按钮：仅移动端显示 */
+.overlay-back {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  background: var(--glass-2);
+  color: var(--text);
+  border-radius: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+.overlay-back:hover { border-color: var(--accent); color: var(--accent); }
+body.overlay-open { overflow: hidden; }
+
+/* 移动端方案选择底部面板（Bottom Sheet） */
+.sheet-mask { align-items: flex-end; padding: 0; }
+.modal.sheet {
+  width: min(560px, 100%);
+  max-width: 100%;
+  max-height: 75vh;
+  border-radius: 18px 18px 0 0;
+  border-bottom: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: sheetUp 0.22s ease;
+}
+@keyframes sheetUp {
+  from { transform: translateY(100%); opacity: 0.6; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border-strong);
+  margin: 10px auto 0;
+}
+.sheet-list { display: flex; flex-direction: column; gap: 8px; }
+.sheet-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--soft-bg);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+.sheet-item.active {
+  border-color: var(--accent);
+  background: rgba(108,142,255,0.10);
+  color: var(--accent);
+  font-weight: 700;
+}
+.sheet-check { font-style: normal; opacity: 0; color: var(--accent); font-weight: 700; }
+.sheet-item.active .sheet-check { opacity: 1; }
+
+/* ============================================================
+   九、移动端适配（<= 900px）
+   - 装备模块为主页面：两侧卡片保持原尺寸，立绘隐藏，下方两个按钮自适应宽度
+   - 右侧属性面板 → 全屏覆盖层（左上角返回）
+   - 编辑面板数值 → 全屏覆盖层
+   - 方案下拉 → 底部弹出面板
+============================================================ */
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  body {
+    display: block;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app-frame {
+    max-width: none;
+    width: 100%;
+    min-height: 100vh;
+    border-radius: 0;
+    border: none;
+    padding: 12px 12px 28px;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .page-head { margin-bottom: 10px; }
+  .home-btn { height: 34px; padding: 0 12px 0 8px; font-size: 13px; }
+  .page-title { font-size: 18px; }
+
+  /* 顶部按钮栏：方案触发按钮占满一整行，其余按钮自动换行并等分 */
+  .topbar { gap: 6px; padding-bottom: 12px; margin-bottom: 14px; }
+  #buildSelect { display: none; }
+  .topbar .btn { height: 34px; padding: 0 10px; font-size: 12px; justify-content: center; flex: 1 1 auto; }
+  .topbar .build-sheet-trigger {
+    display: inline-flex;
+    flex: 1 0 100%;
+    height: 40px;
+    padding: 0 14px;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    gap: 8px;
+  }
+  .topbar-sep, .topbar-spacer { display: none !important; }
+  .topbar .attr-open-btn { display: inline-flex; }
+
+  /* 主页面：左列 + 右列并排（尺寸不变），立绘隐藏，两个按钮在下方自适应宽度 */
+  .main-grid {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: start;
+    gap: 16px 20px;
+  }
+  .col-left { grid-column: 1; grid-row: 1; }
+  .col-right { grid-column: 2; grid-row: 1; }
+  .col-middle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    gap: 0;
+  }
+  .col-middle .char-art { display: none; }
+  .middle-btns { flex-direction: row; gap: 10px; width: 100%; }
+  .slot-left5-btn { flex: 1 1 0; width: auto; min-width: 0; height: 44px; }
+
+  /* 详细属性面板：全屏覆盖层 */
+  .attr-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 0.24s ease, visibility 0.24s;
+    overflow: hidden;
+  }
+  .attr-panel.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .attr-head {
+    margin: 0;
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .attr-head .overlay-back { display: inline-flex; }
+  .attr-head h3 { font-size: 16px; color: var(--text); font-weight: 700; }
+  .attr-tools { flex: 1 0 100%; justify-content: flex-start; gap: 6px; }
+  .attr-tools .btn-panel-edit,
+  .attr-tools .btn-compare { padding: 5px 12px; font-size: 13px; }
+  .attr-tools .segmented button { padding: 4px 9px; font-size: 12px; }
+  .attr-list { flex: 1; padding: 12px; overflow-y: auto; align-content: start; }
+
+  /* 编辑面板数值：全屏覆盖层 */
+  #panelEditMask { padding: 0; align-items: stretch; }
+  #panelEditMask .modal {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: none;
+    border-radius: 0;
+    animation: none;
+  }
+  #panelEditMask .modal-header { padding: 10px 12px; gap: 8px; }
+  #panelEditMask .panel-edit-back { display: inline-flex; }
+  #panelEditMask .modal-body { padding: 12px; }
+  #panelEditBody { max-height: none !important; }
+  #panelEditMask .modal-footer {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    flex-wrap: wrap;
+  }
+  #panelEditMask .panel-edit-grid { gap: 8px 10px; }
+  #panelEditMask .panel-edit-item { font-size: 12px; gap: 4px; }
+  #panelEditMask .panel-edit-item .input { width: 62px !important; }
+  #panelEditMask .panel-edit-item .a-name { min-width: 0; }
+
+  /* 底部面板在移动端通栏 */
+  .modal-mask.sheet-mask { padding: 0; }
+  .modal.sheet { width: 100%; max-width: 100%; max-height: 75vh; border-radius: 18px 18px 0 0; }
+
+  /* 其余弹窗的移动端基础适配 */
+  .modal-mask { padding: 12px; }
+  .modal { max-width: calc(100vw - 24px); max-height: 88vh; }
+  .modal.lg, .modal.xl { max-width: calc(100vw - 24px); }
+  .modal-header { padding: 12px 14px; }
+  .modal-title { font-size: 15px; }
+  .modal-body { padding: 14px; }
+  .modal-footer { padding: 10px 14px; }
+  .pick-list { grid-template-columns: 1fr; }
+  .panel-edit-grid { grid-template-columns: 1fr; }
+  .clear-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .clear-cell { width: 100%; height: auto; aspect-ratio: 1; }
+}
+@media (max-width: 360px) {
+  .main-grid { gap: 12px 12px; }
+  .topbar .btn { padding: 0 8px; }
+}
 </style>
 </head>
 <body>
@@ -1073,27 +1466,41 @@ textarea.input {
 ============================================================ -->
 <div class="app-frame">
 
+  <!-- 标题行：返回主页 + 标题 -->
+  <header class="page-head">
+    <a class="home-btn" href="../index.html" aria-label="返回主页" title="返回主页">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="home-btn-text">主页</span>
+    </a>
+    <h1 class="page-title">冰装模拟器</h1>
+    <!-- 亮色/暗色主题切换（与主页按钮一致，偏好与大厅共用） -->
+    <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换深色模式" title="切换深色模式">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
+  </header>
+
   <!-- 顶部按钮栏（黄/绿/深蓝三组） -->
   <div class="topbar">
     <!-- 黄框组：方案管理 -->
-    <div class="topbar-title">冰装模拟器</div>
     <select id="buildSelect" class="build-select" title="搭配方案"></select>
+    <button class="btn build-sheet-trigger" id="buildSheetBtn" onclick="openBuildSheet()" aria-label="选择方案">
+      <span id="buildSheetLabel">方案1</span>
+      <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path fill="currentColor" d="M0 0l5 6 5-6z"/></svg>
+    </button>
     <button class="btn" onclick="newBuild()">新建</button>
     <button class="btn" onclick="duplicateBuild()">复制</button>
     <button class="btn" onclick="renameBuild()">重命名</button>
     <button class="btn btn-danger" onclick="deleteBuild()">删除</button>
 
-    <span style="width:1px;height:20px;background:var(--border);margin:0 4px;"></span>
+    <span class="topbar-sep"></span>
 
     <!-- 绿框组：套装库 -->
     <button class="btn btn-primary" onclick="openLibraryModal()">冰装库</button>
     <button class="btn" onclick="clearAllSlots()">清空</button>
 
-    <!-- 右侧深蓝组：设置 + 备份还原 -->
-    <span style="flex:1;"></span>
-    <button class="btn btn-ghost" onclick="backupData()">备份</button>
-    <button class="btn btn-ghost" onclick="restoreData()">还原</button>
-    <button class="btn" onclick="openSettingsModal()">设置</button>
+    <!-- 移动端：打开详细属性全屏覆盖层 -->
+    <button class="btn btn-primary attr-open-btn" onclick="openAttrOverlay()">详细属性</button>
   </div>
 
   <!-- 主区域：左装备栏 + 中央立绘 + 右饰品栏 + 属性面板 -->
@@ -1118,23 +1525,30 @@ textarea.input {
       <!-- 由 JS 动态生成 -->
     </div>
 
-    <!-- 详细属性面板 -->
-    <div class="attr-panel">
-      <h3 style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <span>详细属性</span>
-        <span style="display:flex;align-items:center;gap:6px;">
+    <!-- 详细属性面板（移动端为全屏覆盖层） -->
+    <div class="attr-panel" id="attrPanel">
+      <div class="attr-head">
+        <button class="overlay-back" onclick="closeAttrOverlay()" aria-label="返回" title="返回">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h3>详细属性</h3>
+        <div class="attr-tools">
           <select id="mainPanelSelect" class="input" title="切换角色面板"
                   style="height:28px;font-size:12px;padding:2px 6px;"
                   onchange="switchMainPanel(this.value)"></select>
           <button class="btn-panel-edit" onclick="openPanelEditModal()" title="编辑当前面板数值">编辑当前面板</button>
-          <label class="toggle-switch" title="叠加当前面板数值到套装总和">
-            <input type="checkbox" id="toggleIncludePanel" onchange="toggleIncludePanel()">
+          <div class="segmented" id="segIncludePanel" role="group" aria-label="属性范围">
+            <button type="button" data-on="0" onclick="setIncludePanel(false)">仅冰装属性</button>
+            <button type="button" data-on="1" onclick="setIncludePanel(true)">包含当前面板</button>
+          </div>
+          <label class="toggle-switch" title="属性名称缩写">
+            <input type="checkbox" id="toggleAbbr" onchange="toggleAbbrMode()">
             <span class="toggle-slider"></span>
-            <span class="toggle-label" style="font-size:12px;">包含当前面板</span>
+            <span class="toggle-label" style="font-size:12px;">属性缩写</span>
           </label>
           <button class="btn-compare" onclick="openCompareModal()" title="与其他方案对比属性差异">对比</button>
-        </span>
-      </h3>
+        </div>
+      </div>
       <div class="attr-list" id="attrList">
         <!-- 由 JS 动态生成 -->
       </div>
@@ -1192,25 +1606,6 @@ textarea.input {
   </div>
 </div>
 
-<!-- ============================================================
-   弹窗：设置
-============================================================ -->
-<div class="modal-mask" id="settingsMask">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">设置</div>
-      <button class="modal-close" onclick="saveSettings()">×</button>
-    </div>
-    <div class="modal-body" id="settingsBody">
-      <!-- 由 JS 动态生成 -->
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-primary" onclick="saveSettings()">保存</button>
-      <button class="btn btn-ghost" onclick="saveSettings()">关闭</button>
-    </div>
-  </div>
-</div>
-
 <!-- 属性对比弹窗 -->
 <div class="modal-mask" id="compareMask">
   <div class="modal xl cmp-fit">
@@ -1237,12 +1632,11 @@ textarea.input {
       </div>
       <div style="font-size:11px;color:var(--text-faint);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <span>对比方案比当前方案<span style="color:#dc2626;font-weight:600;">高↑</span> 用红色、<span style="color:#16a34a;font-weight:600;">低↓</span> 用绿色</span>
-        <span style="display:flex;align-items:center;gap:16px;">
-          <label class="toggle-switch" title="两侧分别叠加各自选择的角色面板">
-            <input type="checkbox" id="cmpIncludePanel" onchange="renderCompareBody()">
-            <span class="toggle-slider"></span>
-            <span class="toggle-label" style="font-size:12px;">包含面板</span>
-          </label>
+        <span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <div class="segmented" id="segCmpInclude" role="group" aria-label="对比属性范围" title="两侧分别叠加各自选择的角色面板">
+            <button type="button" data-on="0" onclick="setCmpInclude(false)">仅冰装属性</button>
+            <button type="button" data-on="1" onclick="setCmpInclude(true)">包含当前面板</button>
+          </div>
           <label class="toggle-switch" title="切换显示对比值或本身数值">
             <input type="checkbox" id="cmpShowDiff" onchange="renderCompareBody()">
             <span class="toggle-slider"></span>
@@ -1322,6 +1716,9 @@ textarea.input {
 <div class="modal-mask" id="panelEditMask">
   <div class="modal xl">
     <div class="modal-header">
+      <button class="overlay-back panel-edit-back" onclick="closeModal('panelEditMask')" aria-label="返回">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <div class="modal-title">编辑面板数值<span class="panel-query-link" onclick="openAttackQueryModal()" title="点击查看攻击力百分比包含哪些内容并快速填入">查询攻击力百分比</span><br><span style="font-size:11px;font-weight:400;color:var(--text-dim);">展示数值为脱去所有冰装后的数值</span></div>
       <button class="modal-close" onclick="closeModal('panelEditMask')">×</button>
     </div>
@@ -1425,8 +1822,3477 @@ textarea.input {
   </div>
 </div>
 
+<!-- 移动端方案选择底部面板（Bottom Sheet） -->
+<div class="modal-mask sheet-mask" id="buildSheetMask" onclick="if(event.target===this) closeModal('buildSheetMask')">
+  <div class="modal sheet">
+    <div class="sheet-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">选择方案</div>
+      <button class="modal-close" onclick="closeModal('buildSheetMask')">×</button>
+    </div>
+    <div class="modal-body" id="buildSheetBody">
+      <!-- 由 JS 动态生成 -->
+    </div>
+  </div>
+</div>
+
 <!-- Toast 提示 -->
 <div class="toast" id="toast"></div>
+
+<!-- 冰装库内嵌快照：data.json 无法 fetch 时（本地双击/内嵌预览）的兜底，由 build.cjs 自动与 data.json 同步 -->
+<script id="iceData" type="application/json">{
+  "periods": [
+    {
+      "id": "mx7mmxpzfnr0dh",
+      "name": "奇巧幻术",
+      "shortName": "魔术",
+      "createdAt": 1796306712119,
+      "color": "#37008c",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 2.5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          },
+          {
+            "attrId": "maximize",
+            "value": 2.5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "脸下": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "手臂": [
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "项链": [
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化 polarize"
+          },
+          {
+            "attrId": "hp100_dmg",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "hp100_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu2wbe4thodi2j",
+      "name": "幻海雾纱",
+      "shortName": "海盗",
+      "createdAt": 1789490291789,
+      "color": "#7a7a7a",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+5%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 2.5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2.5%；极大化+2.5%"
+          },
+          {
+            "attrId": "crit_rate",
+            "value": 2.5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2.5%；极大化+2.5%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "maximize",
+            "value": 2.5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2.5%；极大化+2.5%"
+          },
+          {
+            "attrId": "crit_rate",
+            "value": 2.5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2.5%；极大化+2.5%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化+4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "high_hp_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击HP50%以上的敌人时伤害+5%；攻击HP50%以下的敌人时伤害"
+          },
+          {
+            "attrId": "low_hp_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击HP50%以上的敌人时伤害+5%；攻击HP50%以下的敌人时伤害"
+          }
+        ],
+        "辅助": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+2%（副本）；适应力+2%（副本）"
+          },
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+2%（副本）；适应力+2%（副本）"
+          }
+        ],
+        "脸上": [
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的持续伤害（副本）"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%（副本）"
+          }
+        ],
+        "戒指": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击HP100%以下的敌人时伤害+3%；柔韧、强韧、强烈、超越技"
+          },
+          {
+            "attrId": "p2_skill_dmg",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击HP100%以下的敌人时伤害+3%；柔韧、强韧、强烈、超越技"
+          },
+          {
+            "attrId": "p3_skill_dmg",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击HP100%以下的敌人时伤害+3%；柔韧、强韧、强烈、超越技"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "maximize",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "极大化+6%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化:攻击/被击伤害+10%（副本）"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击HP50%以上的敌人时伤害+10%"
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击HP50%以下的敌人时伤害+10%"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害10%的持续伤害（副本）"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击HP100%以下的敌人时伤害+10%"
+            },
+            {
+              "attrId": "cd_reduce",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "所有技能冷却时间-5%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu2v50qeria6h2",
+      "name": "真我假面",
+      "shortName": "黑猫",
+      "createdAt": 1789488314870,
+      "color": "#3a3d4b",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "high_hp_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击HP50%以上的敌人时伤害+5%；攻击HP50%以下的敌人时"
+          },
+          {
+            "attrId": "low_hp_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击HP50%以上的敌人时伤害+5%；攻击HP50%以下的敌人时"
+          }
+        ],
+        "武饰": [
+          {
+            "attrId": "dot_dmg",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          },
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%；攻击时，在3秒内造成攻击伤害3%的持续伤害（副"
+          }
+        ],
+        "脸下": [
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+2%（副本）"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "adapt",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+1%（副本）；两极化+1%（副本）"
+          },
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+1%（副本）；两极化+1%（副本）"
+          }
+        ],
+        "耳环": [
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的持续伤害（副本）；"
+          },
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 8,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击8%"
+            },
+            {
+              "attrId": "polarize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+5%（副本）"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害5%的持续伤害（副本）"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击HP100%以下的敌人时伤害+10%"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+3%（副本）"
+            },
+            {
+              "attrId": "dot_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害3%的持续伤害（副本）"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击HP50%以上的敌人时伤害+10%"
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击HP50%以下的敌人时伤害+10%"
+            },
+            {
+              "attrId": "p2_skill_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "柔韧、强韧、强烈、超越技能伤害+4%"
+            },
+            {
+              "attrId": "p3_skill_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "柔韧、强韧、强烈、超越技能伤害+4%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu2w58ogs6fh2n",
+      "name": "花郎恋歌",
+      "shortName": "花郎",
+      "createdAt": 1789490004784,
+      "color": "#002fff",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力在100%以下的敌人时伤害+5%"
+          }
+        ],
+        "脸中": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力在100%以下的敌人时伤害+2%；MP消耗量-5%"
+          },
+          {
+            "attrId": "mp_cost_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的额外伤害（副本）；"
+          }
+        ],
+        "手臂": [
+          {
+            "attrId": "cd_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          },
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%；所有技能冷却时间-5%"
+          }
+        ],
+        "项链": [
+          {
+            "attrId": "phys_atk",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%；物理攻击力+2%；魔法攻击力+2%；"
+          },
+          {
+            "attrId": "mag_atk",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%；物理攻击力+2%；魔法攻击力+2%；"
+          },
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%；物理攻击力+2%；魔法攻击力+2%；"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击5%"
+            },
+            {
+              "attrId": "maximize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "极大化5%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害3%的额外伤害（副本）"
+            },
+            {
+              "attrId": "polarize",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+2%（副本）"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在50%以上的敌人时伤害+10%"
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在50%以下的敌人时伤害+10%"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害5%的额外伤害（副本）"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在100%以下的敌人时伤害+6%"
+            },
+            {
+              "attrId": "all_skill_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "所有技能伤害增加5%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu2vz7q1rd6qdb",
+      "name": "星穹牧者",
+      "shortName": "白羊",
+      "createdAt": 1789489723609,
+      "color": "#ffd500",
+      "left": {
+        "发型": [
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化2%；暴击2%"
+          },
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化2%；暴击2%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力100%以下的敌人时伤害+5%"
+          }
+        ],
+        "脸上": [
+          {
+            "attrId": "dot_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "（副本）；所有技能伤害增加1%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "dot_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害"
+          },
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "（副本）；两极化+1%"
+          }
+        ],
+        "耳环": [
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+2%"
+          }
+        ],
+        "戒指": [
+          {
+            "attrId": "dot_dmg",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害3%的额外伤害"
+          },
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "（副本）；两极化+2%"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "maximize",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "polarize",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "crit_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "all_skill_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu2vuhma063hp9",
+      "name": "繁花似锦",
+      "shortName": "繁花",
+      "createdAt": 1789489503154,
+      "color": "#ff4dcf",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力在100%以下的敌人时伤害+5%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "dot_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害（副本）"
+          },
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）"
+          }
+        ],
+        "辅助": [
+          {
+            "attrId": "cd_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          },
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+2%（副本）；所有技能冷却时间-5%"
+          }
+        ],
+        "脸下": [
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的额外伤害（副本）"
+          }
+        ],
+        "武饰": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击2%；适应力+2%；两极化+2%（副本）"
+          },
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击2%；适应力+2%；两极化+2%（副本）"
+          },
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击2%；适应力+2%；两极化+2%（副本）"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "maximize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "low_hp_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "all_skill_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "dot_dmg",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvd5a0cp6brms1",
+      "name": "掠能波涛",
+      "shortName": "触手",
+      "createdAt": 1792286787913,
+      "color": "#33214f",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击2%；极大化2%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击2%；极大化2%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力在100%以下的敌人时伤害+5%"
+          }
+        ],
+        "脸中": [
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的额外伤害（副本）"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "dot_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害（副本）；"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "所有技能伤害增加1%"
+          }
+        ],
+        "手臂": [
+          {
+            "attrId": "dot_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害（副本）；"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "所有技能伤害增加1%"
+          }
+        ],
+        "项链": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%（副本）；"
+          },
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的额外伤害（副本）"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击10%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 9,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+9%（副本）"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在100%以下的敌人时伤害+6%"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在100%以下的敌人时伤害+4%"
+            },
+            {
+              "attrId": "all_skill_dmg",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "所有技能伤害增加2%"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "adapt",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "适应力+2%（副本）"
+            },
+            {
+              "attrId": "phys_atk",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "物理攻击力+6%；魔法攻击力+6%"
+            },
+            {
+              "attrId": "mag_atk",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "物理攻击力+6%；魔法攻击力+6%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvd50rm1qaoknm",
+      "name": "猛虎奇谈",
+      "shortName": "白虎",
+      "createdAt": 1792286356681,
+      "color": "#f0f0f0",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+4%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化+4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力在100%以下敌人时伤害+5%"
+          }
+        ],
+        "脸中": [
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+2% 极大化1%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+2% 极大化1%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "dot_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害；所有技能伤害+1%"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害；所有技能伤害+1%"
+          }
+        ],
+        "耳环": [
+          {
+            "attrId": "dot_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害1%的额外伤害（副本）"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "所有技能伤害+1%"
+          }
+        ],
+        "戒指": [
+          {
+            "attrId": "mag_atk",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "（双色）:物理/魔法攻击力+3% 两极化+2%"
+          },
+          {
+            "attrId": "phys_atk",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          },
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_dmg",
+              "value": 8,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击伤害+8%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害5%的额外伤害（副本）"
+            },
+            {
+              "attrId": "hp100_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在100%以下敌人时伤害+4%"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "adapt",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "适应力+5%"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+4%"
+            },
+            {
+              "attrId": "p2_skill_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "强烈的技能伤害+4%"
+            },
+            {
+              "attrId": "p3_skill_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "超越的技能伤害+4%"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在100%以下敌人时伤害+6%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu2vq61kvpa0pl",
+      "name": "幽冥挽歌",
+      "shortName": "幽冥",
+      "createdAt": 1789489301528,
+      "color": "#7400c2",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "dot_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害5%的额外伤害（副本）；"
+          },
+          {
+            "attrId": "crit_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击伤害+2%"
+          }
+        ],
+        "辅助": [
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的额外伤害（副本）；"
+          },
+          {
+            "attrId": "maximize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化1%"
+          }
+        ],
+        "脸上": [
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；极大化2%"
+          }
+        ],
+        "脸下": [
+          {
+            "attrId": "mp_cost_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          },
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；MP消耗量-5%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；所有技能伤害+1%"
+          },
+          {
+            "attrId": "p2_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 1"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击5%"
+            },
+            {
+              "attrId": "maximize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "极大化5%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害5%的额外伤害（副本）"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+5%（副本）"
+            },
+            {
+              "attrId": "adapt",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "适应力+5%（副本）"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击体力在100%以下的敌人时伤害+5%"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 7,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害7%的额外伤害（副本）"
+            },
+            {
+              "attrId": "crit_dmg",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击伤害+2%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu2vke8qw7bh7i",
+      "name": "生命之泉",
+      "shortName": "生命",
+      "createdAt": 1789489032218,
+      "color": "#758fff",
+      "left": {
+        "发型": [
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击2%；极大化2%"
+          },
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击2%；极大化2%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化4%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力在100%以下的敌人时伤害+5%"
+          }
+        ],
+        "脸中": [
+          {
+            "attrId": "mp_cost_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          },
+          {
+            "attrId": "adapt",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+1%（副本）；MP消耗量-5%（最大35%）"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "adapt",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+1%（副本）；所有技能伤害+1%"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 1"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+1%（副本）；暴击伤害+1%"
+          },
+          {
+            "attrId": "adapt",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+1%（副本）；暴击伤害+1%"
+          }
+        ],
+        "项链": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%（副本）；两极化+2%（副本）"
+          },
+          {
+            "attrId": "polarize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "适应力+2%（副本）；两极化+2%（副本）"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "maximize",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "*极大化10%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 8,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "*攻击时，在3秒内造成攻击伤害8%的额外伤害20(副本)1"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "hp100_dmg",
+              "value": 6,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "*攻击体力在100%以下的敌人时伤害+6%"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "cd_reduce",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "*所有技能冷却时间-5%（因缘技除外）；"
+            },
+            {
+              "attrId": "polarize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+5%（副本）"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 7,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害7%的额外伤害（副本）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mubk80ranazh5i",
+      "name": "深渊存在",
+      "shortName": "深渊",
+      "createdAt": 1790014174678,
+      "color": "#c871fe",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力100%以下敌人时伤害+5%"
+          }
+        ],
+        "脸上": [
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；极大化+2%"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；极大化+2%"
+          }
+        ],
+        "手臂": [
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；所有技能伤害+1%"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；所有技能伤害+1%"
+          }
+        ],
+        "耳环": [
+          {
+            "attrId": "polarize",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；暴击伤害+1%"
+          },
+          {
+            "attrId": "crit_dmg",
+            "value": 1,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "两极化+1%（副本）；暴击伤害+1%"
+          }
+        ],
+        "戒指": [
+          {
+            "attrId": "phys_atk",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "*物理攻击力+3%（有魔攻版本）；"
+          },
+          {
+            "attrId": "mag_atk",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "*物理攻击力+3%（有魔攻版本）；"
+          },
+          {
+            "attrId": "dot_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击时，在3秒内造成攻击伤害2%的额外伤害（副本）"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击10%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "adapt",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "适应力+5%（最大55%）（副本）"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 10,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害10%的额外伤害（副本）"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害5%的额外伤害（副本）"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "cd_reduce",
+              "value": -5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "所有技能冷却时间-5%（因缘技除外）"
+            },
+            {
+              "attrId": "phys_atk",
+              "value": 7,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "物理攻击力+7% *魔法攻击力+7%"
+            },
+            {
+              "attrId": "mag_atk",
+              "value": 7,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "物理攻击力+7% *魔法攻击力+7%"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mu8jfz2yo4e4oj",
+      "name": "飞龙乘云",
+      "shortName": "飞龙",
+      "createdAt": 1789831467610,
+      "color": "#ffffff",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%(可A/B染色)"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；极大化+2%(可A/B染色)"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+4%"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+4%"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化+4%"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "极大化+4%"
+          }
+        ]
+      },
+      "right": {
+        "脸中": [
+          {
+            "attrId": "all_skill_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "所有技能伤害+2%；MP消耗量-5%"
+          },
+          {
+            "attrId": "mp_cost_reduce",
+            "value": -5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "所有技能伤害+2%；MP消耗量-5%"
+          }
+        ],
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击体力100%以下的敌人时伤害+5%"
+          }
+        ],
+        "脸上": [],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；所有技能伤害+2%"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击+2%；所有技能伤害+2%"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击+3%；*所有技能伤害+2%"
+            },
+            {
+              "attrId": "all_skill_dmg",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "暴击+3%；*所有技能伤害+2%"
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "maximize",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "极大化+3%；*两极化+3%（副本）"
+            },
+            {
+              "attrId": "polarize",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "极大化+3%；*两极化+3%（副本）"
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 8,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害8%的额外伤害（副本）"
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "攻击时，在3秒内造成攻击伤害3%的额外伤害（副本）"
+            },
+            {
+              "attrId": "cd_reduce",
+              "value": -5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "所有技能冷却时间-5%（因缘技除外）"
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 7,
+              "unit": "%",
+              "isDesc": false,
+              "raw": "两极化+7%（副本）"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvd4wfwpx1qh6p",
+      "name": "时械聚合",
+      "shortName": "时光",
+      "createdAt": 1792286154889,
+      "color": "#12438a",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "dot_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "攻击造成持续伤害 dot_dmg"
+          }
+        ],
+        "脸上": [
+          {
+            "attrId": "crit_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "耳环": [
+          {
+            "attrId": "cd_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          }
+        ],
+        "戒指": [
+          {
+            "attrId": "phys_atk",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          },
+          {
+            "attrId": "mag_atk",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "crit_dmg",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "maximize",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "polarize",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "low_hp_dmg",
+              "value": 8,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "adapt",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "hp100_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvd4lt4psxt3p1",
+      "name": "血色噩梦",
+      "shortName": "血色",
+      "createdAt": 1792285658809,
+      "color": "#ff1f8f",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "hp100_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          }
+        ],
+        "脸中": [],
+        "手臂": [
+          {
+            "attrId": "all_skill_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "项链": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "maximize",
+              "value": 8,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "polarize",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "high_hp_dmg",
+              "value": 8,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "crit_rate",
+              "value": 2,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvd4c0s08eu682",
+      "name": "以太贵族",
+      "shortName": "以太",
+      "createdAt": 1792285202160,
+      "color": "#adbcff",
+      "left": {
+        "发型": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "鞋子": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ]
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "dot_dmg",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "耳环": [
+          {
+            "attrId": "mp_cost_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": ""
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "cd_reduce",
+            "value": 5,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 5"
+          },
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "下衣": []
+      },
+      "setLeft": [
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "polarize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "crit_rate",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "adapt",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "maximize",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "dot_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "all_skill_dmg",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mvbxnsrpx9uhen",
+      "name": "守护骑士团",
+      "shortName": "EP",
+      "createdAt": 1792213528165,
+      "color": "#0032ff",
+      "left": {
+        "发型": [],
+        "上衣": [],
+        "下衣": [
+          {
+            "attrId": "crit_rate",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "手套": [
+          {
+            "attrId": "maximize",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "鞋子": []
+      },
+      "right": {
+        "武器": [
+          {
+            "attrId": "all_skill_dmg",
+            "value": 4,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 4"
+          }
+        ],
+        "武饰": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "辅助": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "脸上": [
+          {
+            "attrId": "crit_rate",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": "暴击率 crit_rate"
+          }
+        ],
+        "上衣": [
+          {
+            "attrId": "maximize",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          }
+        ],
+        "脸中": [
+          {
+            "attrId": "crit_rate",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          }
+        ],
+        "下衣": [
+          {
+            "attrId": "maximize",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          }
+        ],
+        "脸下": [
+          {
+            "attrId": "crit_rate",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          }
+        ],
+        "手臂": [
+          {
+            "attrId": "maximize",
+            "value": 3,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 3"
+          }
+        ],
+        "耳环": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "maximize",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "项链": [
+          {
+            "attrId": "adapt",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ],
+        "戒指": [
+          {
+            "attrId": "crit_rate",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          },
+          {
+            "attrId": "all_skill_dmg",
+            "value": 2,
+            "unit": "%",
+            "isDesc": false,
+            "raw": " 2"
+          }
+        ]
+      },
+      "setLeft": [
+        {
+          "need": 2,
+          "effects": [
+            {
+              "attrId": "crit_rate",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "adapt",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 5,
+          "effects": [
+            {
+              "attrId": "phys_atk",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "mag_atk",
+              "value": 3,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "maximize",
+              "value": 4,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ],
+      "setRight": [
+        {
+          "need": 3,
+          "effects": [
+            {
+              "attrId": "all_skill_dmg",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            },
+            {
+              "attrId": "cd_reduce",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        },
+        {
+          "need": 4,
+          "effects": [
+            {
+              "attrId": "adapt",
+              "value": 5,
+              "unit": "%",
+              "isDesc": false,
+              "raw": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</script>
 
 <script>
 /* ============================================================
@@ -1603,6 +5469,14 @@ function stoneValue(side, part, stoneId) {
 /* —— localStorage key —— */
 const LS_KEY = "elight-set-data-v4";
 
+/* —— 存储安全读写（内嵌预览/沙箱/隐私模式下 localStorage 可能直接抛异常） —— */
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
+}
+
 /* —— 全局状态 —— */
 let state = {
   periods: [],      // 所有套装数据
@@ -1691,7 +5565,7 @@ function saveState() {
     currentPanelId: state.currentPanelId,
     includePanel: state.includePanel
   });
-  try { localStorage.setItem(LS_KEY, payload); } catch (e) {
+  try { storageSet(LS_KEY, payload); } catch (e) {
     console.warn("localStorage 保存失败：", e);
   }
 }
@@ -1703,30 +5577,48 @@ async function saveStateSync() {
 }
 
 async function loadState() {
-  /* —— 第一步：从 data.json 加载装备库（periods），只读 —— */
-  /* 部署到静态托管后，fetch 可正常读取同目录下的 data.json */
+  /* —— 第一步：加载装备库（periods），只读 ——
+     优先 fetch 同目录 data.json（部署后始终最新）；
+     fetch 不可用时（本地双击打开 / 内嵌预览沙箱）退回页面内嵌的 iceData 快照 */
+  let periodsLoaded = false;
   try {
     /* 加时间戳参数，绕过 GitHub Pages / 浏览器对 data.json 的强缓存 */
     const resp = await fetch('data.json?v=' + Date.now(), { cache: 'no-store' });
     if (resp.ok) {
       const fileData = await resp.json();
-      if (fileData.periods && Array.isArray(fileData.periods)) {
+      if (fileData && Array.isArray(fileData.periods)) {
         state.periods = fileData.periods;
-        state.periods.forEach(p => {
-          if (!p.color) p.color = "#3a3d4b";
-          if (!p.shortName) p.shortName = p.name;
-        });
+        periodsLoaded = true;
       }
     }
   } catch (e) {
-    console.warn("data.json 加载失败（本地直接打开时无法 fetch），请部署到静态托管平台或用本地服务器", e);
-    toast("冰装库加载失败：请通过网址访问，不要直接双击打开 index.html", "error");
+    console.warn("data.json 无法 fetch，改用页面内嵌冰装库数据", e);
+  }
+  if (!periodsLoaded) {
+    try {
+      const el = document.getElementById("iceData");
+      const inlineData = el ? JSON.parse(el.textContent) : null;
+      if (inlineData && Array.isArray(inlineData.periods)) {
+        state.periods = inlineData.periods;
+        periodsLoaded = true;
+      }
+    } catch (e) {
+      console.warn("内嵌冰装库数据解析失败", e);
+    }
+  }
+  if (periodsLoaded) {
+    state.periods.forEach(p => {
+      if (!p.color) p.color = "#3a3d4b";
+      if (!p.shortName) p.shortName = p.name;
+    });
+  } else {
+    toast("冰装库加载失败", "error");
   }
 
   /* —— 第二步：从 localStorage 加载用户数据（搭配方案、设置、面板） —— */
   /* data.json 只含冰装库（periods），用户数据全部存 localStorage */
   let data = null;
-  const raw = localStorage.getItem(LS_KEY);
+  const raw = storageGet(LS_KEY);
   if (raw) {
     try { data = JSON.parse(raw); } catch (_) {}
   }
@@ -1832,7 +5724,7 @@ function createPanel(name) {
    十一、UI 渲染：主页
 ============================================================ */
 
-/* 渲染方案下拉 */
+/* 渲染方案下拉（桌面端原生 select + 移动端 Bottom Sheet 触发按钮） */
 function renderBuildSelect() {
   const sel = document.getElementById("buildSelect");
   sel.innerHTML = "";
@@ -1841,7 +5733,6 @@ function renderBuildSelect() {
     opt.value = b.id;
     opt.textContent = b.name;
     if (b.id === state.currentBuildId) opt.selected = true;
-    sel.addEventListener("change", () => {}); // 占位
     sel.appendChild(opt);
   });
   sel.onchange = (e) => {
@@ -1849,6 +5740,29 @@ function renderBuildSelect() {
     saveState();
     renderAll();
   };
+  const label = document.getElementById("buildSheetLabel");
+  const cur = currentBuild();
+  if (label) label.textContent = (cur ? cur.name : "选择方案") + " · " + state.builds.length + "个方案";
+}
+
+/* 移动端：打开方案选择底部面板 */
+function openBuildSheet() {
+  const body = document.getElementById("buildSheetBody");
+  body.innerHTML = `<div class="sheet-list">` + state.builds.map(b => `
+    <button type="button" class="sheet-item${b.id === state.currentBuildId ? " active" : ""}" onclick="selectBuildFromSheet('${b.id}')">
+      <span class="sheet-item-name">${escapeHtml(b.name)}</span>
+      <i class="sheet-check">✓</i>
+    </button>`).join("") + `</div>`;
+  openModal("buildSheetMask");
+}
+
+/* 移动端：从底部面板选择方案 */
+function selectBuildFromSheet(id) {
+  if (!state.builds.some(b => b.id === id)) return;
+  state.currentBuildId = id;
+  saveState();
+  closeModal("buildSheetMask");
+  renderAll();
 }
 
 /* 渲染主界面的角色面板下拉（详细属性标题旁） */
@@ -2212,18 +6126,40 @@ function applyAttackQuery() {
   closeModal("attackQueryMask");
 }
 
-/* 切换"包含面板"开关 */
-function toggleIncludePanel() {
-  const cb = document.getElementById("toggleIncludePanel");
-  state.includePanel = cb ? cb.checked : !state.includePanel;
+/* 分段控制器（仅冰装属性 / 包含当前面板）：设置属性范围 */
+function setIncludePanel(on) {
+  state.includePanel = !!on;
   saveState();
+  updateIncludePanelBtn();
   renderAttrPanel();
 }
 
-/* 渲染时更新"包含面板"开关的勾选状态 */
+/* 同步分段控制器高亮状态 */
 function updateIncludePanelBtn() {
-  const cb = document.getElementById("toggleIncludePanel");
-  if (cb) cb.checked = !!state.includePanel;
+  const wrap = document.getElementById("segIncludePanel");
+  if (!wrap) return;
+  wrap.querySelectorAll("button").forEach(btn => {
+    const on = btn.dataset.on === "1";
+    const active = on === !!state.includePanel;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+/* 打开详细属性全屏覆盖层（移动端） */
+function openAttrOverlay() {
+  const p = document.getElementById("attrPanel");
+  if (!p) return;
+  p.classList.add("open");
+  document.body.classList.add("overlay-open");
+  renderAttrPanel();
+}
+
+/* 关闭详细属性全屏覆盖层（返回装备主页面） */
+function closeAttrOverlay() {
+  const p = document.getElementById("attrPanel");
+  if (p) p.classList.remove("open");
+  document.body.classList.remove("overlay-open");
 }
 
 /* ============================================================
@@ -2462,6 +6398,23 @@ function calcBuildOutput(actual, panelVals) {
   return base * mult;
 }
 
+/* 对比弹窗：分段控制器（仅冰装属性 / 包含当前面板）状态 */
+let cmpIncludePanel = false;
+function setCmpInclude(on) {
+  cmpIncludePanel = !!on;
+  updateCmpIncludeSeg();
+  renderCompareBody();
+}
+function updateCmpIncludeSeg() {
+  const wrap = document.getElementById("segCmpInclude");
+  if (!wrap) return;
+  wrap.querySelectorAll("button").forEach(btn => {
+    const active = (btn.dataset.on === "1") === cmpIncludePanel;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
 /* 打开对比弹窗：列出所有方案让选另一个 */
 function openCompareModal() {
   if (state.builds.length < 2) {
@@ -2471,8 +6424,8 @@ function openCompareModal() {
   // 每次打开默认重置开关
   const diffCb = document.getElementById("cmpShowDiff");
   if (diffCb) diffCb.checked = false;
-  const incCb = document.getElementById("cmpIncludePanel");
-  if (incCb) incCb.checked = false;
+  cmpIncludePanel = false;
+  updateCmpIncludeSeg();
   const cur = currentBuild();
   document.getElementById("compareCurrentName").textContent = cur ? cur.name : "";
   // 下拉：列出除当前方案外所有方案
@@ -2501,7 +6454,7 @@ function renderCompareBody() {
   const other = state.builds.find(b => b.id === otherId);
   if (!cur || !other) { body.innerHTML = ""; return; }
   const showDiff = document.getElementById("cmpShowDiff").checked;
-  const incPanel = document.getElementById("cmpIncludePanel").checked;
+  const incPanel = cmpIncludePanel;
   // 左右各自选择的角色面板（未开"包含面板"时不叠加）
   const leftVals  = incPanel ? panelValuesById(document.getElementById("cmpPanelLeft").value)  : null;
   const rightVals = incPanel ? panelValuesById(document.getElementById("cmpPanelRight").value) : null;
@@ -2600,6 +6553,19 @@ function renderAll() {
   renderRightCol();
   renderAttrPanel();
   updateIncludePanelBtn();
+  updateAbbrToggle();
+}
+
+/* 属性名称缩写开关（原"设置"弹窗内的开关，现移至详细属性面板） */
+function toggleAbbrMode() {
+  const cb = document.getElementById("toggleAbbr");
+  state.settings.abbrMode = cb ? cb.checked : !state.settings.abbrMode;
+  saveState();
+  renderAll();
+}
+function updateAbbrToggle() {
+  const cb = document.getElementById("toggleAbbr");
+  if (cb) cb.checked = !!(state.settings && state.settings.abbrMode);
 }
 
 /* ============================================================
@@ -2934,7 +6900,7 @@ function openSetAttrModal() {
       if (!p) return;
       const worn = leftWorn[pid];
       const active = (p.setLeft || []).some(b => worn >= b.need);
-      leftHtml += `<div style="margin-bottom:12px;padding:8px;border-radius:6px;background:rgba(0,0,0,0.025);border:1px solid ${active ? 'var(--accent)' : 'var(--border)'};${active ? 'box-shadow:0 0 0 1px var(--accent);' : ''}">`;
+      leftHtml += `<div style="margin-bottom:12px;padding:8px;border-radius:6px;background:var(--soft-bg);border:1px solid ${active ? 'var(--accent)' : 'var(--border)'};${active ? 'box-shadow:0 0 0 1px var(--accent);' : ''}">`;
       leftHtml += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">`;
       leftHtml += `<span style="font-size:13px;font-weight:600;">${escapeHtml(p.name)} <span style="color:var(--text-dim);font-weight:400;">(${escapeHtml(p.shortName || p.name)})</span></span>`;
       leftHtml += `<span style="font-size:11px;color:${active ? 'var(--accent)' : 'var(--text-faint)'};">${active ? '已生效' : '未达标'} · ${worn}件</span>`;
@@ -2974,7 +6940,7 @@ function openSetAttrModal() {
       if (!p) return;
       const worn = rightWorn[pid];
       const active = build.activatedSets.includes(pid);
-      rightHtml += `<div style="margin-bottom:12px;padding:8px;border-radius:6px;background:rgba(0,0,0,0.025);border:1px solid ${active ? 'var(--accent)' : 'var(--border)'};${active ? 'box-shadow:0 0 0 1px var(--accent);' : ''}">`;
+      rightHtml += `<div style="margin-bottom:12px;padding:8px;border-radius:6px;background:var(--soft-bg);border:1px solid ${active ? 'var(--accent)' : 'var(--border)'};${active ? 'box-shadow:0 0 0 1px var(--accent);' : ''}">`;
       rightHtml += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">`;
       rightHtml += `<span style="font-size:13px;font-weight:600;">${escapeHtml(p.name)} <span style="color:var(--text-dim);font-weight:400;">(${escapeHtml(p.shortName || p.name)})</span></span>`;
       rightHtml += `<span style="font-size:11px;color:${active ? 'var(--accent)' : 'var(--text-faint)'};">${active ? '已激活' : '未激活'} · ${worn}件</span>`;
@@ -3102,38 +7068,6 @@ function openLibraryModal() {
 }
 
 /* ============================================================
-   十六、设置弹窗
-============================================================ */
-
-function openSettingsModal() {
-  const body = document.getElementById("settingsBody");
-  const s = state.settings;
-  body.innerHTML = `
-    <div class="entry-section">
-      <label class="toggle-switch">
-        <input type="checkbox" id="setAbbrMode" ${s.abbrMode ? "checked" : ""} onchange="syncSettingsFromInputs(); renderAll();">
-        <span class="toggle-slider"></span>
-        <span class="toggle-label">属性名称缩写</span>
-      </label>
-    </div>
-  `;
-  openModal("settingsMask");
-}
-
-/* 把弹窗里的输入同步到 state.settings 并保存（不关闭弹窗，供失焦/onchange 实时调用） */
-function syncSettingsFromInputs() {
-  state.settings.abbrMode = document.getElementById("setAbbrMode").checked;
-  saveState();
-}
-
-function saveSettings() {
-  syncSettingsFromInputs();
-  closeModal("settingsMask");
-  toast("设置已保存", "success");
-  renderAll();
-}
-
-/* ============================================================
    十七、弹窗通用控制
 ============================================================ */
 
@@ -3145,58 +7079,53 @@ function closeModal(id) {
 }
 // 点击遮罩不关闭（只有关闭按钮才关）—— 不绑定 mask click 事件
 
-/* ============================================================
-   二十、备份与还原
-============================================================ */
+/* 键盘 Esc：先关覆盖层/底部面板 */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const sheet = document.getElementById("buildSheetMask");
+  if (sheet && sheet.classList.contains("active")) { closeModal("buildSheetMask"); return; }
+  const ap = document.getElementById("attrPanel");
+  if (ap && ap.classList.contains("open")) closeAttrOverlay();
+});
 
-function backupData() {
-  // 静态版：只备份用户数据（冰装库在 data.json 中，不在备份范围）
-  const data = JSON.stringify({
-    builds: state.builds,
-    currentBuildId: state.currentBuildId,
-    settings: state.settings,
-    panels: state.panels,
-    currentPanelId: state.currentPanelId,
-    includePanel: state.includePanel
-  }, null, 2);
-  const blob = new Blob([data], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `elight-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast("已备份", "success");
+/* ============================================================
+   亮色 / 暗色主题切换（与主页共用 elstool.hub.v1 中的 theme 偏好）
+============================================================ */
+const HUB_PREFS_KEY = "elstool.hub.v1";
+
+function readThemePref() {
+  try {
+    const raw = JSON.parse(storageGet(HUB_PREFS_KEY));
+    return raw && raw.theme === "dark" ? "dark" : "light";
+  } catch (e) { return "light"; }
 }
 
-function restoreData() {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = ".json,application/json";
-  input.onchange = e => {
-    const f = e.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = async ev => {
-      openConfirm("还原会覆盖当前搭配方案和面板数据，确认继续？", async () => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          /* 注意：periods 来自 data.json（只读），还原不覆盖冰装库 */
-          state.builds = data.builds || [];
-          state.currentBuildId = data.currentBuildId || (state.builds[0] && state.builds[0].id);
-          state.settings = Object.assign(state.settings, data.settings || {});
-          migratePanels(data);   // 兼容旧备份文件的单面板格式
-          state.includePanel = data.includePanel || false;
-          saveState();
-          renderAll();
-          toast("已还原", "success");
-        } catch (err) {
-          toast("还原失败：" + err.message, "error");
-        }
-      });
-    };
-    r.readAsText(f);
-  };
-  input.click();
+function storeThemePref(theme) {
+  try {
+    let raw = JSON.parse(storageGet(HUB_PREFS_KEY));
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+    raw.theme = theme;
+    storageSet(HUB_PREFS_KEY, JSON.stringify(raw));
+  } catch (e) {}
+}
+
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? "#14161f" : "#f5f7fc";
+  const btn = document.getElementById("themeBtn");
+  if (btn) {
+    const label = dark ? "切换浅色模式" : "切换深色模式";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+  }
+}
+
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  storeThemePref(next);
 }
 
 /* ============================================================
@@ -3205,6 +7134,7 @@ function restoreData() {
 
 // 初始化：先异步等数据加载完再渲染（冰装库从 data.json 读，用户数据从 localStorage 读）
 (async () => {
+  applyTheme(readThemePref());
   await loadState();
   renderAll();
 })();

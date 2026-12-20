@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <meta name="theme-color" content="#f5f7fc">
     <title>死龙模拟器</title>
+    <script>
+        try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+    </script>
     <style>
         * {
             box-sizing: border-box;
@@ -1258,6 +1262,208 @@
                 transition: none !important;
             }
         }
+
+        /* ============================================================
+           亮色 / 暗色主题切换按钮（同主页图标按钮）
+        ============================================================ */
+        .theme-btn {
+            flex: none;
+            margin-left: auto;
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border-radius: 11px;
+            border: 1px solid #d5deec;
+            background: #ffffff;
+            color: #33405a;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(31, 45, 80, 0.08);
+            transition: background-color .15s, color .15s, border-color .15s, transform .15s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .theme-btn:hover { background: #f1f5fc; color: #1c2334; }
+        .theme-btn:active { transform: scale(0.94); }
+        .theme-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+        @media (max-width: 840px) {
+            .theme-btn { width: 34px; height: 34px; border-radius: 9px; }
+        }
+
+        /* ============================================================
+           暗色主题
+        ============================================================ */
+        html[data-theme="dark"] { color-scheme: dark; }
+        html[data-theme="dark"] body { background: #0f131b; color: #e6ecf7; }
+        html[data-theme="dark"] .container {
+            background: #181e2a;
+            border-color: #2c364a;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+        }
+        html[data-theme="dark"] .panel { background: #181e2a; }
+        html[data-theme="dark"] .panel.left { border-right-color: #2c364a; }
+        html[data-theme="dark"] .panel.right { background: #131924; border-left-color: #2c364a; }
+        html[data-theme="dark"] .panel h2 { color: #eef3fb; }
+
+        html[data-theme="dark"] .result-lines,
+        html[data-theme="dark"] .score-row,
+        html[data-theme="dark"] .cost-row,
+        html[data-theme="dark"] .price-control,
+        html[data-theme="dark"] .target-score-bar,
+        html[data-theme="dark"] .target-count-bar,
+        html[data-theme="dark"] .effect-table-wrapper,
+        html[data-theme="dark"] .effect-footer,
+        html[data-theme="dark"] .stats-grid,
+        html[data-theme="dark"] .calc-toggle-btn,
+        html[data-theme="dark"] .right-footer {
+            background: #151c28;
+            border-color: #2c374b;
+        }
+        html[data-theme="dark"] .line-item {
+            background: #1d2635;
+            border-left-color: #4a5c7a;
+            color: #e6ecf7;
+        }
+        html[data-theme="dark"] .green-highlight { color: #74d99f; border-left-color: #3f9e6b; }
+        html[data-theme="dark"] .purple-highlight { color: #c3a6ff; border-left-color: #8c6ee0; }
+        html[data-theme="dark"] .gold-highlight { color: #f3ca73; border-left-color: #c99a2e; }
+        html[data-theme="dark"] .empty-placeholder { color: #8796ad; }
+
+        html[data-theme="dark"] .score-badge { background: #22324f; color: #a9c7ff; }
+        html[data-theme="dark"] .max-score-badge { background: #3a2f18; color: #f6cc7a; }
+        html[data-theme="dark"] .cost-display { background: #193526; color: #8ce0b1; }
+        html[data-theme="dark"] .r-cost-display { background: #3b3018; color: #f4cd84; }
+        html[data-theme="dark"] .approx-display { background: #243044; color: #b8c5db; }
+        html[data-theme="dark"] .price-label,
+        html[data-theme="dark"] .target-label { color: #b9c7dd; }
+
+        html[data-theme="dark"] .price-input,
+        html[data-theme="dark"] .target-input,
+        html[data-theme="dark"] .count-select,
+        html[data-theme="dark"] .effect-row .eff-value-select,
+        html[data-theme="dark"] .calc-select {
+            background-color: #101621;
+            border-color: #3a4861;
+            color: #e6ecf7;
+        }
+        html[data-theme="dark"] .count-select,
+        html[data-theme="dark"] .effect-row .eff-value-select,
+        html[data-theme="dark"] .calc-select {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2393a4bf' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+        }
+        html[data-theme="dark"] .price-btn,
+        html[data-theme="dark"] .clear-cost-btn,
+        html[data-theme="dark"] .action-btn,
+        html[data-theme="dark"] .target-btn {
+            background: #243047;
+            border-color: #3a4861;
+            color: #dce6f6;
+        }
+        html[data-theme="dark"] .price-btn:hover,
+        html[data-theme="dark"] .clear-cost-btn:hover,
+        html[data-theme="dark"] .action-btn:hover,
+        html[data-theme="dark"] .target-btn:hover { background: #2d3b53; }
+        html[data-theme="dark"] .target-btn:disabled {
+            background: #202a3a;
+            color: #67758d;
+        }
+        html[data-theme="dark"] .target-input:disabled { opacity: .55; }
+
+        html[data-theme="dark"] .stat-item { background: #1c2534; }
+        html[data-theme="dark"] .stat-label { color: #aab8ce; }
+        html[data-theme="dark"] .stat-value { color: #9dc2ff; }
+        html[data-theme="dark"] .effect-table-header {
+            background: #212c3e;
+            color: #aebdd4;
+            border-bottom-color: #2c374b;
+        }
+        html[data-theme="dark"] .effect-table-body {
+            scrollbar-color: #3d4b63 #151c28;
+        }
+        html[data-theme="dark"] .effect-table-body::-webkit-scrollbar-track { background: #151c28; }
+        html[data-theme="dark"] .effect-table-body::-webkit-scrollbar-thumb { background: #3d4b63; }
+        html[data-theme="dark"] .effect-row { background: #1c2534; border-color: #2f3b50; }
+        html[data-theme="dark"] .effect-row .eff-name { color: #e3eaf6; }
+        html[data-theme="dark"] .calc-toggle-btn { color: #dbe5f5; }
+        html[data-theme="dark"] .calc-toggle-btn:hover { background: #1d283a; }
+        html[data-theme="dark"] .calc-arrow { color: #93a4bf; }
+        html[data-theme="dark"] .attr-row { background: #1c2534; border-color: #2f3b50; }
+        html[data-theme="dark"] .attr-name { color: #dbe5f5; }
+        html[data-theme="dark"] .total-score-right { background: #22324f; color: #a9c7ff; }
+
+        /* 移动端抽屉 / 主题按钮 */
+        html[data-theme="dark"] .drawer-trigger {
+            background: #2a2240;
+            border-color: #56457c;
+            color: #d7c2ff;
+        }
+        html[data-theme="dark"] .drawer-trigger:hover { background: #33294d; }
+        html[data-theme="dark"] .drawer-close {
+            background: #1f2939;
+            border-color: #344258;
+            color: #cbd5e8;
+        }
+        html[data-theme="dark"] .drawer-close:hover { background: #273449; }
+        html[data-theme="dark"] .theme-btn {
+            background: #1f2939;
+            border-color: #344258;
+            color: #e6ecf7;
+            box-shadow: none;
+        }
+        html[data-theme="dark"] .theme-btn:hover { background: #273449; color: #ffffff; }
+        html[data-theme="dark"] .auto-btn.usable-btn { background: #4a2a2a; color: #ffc9c0; }
+        html[data-theme="dark"] .auto-btn.super-graduate-btn { background: #7a5315; color: #ffe0a6; }
+
+        /* ============================================================
+           返回主页按钮（同冰装模拟器）
+        ============================================================ */
+        .home-btn {
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            height: 32px;
+            padding: 0 10px 0 6px;
+            border: 1px solid #d5deec;
+            background: #ffffff;
+            color: #4a5568;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            transition: background-color .15s, color .15s, border-color .15s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .home-btn:hover { color: #6d3fbf; border-color: #c9b2ea; background: #f4edfc; }
+        .home-btn svg { width: 16px; height: 16px; flex: none; }
+        html[data-theme="dark"] .home-btn {
+            background: #1f2939;
+            border-color: #344258;
+            color: #bdcbe0;
+        }
+        html[data-theme="dark"] .home-btn:hover {
+            color: #c9b2ff;
+            border-color: #5b4a8c;
+            background: #2a2340;
+        }
+        @media (max-width: 840px) {
+            .panel-head { gap: 8px; }
+            .panel h2 { font-size: 1.05rem; }
+            .home-btn { height: 32px; padding: 0 8px 0 5px; font-size: 0.74rem; gap: 1px; }
+            .home-btn svg { width: 15px; height: 15px; }
+        }
     </style>
 </head>
 <body>
@@ -1266,7 +1472,12 @@
         <!-- 左侧：死龙变换模拟器 -->
         <div class="panel left">
             <div class="panel-head">
+                <a class="home-btn" href="../index.html" aria-label="返回主页" title="返回主页">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>主页</span>
+                </a>
                 <h2>⚡ 死龙变换模拟器</h2>
+                <button class="theme-btn" id="themeToggleBtn" type="button" aria-label="切换深色模式" title="切换深色模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z"/></svg></button>
                 <button class="drawer-trigger" id="drawerTrigger" type="button" aria-controls="settingsPanel" aria-expanded="false">⚙️ 自动变换设定</button>
             </div>
             <div class="simulator-box">
@@ -2367,6 +2578,51 @@
 
         syncMode();
     })();
+</script>
+<script>
+/* 亮色 / 暗色主题切换（与主页共用偏好 elstool.hub.v1.theme） */
+(function() {
+    var html = document.documentElement;
+    var KEY = 'elstool.hub.v1';
+    var btn = document.getElementById('themeToggleBtn');
+    var MOON = 'M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z';
+    var SUN = 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5';
+    function readTheme() {
+        try { var p = JSON.parse(localStorage.getItem(KEY)); return p && p.theme === 'dark' ? 'dark' : 'light'; }
+        catch (e) { return 'light'; }
+    }
+    function applyTheme(theme) {
+        var dark = theme === 'dark';
+        html.dataset.theme = dark ? 'dark' : 'light';
+        var lightStyle = document.getElementById('weeklyLightTheme');
+        if (lightStyle) lightStyle.disabled = dark;
+        if (btn) {
+            btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dark ? SUN : MOON) + '"/></svg>';
+            var label = dark ? '切换浅色模式' : '切换深色模式';
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#14161f' : '#f5f7fc';
+    }
+    function saveTheme(theme) {
+        try {
+            var raw = JSON.parse(localStorage.getItem(KEY));
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+            raw.theme = theme;
+            localStorage.setItem(KEY, JSON.stringify(raw));
+        } catch (e) {}
+    }
+    applyTheme(readTheme());
+    if (btn) {
+        btn.addEventListener('click', function() {
+            var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            saveTheme(next);
+        });
+    }
+    window.addEventListener('storage', function(e) { if (e.key === KEY) applyTheme(readTheme()); });
+})();
 </script>
 </body>
 </html>

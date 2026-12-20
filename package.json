@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "build:apk": "node build.cjs --apk",
+    "preview:apk": "node preview.cjs --apk",
+    "test:apk": "node --test apk/updates.test.cjs"
   }
 }

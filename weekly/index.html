@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fc">
 <title>周常记录</title>
+<script>
+    try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
 <style>
 /* =========================================================
  * 小白编辑提示：改样式在下面 CSS 区域
@@ -281,8 +285,13 @@ th {
 th:hover .delete-btn,
 .account-header-cell:hover .delete-btn { display: block; }
 
-/* 账号列单元格（第一列）：一行内包含 拖动把手 / 复制 / 账号名 / 详情 四个控件
-   右上角预留 30px 空白给 absolute 删除角标，避免和详情按钮重叠 */
+/* 账号列单元格（第一列）：独立 td 保持 table-cell，内部 div 横向排布控件 */
+td.acc-cell {
+    padding: 0;
+    background: #2b2f38;
+    position: relative;
+}
+.acc-cell .account-header-cell { height: 100%; min-height: 50px; }
 .account-header-cell {
     position: relative;
     background: #2b2f38;
@@ -360,11 +369,13 @@ th:hover .delete-btn,
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    cursor: text;
+    cursor: pointer;
     text-align: left;
     max-width: none;
     white-space: nowrap;
+    border-radius: 4px;
 }
+.account-name:hover { text-decoration: underline; color: #ffedc2; }
 /* 账号名列内右侧：详情小 icon 按钮（悬浮提示「账号详情」，点击弹窗） */
 .acc-inline-detail-btn {
     display: inline-flex;
@@ -577,11 +588,14 @@ td[data-dungeon-col].drag-src-ghost {
 /* ED 列 */
 .ed-cell {
     padding: 0 4px;
+    background: #2a2e36;
+}
+.ed-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 100%;
-    background: #2a2e36;
+    height: 52px;
+    padding: 0 4px;
 }
 .ed-btn {
     background: #3f4652;
@@ -697,6 +711,27 @@ td[data-dungeon-col].drag-src-ghost {
     grid-column: span 1; /* 明确每个卡片占 1 列 */
     min-width: 0;       /* 允许 flex 子内容压缩，防止溢出破两列 */
 }
+/* 本周完成率 + 每周记录：合并到同一格并排显示 */
+.plugin-combo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    align-items: stretch;
+}
+.plugin-combo-grid .plugin-progress-btn {
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: 12px 10px;
+}
+.plugin-combo-grid .plugin-simple-btn {
+    width: 100%;
+    height: 100%;
+    padding: 12px 10px;
+    white-space: normal;
+}
+.modal-chart-content canvas { max-width: 100%; height: auto; }
 .plugin-title {
     font-size: 0.95rem;
     color: #bfb195;
@@ -1237,6 +1272,371 @@ canvas#progressCircle {
     line-height: 1.55;
     white-space: pre-wrap;
 }
+/* ---------- 主题切换按钮（沿用主页图标按钮样式） ---------- */
+.wk-theme-btn {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    margin-left: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid #d5deec;
+    background: #ffffff;
+    color: #33405a;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(31, 45, 80, 0.08);
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.wk-theme-btn:hover { background: #f1f5fc; color: #1c2334; }
+.wk-theme-btn:active { transform: scale(0.94); }
+.wk-theme-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+html[data-theme="dark"] .wk-theme-btn {
+    background: #1f2331;
+    border-color: #32394c;
+    color: #f3f5ff;
+    box-shadow: none;
+}
+html[data-theme="dark"] .wk-theme-btn:hover { background: #2b3144; }
+html[data-theme="dark"] body { color: #e6ecf7; }
+html[data-theme="dark"] #delBgBtn {
+    background: #3d2224 !important;
+    border-color: #6d3a3d !important;
+    color: #ffb4ac !important;
+}
+html[data-theme="dark"] #delBgBtn:hover { background: #4a282b !important; }
+
+/* =========================================================
+ * 移动端适配（≤840px）
+ *  - 固定左侧账号列 + 右侧 ED 列，副本列横向滑动
+ *  - 隐藏备注列 / 复制账号 / 背景图 / 显隐账号按钮
+ * ========================================================= */
+@media (max-width: 840px) {
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+    body {
+        display: block;
+        padding: 8px;
+    }
+    .app-container {
+        max-width: 100%;
+        width: 100%;
+        margin: 0 auto;
+        padding: 12px 10px 16px;
+        border-radius: 16px;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .wk-theme-btn { width: 32px; height: 32px; border-radius: 9px; }
+
+    /* 标题行 */
+    .title-row {
+        gap: 6px;
+        margin-bottom: 8px;
+        padding: 0 2px;
+        flex-wrap: nowrap;
+        align-items: center;
+    }
+    .editable-title {
+        font-size: 1.5rem;
+        letter-spacing: 1px;
+        padding: 0 6px 3px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .title-meta { margin-left: auto; gap: 6px; flex: none; }
+    .version-tag { font-size: 0.76rem; padding: 3px 8px; border-radius: 8px; letter-spacing: 0.5px; }
+    .version-btn { font-size: 0.78rem !important; padding: 5px 10px !important; }
+
+    /* 顶部操作栏：隐藏背景图按钮与显隐账号按钮 */
+    .action-bar { gap: 7px; margin-bottom: 8px; }
+    .action-bar .btn {
+        font-size: 0.82rem;
+        padding: 7px 12px;
+        border-radius: 28px;
+        gap: 4px;
+    }
+    #openBgBtn,
+    #delBgBtn,
+    #toggleEyeBtn,
+    .table-toolbar { display: none !important; }
+    .last-reset-info {
+        flex: 1 1 100%;
+        margin-left: 0;
+        padding: 5px 10px;
+        font-size: 0.76rem;
+        border-radius: 14px;
+    }
+
+    /* 表格：仅表格区域内部横向滚动，固定账号列与 ED 列 */
+    .table-wrapper {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        border-radius: 12px;
+        padding: 0;
+    }
+    .table-wrapper table {
+        width: max-content;
+        min-width: 100%;
+        border-collapse: separate;
+        table-layout: auto;
+    }
+    .table-wrapper th,
+    .table-wrapper td {
+        height: 46px;
+        font-size: 0.86rem;
+    }
+    .table-wrapper th { font-size: 0.78rem; letter-spacing: 0; }
+    .th-inner { padding: 0 4px; gap: 0; height: 46px; }
+    .drag-handle-col { display: none; }
+    .dungeon-name { font-size: 0.8rem; }
+    .delete-btn { display: none !important; }
+
+    /* 左侧账号列：sticky 固定，内部控件精简为仅账号名（点击进详情） */
+    .table-wrapper th.acc-header,
+    .table-wrapper td.acc-cell {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        width: 108px !important;
+        min-width: 108px !important;
+        max-width: 108px !important;
+    }
+    .table-wrapper th.acc-header { z-index: 6; }
+    .table-wrapper td.acc-cell {
+        box-shadow: 5px 0 8px -5px rgba(31, 45, 80, 0.28);
+        border-right: 1px solid rgba(135, 155, 185, 0.35);
+    }
+    .acc-cell .account-header-cell {
+        background: transparent;
+        padding: 0 6px;
+        gap: 2px;
+        min-height: 44px;
+        height: 100%;
+        justify-content: flex-start;
+        font-size: 0.82rem;
+    }
+    .account-header-cell .drag-handle-row,
+    .account-header-cell .copy-number-btn-left { display: none; }
+    .account-name {
+        font-size: 0.84rem;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+    }
+    .account-name:hover { text-decoration: none; }
+
+    /* 右侧 ED 列：sticky 固定，隐藏加减按钮 */
+    .table-wrapper th.ed-header,
+    .table-wrapper td.ed-cell {
+        position: sticky;
+        right: 0;
+        z-index: 4;
+        width: 66px !important;
+        min-width: 66px !important;
+        max-width: 66px !important;
+    }
+    .table-wrapper th.ed-header { z-index: 6; }
+    .table-wrapper td.ed-cell {
+        box-shadow: -5px 0 8px -5px rgba(31, 45, 80, 0.25);
+        border-left: 1px solid rgba(135, 155, 185, 0.35);
+        padding: 0 2px;
+    }
+    .ed-inner {
+        height: 46px;
+        padding: 0 2px;
+        justify-content: center;
+    }
+    .ed-btn { display: none !important; }
+    .ed-value {
+        width: 100%;
+        min-width: 0;
+        text-align: center;
+        font-size: 0.98rem;
+        padding: 0;
+    }
+    .ed-value input {
+        width: 54px;
+        height: 32px;
+        font-size: 0.95rem;
+        padding: 3px 2px;
+    }
+
+    /* 备注列移动端隐藏 */
+    .table-wrapper th.note-header,
+    .table-wrapper td.note-cell { display: none !important; }
+
+    /* 副本列宽与触控尺寸 */
+    .table-wrapper th[data-dungeon-index] {
+        width: 58px !important;
+        min-width: 58px !important;
+        max-width: 58px !important;
+    }
+    .status-cell { font-size: 1.15rem; }
+
+    /* 自带功能栏：ED 统计在前，完成率 + 每周记录同格 */
+    .plugin-bar {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 14px;
+    }
+    .plugin-card {
+        padding: 12px;
+        border-radius: 16px;
+        gap: 10px;
+    }
+    .plugin-title { font-size: 0.85rem; }
+    .ed-stat-top { padding: 0; gap: 8px; }
+    .ed-total {
+        font-size: 1.45rem;
+        padding: 5px 22px;
+        letter-spacing: 1px;
+    }
+    .ed-total span { font-size: 0.95rem; margin-right: 8px; }
+    .ed-stat-bottom { gap: 6px 8px; }
+    .rate-label { font-size: 0.84rem; }
+    .rate-controls { gap: 4px; }
+    .rate-btn { width: 28px; height: 28px; font-size: 0.82rem; }
+    #edRateInput { width: 50px; height: 28px; font-size: 0.9rem; }
+    .rate-result { font-size: 0.88rem; }
+    .plugin-combo-grid { gap: 8px; }
+    .plugin-combo-grid .plugin-progress-btn {
+        padding: 10px 6px;
+        gap: 5px;
+        border-radius: 14px;
+    }
+    .progress-circle-wrapper { width: 56px; height: 56px; }
+    canvas#progressCircle { width: 56px; height: 56px; }
+    .progress-percent { font-size: 0.9rem; }
+    .progress-btn-label { font-size: 0.82rem; }
+    .plugin-combo-grid .plugin-simple-btn {
+        padding: 10px 6px;
+        font-size: 0.88rem;
+        border-radius: 14px;
+    }
+
+    /* 弹窗 */
+    .modal-overlay { padding: 10px; }
+    .modal-list-content {
+        width: calc(100vw - 20px) !important;
+        max-width: 100%;
+        max-height: 86vh;
+        max-height: 86dvh !important;
+        padding: 16px;
+        border-radius: 18px;
+    }
+    .modal-content {
+        width: calc(100vw - 36px);
+        max-width: 100%;
+        padding: 18px 16px;
+        border-radius: 18px;
+    }
+    .modal-content p { font-size: 1rem; }
+    .modal-btn { font-size: 0.95rem; padding: 8px 22px; }
+    .acc-detail-form { max-width: 100%; gap: 10px; }
+    .adf-title-row h3 { font-size: 1rem; }
+    .adf-copy-btn { font-size: 0.82rem; padding: 4px 9px; }
+    .adf-input, .adf-textarea { font-size: 16px; }
+    .adf-w-15, .adf-w-10 { max-width: 100%; }
+    .adf-textarea { max-width: 100%; min-height: 72px; }
+    .modal-btn.adf-close-btn { padding: 8px 28px; font-size: 1rem; }
+
+    /* 每周记录 / 柱状图 / 版本记录弹窗 */
+    .weekly-cycle-grid { gap: 8px; margin: 6px 0 12px; }
+    .weekly-cycle-btn { padding: 10px 8px; border-radius: 14px; gap: 5px; }
+    .weekly-cycle-percent { font-size: 1.15rem; }
+    .weekly-cycle-name { font-size: 0.8rem; }
+    .modal-chart-content {
+        width: calc(100vw - 20px);
+        padding: 14px 10px 18px;
+        border-radius: 18px;
+        max-height: 90dvh;
+    }
+    .modal-chart-content h3 { font-size: 0.95rem; margin-bottom: 10px; }
+    .modal-chart-close { font-size: 0.92rem; padding: 6px 22px; margin-top: 10px; }
+    .version-list { max-height: none !important; overflow-y: visible !important; }
+}
+
+@media (max-width: 380px) {
+    .editable-title { font-size: 1.32rem; }
+    .action-bar .btn { font-size: 0.78rem; padding: 6px 10px; }
+    .table-wrapper th.acc-header,
+    .table-wrapper td.acc-cell {
+        width: 100px !important;
+        min-width: 100px !important;
+        max-width: 100px !important;
+    }
+    .table-wrapper th.ed-header,
+    .table-wrapper td.ed-cell {
+        width: 60px !important;
+        min-width: 60px !important;
+        max-width: 60px !important;
+    }
+    .table-wrapper th[data-dungeon-index] {
+        width: 54px !important;
+        min-width: 54px !important;
+        max-width: 54px !important;
+    }
+    .account-name { font-size: 0.8rem; }
+    .plugin-bar { gap: 8px; }
+}
+
+/* ---------- 返回主页按钮（同冰装模拟器） ---------- */
+.home-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    padding: 0 10px 0 6px;
+    border: 1px solid #d5deec;
+    background: #ffffff;
+    color: #33405a;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(31, 45, 80, 0.08);
+    transition: background-color .15s, color .15s, border-color .15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.home-btn:hover { color: #1c2334; border-color: #aab8d0; background: #f1f5fc; }
+.home-btn svg { width: 16px; height: 16px; flex: none; }
+html[data-theme="dark"] .home-btn {
+    background: #1f2331;
+    border-color: #32394c;
+    color: #f3f5ff;
+    box-shadow: none;
+}
+html[data-theme="dark"] .home-btn:hover { background: #2b3144; color: #ffffff; border-color: #4a5670; }
+@media (max-width: 840px) {
+    .home-btn { height: 32px; padding: 0 8px 0 5px; font-size: 0.72rem; gap: 1px; }
+    .home-btn svg { width: 14px; height: 14px; }
+}
+</style>
+<style id="weeklyLightTheme">
 /* ===== 亮色主题 ===== */
 :root {
     --wk-bg: #f5f7fb;
@@ -1282,6 +1682,7 @@ th { background: #f1f5fb; color: var(--wk-sub); }
 .delete-btn { background: #ffe5e3; color: #b42318; border-color: #efb2ac; box-shadow: 0 2px 4px rgba(31, 45, 80, 0.12); }
 .delete-btn:hover { background: #d92d20; color: #fff; }
 .account-header-cell { background: #eef3fb; color: var(--wk-ink); }
+td.acc-cell { background: #eef3fb; }
 .drag-handle-row, .drag-handle-col { color: #8b97aa; }
 .drag-handle-row:hover { background: #e3ebf7; color: #2457a6; }
 .drag-handle-col:hover { background: #f0e4cf; color: #7a5200; }
@@ -1377,6 +1778,9 @@ canvas#progressCircle { background: #eef3fb; box-shadow: 0 0 0 1px #dbe3f0 inset
 .version-item .v-time { color: #8b97aa; }
 .version-item .v-summary { color: #3b4a60; }
 </style>
+<script>
+    if (document.documentElement.dataset.theme === "dark") document.getElementById("weeklyLightTheme").disabled = true;
+</script>
 </head>
 <body>
 
@@ -1387,10 +1791,15 @@ canvas#progressCircle { background: #eef3fb; box-shadow: 0 0 0 1px #dbe3f0 inset
 
     <!-- 可编辑标题 + 版本号 + 版本记录按钮 -->
     <div class="title-row">
+        <a class="home-btn" href="../index.html" aria-label="返回主页" title="返回主页">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>主页</span>
+        </a>
         <h1 id="mainTitle" class="editable-title">周常记录</h1>
         <div class="title-meta">
             <span class="version-tag" id="versionTag" title="当前版本号">V1.0.0.1</span>
             <button class="btn version-btn" id="openVersionModalBtn" title="查看版本记录">📋 版本</button>
+            <button class="wk-theme-btn" id="themeToggleBtn" type="button" aria-label="切换深色模式" title="切换深色模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z"/></svg></button>
         </div>
     </div>
 
@@ -1399,9 +1808,7 @@ canvas#progressCircle { background: #eef3fb; box-shadow: 0 0 0 1px #dbe3f0 inset
         <button class="btn" id="addAccountBtn">➕ 添加账号</button>
         <button class="btn" id="addDungeonBtn">➕ 添加副本</button>
         <button class="btn reset-btn" id="resetDoneBtn">⟲ 重置</button>
-        <!-- 新增：插件按钮 -->
-        <button class="btn plugin-btn" id="openPluginMgrBtn">🧩 插件</button>
-        <!-- 新增：自定义背景图按钮（打开/删除 拆分：确认选图 = 打开文件，删除 = 独立按钮） -->
+        <!-- 自定义背景图按钮（桌面端显示，移动端隐藏） -->
         <button class="btn bg-btn" id="openBgBtn">🖼️ 背景图</button>
         <button class="btn" id="delBgBtn" style="background:#fff0ef;border-color:#f0b6b1;color:#b42318;" title="删除当前使用的背景图，恢复默认渐变">🗑️ 删除背景</button>
         <input type="file" id="bgFileInput" accept="image/*" style="display:none;">
@@ -1444,17 +1851,6 @@ canvas#progressCircle { background: #eef3fb; box-shadow: 0 0 0 1px #dbe3f0 inset
         </div>
     </div>
 
-    <!-- 插件勾选弹窗（支持拖动手柄排序） -->
-    <div id="pluginMgrModal" class="modal-overlay hidden">
-        <div class="modal-list-content" id="pluginMgrBox">
-            <h3>🧩 插件管理</h3>
-            <div id="pluginOptionList" class="plugin-list"></div>
-            <div class="modal-actions">
-                <button class="modal-btn" id="pluginMgrClose">关闭</button>
-            </div>
-        </div>
-    </div>
-
     <!-- 每周记录 第1层：周期列表 -->
     <div id="weeklyModal" class="modal-overlay hidden">
         <div class="modal-list-content" style="width: min(720px,94vw); max-height: 82vh;">
@@ -1484,6 +1880,10 @@ canvas#progressCircle { background: #eef3fb; box-shadow: 0 0 0 1px #dbe3f0 inset
                 <div class="adf-title-row">
                     <h3 id="accDetailTitle">账号详情</h3>
                     <button class="adf-copy-btn" id="accDetailCopyBtn" type="button" title="复制账号到剪贴板">📋 复制</button>
+                </div>
+                <div class="adf-row">
+                    <label class="adf-lbl" for="accDetailName">账号名：</label>
+                    <input class="adf-input" id="accDetailName" type="text" autocomplete="off" spellcheck="false" placeholder="">
                 </div>
                 <div class="adf-row">
                     <label class="adf-lbl" for="accDetailAccount">账号：</label>
@@ -1534,22 +1934,27 @@ const STORAGE_KEY = 'AbyssWeeklyTracker';
 function bjtNowISO() {
     return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 16) + ':00+08:00';
 }
-const APP_VERSION = 'V1.0.3.2';
+const APP_VERSION = 'V2.0.0';
 const VERSION_CHANGELOG = [
     {
-        version: 'V1.0.3.2',
+        version: 'V2.0.0',
+        bjTimeISO: '2026-12-20T18:00:00+08:00',
+        summary: '更新移动端适配'
+    },
+    {
+        version: 'V1.3.2',
         bjTimeISO: '2026-10-30T16:41:00+08:00',
         summary: 'ED改动增加按住shift一次性修改10E的功能'
     },
     {
-        version: 'V1.0.3.1',
+        version: 'V1.3.1',
         bjTimeISO: '2026-08-27T05:15:00+08:00',
         summary:
 `详情按钮与删除按钮拉开距离避免重叠
 账号列收紧宽度适配 6 汉字账号名`
     },
     {
-        version: 'V1.0.3.0',
+        version: 'V1.3.0',
         bjTimeISO: '2026-08-27T05:09:00+08:00',
         summary:
 `删除最右详情列，详情按钮移到账号名列最右侧
@@ -1559,7 +1964,7 @@ const VERSION_CHANGELOG = [
 按钮文案改为当前显示账号/当前已隐藏`
     },
     {
-        version: 'V1.0.2.2',
+        version: 'V1.2.2',
         bjTimeISO: '2026-08-27T05:02:00+08:00',
         summary:
 `版本记录弹窗高度限制不超过表格+插件，超出滚动
@@ -1567,7 +1972,7 @@ const VERSION_CHANGELOG = [
 插件系统补充模块化注释及新增插件步骤说明`
     },
     {
-        version: 'V1.0.2.1',
+        version: 'V1.2.1',
         bjTimeISO: '2026-08-27T04:55:00+08:00',
         summary:
 `账号详情按钮隐藏账号值
@@ -1578,7 +1983,7 @@ const VERSION_CHANGELOG = [
 重构版本号规则：同步版本改第3位，修复优化改第4位`
     },
     {
-        version: 'V1.0.2.0',
+        version: 'V1.2.0',
         bjTimeISO: '2026-08-27T04:23:00+08:00',
         summary:
 `取消账号密码切换按钮改为睁眼/闭眼切换
@@ -1588,7 +1993,7 @@ const VERSION_CHANGELOG = [
 兼容旧账号数据自动迁移`
     },
     {
-        version: 'V1.0.1.0',
+        version: 'V1.1.0',
         bjTimeISO: '2026-08-26T20:41:00+08:00',
         summary:
 `修复每周记录按钮样式
@@ -1602,7 +2007,7 @@ const VERSION_CHANGELOG = [
 新增每周记录插件`
     },
     {
-        version: 'V1.0.0.0',
+        version: 'V1.0.0',
         bjTimeISO: '2026-08-26T00:43:00+08:00',
         summary: '基础版本'
     }
@@ -1731,12 +2136,6 @@ const PLUGIN_REGISTRY = [
         id: 'weeklyRecord',
         name: '每周记录',
         desc: '重置时记录周期完成率，点击查看历史周柱状图',
-        defaultEnabled: true
-    },
-    {
-        id: 'impExp',
-        name: '导出导入数据',
-        desc: '导出 / 导入 / 部分导入',
         defaultEnabled: true
     }
 ];
@@ -2029,8 +2428,8 @@ function renderTable() {
     normalizeStatesSize();
 
     let html = '<table><thead><tr>';
-    // 第 0 列：账号（一行内：拖动把手 + 复制 + 账号名 + 详情 小按钮）—— 列宽收紧到适配约 6 个汉字账号名
-    html += '<th style="width:180px; min-width:170px; max-width:200px;"><div class="account-header-cell" style="padding:4px;justify-content:center;">账号</div></th>';
+    // 第 0 列：账号（桌面端：拖动把手 + 复制 + 账号名；移动端：固定左侧，仅账号名）
+    html += '<th class="acc-header" style="width:180px; min-width:170px; max-width:200px;"><div class="account-header-cell" style="padding:4px;justify-content:center;">账号</div></th>';
     dungeons.forEach((name, idx) => {
         html += `<th style="width:100px;" data-dungeon-index="${idx}">`;
         html += `<div class="th-inner">`;
@@ -2039,23 +2438,20 @@ function renderTable() {
         html += `<span class="delete-btn" data-delete-type="dungeon" data-delete-index="${idx}">✕</span>`;
         html += `</div></th>`;
     });
-    html += '<th style="width:130px;">ED</th>';
-    html += '<th style="width:160px;">备注</th>';
-    // 横轴列顺序：账号 → 副本 → ED → 备注（已删除最右的独立详情列）
+    html += '<th class="ed-header" style="width:130px;">ED</th>';
+    html += '<th class="note-header" style="width:160px;">备注</th>';
+    // 横轴列顺序：账号 → 副本 → ED → 备注（移动端隐藏备注列）
     html += '</tr></thead><tbody>';
 
     accounts.forEach((acc, accIdx) => {
         html += `<tr data-account-row="${accIdx}">`;
-        html += `<td class="account-header-cell" style="position:relative;">`;
+        html += `<td class="acc-cell">`;
+        html += `<div class="account-header-cell">`;
         html += `<span class="drag-handle-row" title="拖动上下移动账号（限制在表格范围内）" data-drag-row-handle="${accIdx}">&#x270B;&#xFE0E;</span>`;
         html += `<span class="copy-number-btn-left" title="复制账号" data-copy-acc="${accIdx}">📋</span>`;
-        html += `<span class="account-name" data-account-idx="${accIdx}">${escapeHtml(acc.name)}</span>`;
-        // 详情按钮：放在账号名列最右侧，小icon；鼠标悬停显示「账号详情」
-        const accFilled = !!(acc.account && acc.account.length);
-        const emptyCls = accFilled ? '' : ' acc-empty';
-        html += `<button type="button" class="acc-inline-detail-btn account-detail-btn${emptyCls}" data-open-acc-detail="${accIdx}" title="账号详情">🗒</button>`;
+        html += `<span class="account-name" data-account-idx="${accIdx}" title="点击查看账号详情：${escapeHtml(acc.name)}">${escapeHtml(acc.name)}</span>`;
         html += `<span class="delete-btn" data-delete-type="account" data-delete-index="${accIdx}">✕</span>`;
-        html += `</td>`;
+        html += `</div></td>`;
 
         for (let dIdx = 0; dIdx < dungeons.length; dIdx++) {
             const state = states[accIdx][dIdx] || 'todo';
@@ -2067,13 +2463,13 @@ function renderTable() {
         }
 
         const edDisabled = acc.ed >= ED_MAX ? 'disabled' : '';
-        html += `<td class="ed-cell" data-ed-account="${accIdx}">`;
+        html += `<td class="ed-cell" data-ed-account="${accIdx}"><div class="ed-inner">`;
         html += `<button class="ed-btn ed-minus" data-ed-acc="${accIdx}" data-ed-op="minus">−</button>`;
         html += `<span class="ed-value" data-ed-acc="${accIdx}">${acc.ed}</span>`;
         html += `<button class="ed-btn ed-plus" data-ed-acc="${accIdx}" data-ed-op="plus" ${edDisabled ? 'disabled' : ''}>+</button>`;
-        html += `</td>`;
+        html += `</div></td>`;
 
-        // 表格中的"备注列" = 副本备注（保持 acc.note 不变）
+        // 表格中的"备注列" = 副本备注（保持 acc.note 不变；移动端隐藏）
         html += `<td class="note-cell" data-account-note="${accIdx}" title="${escapeHtml(acc.note || '')}">${escapeHtml(acc.note || '')}</td>`;
 
         html += '</tr>';
@@ -2140,83 +2536,48 @@ function renderPluginBar() {
     const resEl = document.getElementById('edRateResult');
     if (resEl) resEl.innerText = (stats.totalED * appData.edRate).toFixed(2);
 
-    // 插件栏显示 / 隐藏控制（按 pluginOrder 顺序：第一=左上 / 第二=右上 / 第三=左…）
-    getOrderedPluginRegistry().forEach(plug => {
-        const card = document.getElementById('pluginCard_' + plug.id);
-        if (!card) return;
-        const enabled = !!appData.enabledPlugins[plug.id];
-        card.style.display = enabled ? '' : 'none';
-    });
+    // 自带功能固定展示：ED统计 → 本周完成率 + 每周记录（同一格）
 }
 
-/* 构建插件栏 DOM（首次初始化构建一次，之后只改显示；按 pluginOrder 渲染顺序保证阅读顺序） */
+/* 自带功能栏：ED统计置前；本周完成率与每周记录合并到同一格 */
 function buildPluginBarDOM() {
     const bar = document.getElementById('pluginBar');
-    bar.innerHTML = '';
-    getOrderedPluginRegistry().forEach(plug => {
-        const card = document.createElement('div');
-        card.id = 'pluginCard_' + plug.id;
-        card.className = 'plugin-card';
-        if (plug.id === 'progressRate') {
-            card.innerHTML = `
+    if (!bar) return;
+    bar.innerHTML = `
+        <div class="plugin-card ed-stat-card" id="pluginCard_edStat">
+            <h4 class="plugin-title">总 ED 统计</h4>
+            <div class="ed-stat-top">
+                <div class="ed-total" id="edTotalDisplay"><span>ED</span> 0</div>
+            </div>
+            <div class="ed-stat-bottom">
+                <span class="rate-label">ED比例：</span>
+                <div class="rate-controls">
+                    <button class="rate-btn" data-step="-1">-1</button>
+                    <button class="rate-btn" data-step="-0.1">-0.1</button>
+                    <input type="number" id="edRateInput" step="any" value="1.0">
+                    <button class="rate-btn" data-step="0.1">+0.1</button>
+                    <button class="rate-btn" data-step="1">+1</button>
+                </div>
+                <span class="rate-result">≈ <span id="edRateResult" title="单击可直接编辑，自动反算比例">0</span> R</span>
+            </div>
+        </div>
+        <div class="plugin-card plugin-combo-card" id="pluginCard_combo">
+            <div class="plugin-combo-grid">
                 <button class="plugin-progress-btn" id="openChartBtn" title="点击查看本周各副本完成率柱状图">
                     <div class="progress-circle-wrapper">
                         <canvas id="progressCircle" width="80" height="80"></canvas>
                         <span class="progress-percent" id="progressPercent">0%</span>
                     </div>
                     <div class="progress-btn-label">📊 本周完成率</div>
-                </button>`;
-        } else if (plug.id === 'edStat') {
-            card.innerHTML = `
-                <h4 class="plugin-title">总 ED 统计</h4>
-                <div class="ed-stat-top">
-                    <div class="ed-total" id="edTotalDisplay"><span>ED</span> 0</div>
-                </div>
-                <div class="ed-stat-bottom">
-                    <span class="rate-label">ED比例：</span>
-                    <div class="rate-controls">
-                        <button class="rate-btn" data-step="-1">-1</button>
-                        <button class="rate-btn" data-step="-0.1">-0.1</button>
-                        <input type="number" id="edRateInput" step="any" value="1.0">
-                        <button class="rate-btn" data-step="0.1">+0.1</button>
-                        <button class="rate-btn" data-step="1">+1</button>
-                    </div>
-                    <span class="rate-result">≈ <span id="edRateResult" title="单击可直接编辑，自动反算比例">0</span> R</span>
-                </div>`;
-        } else if (plug.id === 'weeklyRecord') {
-            card.innerHTML = `
+                </button>
                 <button class="plugin-simple-btn" id="openWeeklyBtn" title="点击查看每周记录">
                     📆 每周记录
-                </button>`;
-        } else if (plug.id === 'impExp') {
-            // 导出导入数据插件：导出 / 导入（方形，同行），部分导入（长方形，第二行，稍小，居中）
-            card.innerHTML = `
-                <div class="impexp-card" id="impExpCard">
-                    <div class="impexp-row impexp-row-top">
-                        <button class="impexp-square-btn impexp-export" id="impExpExportBtn" title="导出当前表格数据到 .json 文件">
-                            📤 导出
-                        </button>
-                        <button class="impexp-square-btn impexp-import" id="impExpImportBtn" title="从文件导入并覆盖当前表格数据">
-                            📥 导入
-                        </button>
-                        <input type="file" id="impExpImportFile" accept="application/json,.json,text/plain" style="display:none;">
-                        <input type="file" id="impExpMergeFile" accept="application/json,.json,text/plain" style="display:none;">
-                    </div>
-                    <div class="impexp-row impexp-row-bottom">
-                        <button class="impexp-rect-btn" id="impExpMergeBtn" title="导入文件并覆盖当前数据（保留打叉格）">
-                            🧩 部分导入
-                        </button>
-                    </div>
-                </div>`;
-        } else if (plug.id === '_VER_PLACEHOLDER_') {
-            // 保留给将来插入更多插件占位：当前版本信息功能放在标题行右侧，不是插件栏
-        }
-        bar.appendChild(card);
-    });
+                </button>
+            </div>
+        </div>`;
 
     const weeklyBtn = document.getElementById('openWeeklyBtn');
     if (weeklyBtn) weeklyBtn.addEventListener('click', openWeeklyModal);
-    bindImpExpEvents();
 }
 
 /* ============================================================
@@ -2705,6 +3066,12 @@ function _scheduleDetailSave() {
         const p2 = document.getElementById('accDetailPin2');
         const nt = document.getElementById('accDetailNote');
         if (!a || !p || !p2 || !nt) return;
+        const nm = document.getElementById('accDetailName');
+        if (nm) {
+            acc.name = nm.value.trim() || '未命名账号';
+            const titleEl = document.getElementById('accDetailTitle');
+            if (titleEl) titleEl.innerText = `${acc.name} 的账号详情`;
+        }
         acc.account = a.value;
         acc.password = p.value;
         acc.pin2 = p2.value;
@@ -2759,6 +3126,8 @@ function openAccDetailModal(accIdx) {
     const titleEl = document.getElementById('accDetailTitle');
     if (titleEl) titleEl.innerText = `${acc.name || '未命名账号'} 的账号详情`;
 
+    const nm = document.getElementById('accDetailName');
+    if (nm) nm.value = acc.name || '';
     const a = document.getElementById('accDetailAccount');
     const p = document.getElementById('accDetailPassword');
     const p2 = document.getElementById('accDetailPin2');
@@ -2950,8 +3319,8 @@ function bindEyeAndAccDetailEvents() {
             if (overlay && !overlay.classList.contains('hidden')) _applyDetailEyes();
         });
     }
-    // 4 字段：任何输入都实时保存（debounce）；备注还要自适应高度
-    ['accDetailAccount', 'accDetailPassword', 'accDetailPin2'].forEach(id => {
+    // 账号名 + 账号/密码/二级密码 4 字段：任何输入都实时保存（debounce）；备注还要自适应高度
+    ['accDetailName', 'accDetailAccount', 'accDetailPassword', 'accDetailPin2'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', () => _scheduleDetailSave());
     });
@@ -3830,9 +4199,7 @@ function init() {
         saveData(); renderTable(); renderPluginBar();
     });
 
-    /* 插件按钮 + 柱状图按钮 + 关闭 */
-    document.getElementById('openPluginMgrBtn').addEventListener('click', openPluginMgr);
-    document.getElementById('pluginMgrClose').addEventListener('click', closePluginMgr);
+    /* 自带功能栏按钮 + 柱状图按钮 + 关闭 */
     bindPluginBarEvents();
     document.getElementById('chartCloseBtn').addEventListener('click', closeChartModal);
 
@@ -3843,7 +4210,6 @@ function init() {
             if (!document.getElementById('weeklyModal').classList.contains('hidden')) closeWeeklyModal();
             if (!document.getElementById('chartModal').classList.contains('hidden')) closeChartModal();
             if (!document.getElementById('confirmModal').classList.contains('hidden')) hideConfirm(false);
-            if (!document.getElementById('pluginMgrModal').classList.contains('hidden')) closePluginMgr();
             if (!document.getElementById('versionModal').classList.contains('hidden')) closeVersionModal();
         }
     });
@@ -3959,26 +4325,12 @@ function init() {
             }, 1800);
             return;
         }
-        /* 点击"账号详情按钮" → 打开账号详情弹窗 */
-        const detailBtn = e.target.closest('button.account-detail-btn');
-        if (detailBtn && detailBtn.dataset.openAccDetail) {
-            e.stopPropagation();
-            const accIdx = parseInt(detailBtn.dataset.openAccDetail, 10);
-            openAccDetailModal(accIdx);
-            return;
-        }
-        /* 账号名编辑 */
+        /* 点击账号名 → 打开账号详情弹窗（账号名编辑已移入详情弹窗） */
         const accountSpan = e.target.closest('.account-name');
         if (accountSpan && e.target === accountSpan) {
             e.stopPropagation();
-            const accIdx = parseInt(accountSpan.dataset.accountIdx);
-            startInlineEdit(accountSpan, {
-                initialValue: appData.accounts[accIdx]?.name || '',
-                type: 'text', align: 'left',
-                validator: (v) => (v && v.trim()) ? v.trim() : '未命名账号',
-                onSave: (v) => { appData.accounts[accIdx].name = v; saveData(); },
-                afterFinish: () => renderTable()
-            });
+            const accIdx = parseInt(accountSpan.dataset.accountIdx, 10);
+            if (!isNaN(accIdx)) openAccDetailModal(accIdx);
             return;
         }
         /* 副本名编辑 */
@@ -4079,6 +4431,55 @@ if (document.readyState === 'loading') {
     init();
 }
 
+})();
+</script>
+<script>
+/* 亮色 / 暗色主题切换（与主页共用偏好 elstool.hub.v1.theme） */
+(function() {
+    var html = document.documentElement;
+    var KEY = 'elstool.hub.v1';
+    var btn = document.getElementById('themeToggleBtn');
+    var MOON = 'M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z';
+    var SUN = 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5';
+    function readTheme() {
+        try {
+            var p = JSON.parse(localStorage.getItem(KEY));
+            return p && p.theme === 'dark' ? 'dark' : 'light';
+        } catch (e) { return 'light'; }
+    }
+    function applyTheme(theme) {
+        var dark = theme === 'dark';
+        html.dataset.theme = dark ? 'dark' : 'light';
+        var lightStyle = document.getElementById('weeklyLightTheme');
+        if (lightStyle) lightStyle.disabled = dark;
+        if (btn) {
+            btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dark ? SUN : MOON) + '"/></svg>';
+            var label = dark ? '切换浅色模式' : '切换深色模式';
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#14161f' : '#f5f7fc';
+    }
+    function saveTheme(theme) {
+        try {
+            var raw = JSON.parse(localStorage.getItem(KEY));
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+            raw.theme = theme;
+            localStorage.setItem(KEY, JSON.stringify(raw));
+        } catch (e) {}
+    }
+    applyTheme(readTheme());
+    if (btn) {
+        btn.addEventListener('click', function() {
+            var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            saveTheme(next);
+        });
+    }
+    window.addEventListener('storage', function(e) {
+        if (e.key === KEY) applyTheme(readTheme());
+    });
 })();
 </script>
 </body>

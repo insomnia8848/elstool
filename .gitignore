@@ -1,0 +1,14 @@
+/dist/
+/dist-apk/
+/_cdp/
+/_shots/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+*.pem
+.env
+.env.*

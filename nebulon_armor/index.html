@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+<meta name="theme-color" content="#f5f7fc">
 <title>涅博隆作战服变换模拟器</title>
+<script>
+    try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+</script>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -442,6 +446,64 @@
 
     .target-input:disabled { opacity: 0.6; cursor: not-allowed; }
 
+    /* ---------- 统计面板（同死龙模拟器） ---------- */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        background: #f4f7fd;
+        border-radius: 24px;
+        padding: 18px 22px;
+        border: 1px solid #dfe6f0;
+    }
+
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        background: #ffffff;
+        padding: 8px 16px;
+        border-radius: 40px;
+    }
+
+    .stat-item:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .stat-label {
+        color: #4a5568;
+        font-size: 0.95rem;
+    }
+
+    .stat-value {
+        font-weight: 600;
+        font-size: 1.3rem;
+        color: #1b3f8f;
+    }
+
+    .clear-row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .clear-stats-btn {
+        background: #e8eef9;
+        border: 1px solid #c9d4e6;
+        color: #2b3448;
+        padding: 8px 22px;
+        border-radius: 40px;
+        font-size: 1.05rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .clear-stats-btn:hover { background: #dbe5f5; }
+    .clear-stats-btn:active { transform: scale(0.97); }
+
     /* ============================================================
        移动端适配（≤840px）：右侧栏收为右侧抽屉 Drawer
     ============================================================ */
@@ -576,6 +638,35 @@
         .count-display {
             font-size: 1rem;
             padding: 7px 12px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 12px 10px;
+            border-radius: 18px;
+        }
+
+        .stat-item {
+            padding: 7px 10px;
+            border-radius: 14px;
+            gap: 6px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .stat-value { font-size: 1.02rem; }
+
+        .clear-row { gap: 8px; }
+
+        .clear-stats-btn {
+            flex: 1 1 0;
+            padding: 9px 14px;
+            font-size: 0.95rem;
+            text-align: center;
         }
 
         /* ---------- 右侧栏：抽屉 Drawer ---------- */
@@ -736,6 +827,9 @@
         .drawer-trigger { font-size: 0.86rem; padding: 8px 12px; }
         .score-row, .info-row, .target-score-bar { padding: 9px 12px; }
         .score-badge { font-size: 1rem; padding: 6px 10px; }
+        .stats-grid { padding: 10px 8px; }
+        .stat-label { font-size: 0.8rem; }
+        .stat-value { font-size: 0.95rem; }
         .panel.right { padding-left: 12px; padding-right: 12px; }
     }
 
@@ -747,6 +841,191 @@
             transition: none !important;
         }
     }
+
+    /* ============================================================
+       亮色 / 暗色主题切换按钮（同主页图标按钮）
+    ============================================================ */
+    .theme-btn {
+        flex: none;
+        margin-left: auto;
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border-radius: 11px;
+        border: 1px solid #d5deec;
+        background: #ffffff;
+        color: #33405a;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(31, 45, 80, 0.08);
+        transition: background-color .15s, color .15s, border-color .15s, transform .15s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .theme-btn:hover { background: #f1f5fc; color: #1c2334; }
+    .theme-btn:active { transform: scale(0.94); }
+    .theme-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+    }
+    @media (max-width: 840px) {
+        .theme-btn { width: 34px; height: 34px; border-radius: 9px; }
+    }
+
+    /* ============================================================
+       暗色主题
+    ============================================================ */
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="dark"] body { background: #0f131b; color: #e6ecf7; }
+    html[data-theme="dark"] .container {
+        background: #181e2a;
+        border-color: #2c364a;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    }
+    html[data-theme="dark"] .panel { background: #181e2a; }
+    html[data-theme="dark"] .panel.left { border-right-color: #2c364a; }
+    html[data-theme="dark"] .panel.right { background: #131924; border-left-color: #2c364a; }
+    html[data-theme="dark"] .panel h2 { color: #eef3fb; }
+
+    html[data-theme="dark"] .result-lines {
+        background: #151c28;
+        border-color: #2c374b;
+    }
+    html[data-theme="dark"] .line-item {
+        background: #1d2635;
+        border-left-color: #4a5c7a;
+        color: #e6ecf7;
+    }
+    html[data-theme="dark"] .line-item .score-tag { background: #22324f; color: #a9c7ff; }
+    html[data-theme="dark"] .opt-name.gold-highlight { color: #f3ca73; }
+    html[data-theme="dark"] .opt-name.purple-highlight { color: #c3a6ff; }
+    html[data-theme="dark"] .opt-name.green-highlight { color: #74d99f; }
+    html[data-theme="dark"] .empty-placeholder { color: #8796ad; }
+
+    html[data-theme="dark"] .score-row,
+    html[data-theme="dark"] .info-row,
+    html[data-theme="dark"] .calc-footer,
+    html[data-theme="dark"] .target-score-bar {
+        background: #151c28;
+        border-color: #2c374b;
+    }
+    html[data-theme="dark"] .score-badge { background: #22324f; color: #a9c7ff; }
+    html[data-theme="dark"] .max-score-badge { background: #3a2f18; color: #f6cc7a; }
+    html[data-theme="dark"] .r-cost-display { background: #3b3018; color: #f4cd84; }
+    html[data-theme="dark"] .count-display { background: #193526; color: #8ce0b1; }
+    html[data-theme="dark"] .calc-header-text h3 { color: #8fe3b8; }
+    html[data-theme="dark"] .attr-row { background: #1c2534; border-color: #2f3b50; }
+    html[data-theme="dark"] .attr-name { color: #dbe5f5; }
+    html[data-theme="dark"] .attr-row select {
+        background-color: #101621;
+        border-color: #3a4861;
+        color: #e6ecf7;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2393a4bf' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    }
+    html[data-theme="dark"] .attr-row select:focus { border-color: #6ea8ff; }
+    html[data-theme="dark"] .total-score-badge { background: #22324f; color: #a9c7ff; }
+    html[data-theme="dark"] .action-btn {
+        background: #243047;
+        border-color: #3a4861;
+        color: #dce6f6;
+    }
+    html[data-theme="dark"] .action-btn:hover { background: #2d3b53; }
+    html[data-theme="dark"] .target-label { color: #b9c7dd; }
+    html[data-theme="dark"] .target-btn {
+        background: #243047;
+        border: 1px solid #3a4861;
+        color: #dce6f6;
+    }
+    html[data-theme="dark"] .target-btn:hover { background: #2d3b53; }
+    html[data-theme="dark"] .target-btn:disabled {
+        background: #202a3a;
+        color: #67758d;
+    }
+    html[data-theme="dark"] .target-input {
+        background: #101621;
+        border-color: #3a4861;
+        color: #e6ecf7;
+    }
+    html[data-theme="dark"] .target-input:disabled { opacity: .55; }
+    html[data-theme="dark"] .stats-grid { background: #151c28; border-color: #2c374b; }
+    html[data-theme="dark"] .stat-item { background: #1c2534; }
+    html[data-theme="dark"] .stat-label { color: #aab8ce; }
+    html[data-theme="dark"] .stat-value { color: #9dc2ff; }
+    html[data-theme="dark"] .clear-stats-btn {
+        background: #243047;
+        border-color: #3a4861;
+        color: #dce6f6;
+    }
+    html[data-theme="dark"] .clear-stats-btn:hover { background: #2d3b53; }
+
+    /* 移动端抽屉 / 主题按钮 */
+    html[data-theme="dark"] .drawer-trigger {
+        background: #1f3049;
+        border-color: #3a5680;
+        color: #b3d0ff;
+    }
+    html[data-theme="dark"] .drawer-trigger:hover { background: #263b58; }
+    html[data-theme="dark"] .drawer-close {
+        background: #1f2939;
+        border-color: #344258;
+        color: #cbd5e8;
+    }
+    html[data-theme="dark"] .drawer-close:hover { background: #273449; }
+    html[data-theme="dark"] .theme-btn {
+        background: #1f2939;
+        border-color: #344258;
+        color: #e6ecf7;
+        box-shadow: none;
+    }
+    html[data-theme="dark"] .theme-btn:hover { background: #273449; color: #ffffff; }
+
+    /* ============================================================
+       返回主页按钮（同冰装模拟器）
+    ============================================================ */
+    .home-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        height: 32px;
+        padding: 0 10px 0 6px;
+        border: 1px solid #d5deec;
+        background: #ffffff;
+        color: #4a5568;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        transition: background-color .15s, color .15s, border-color .15s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .home-btn:hover { color: #2457a6; border-color: #9fb8e8; background: #eef4ff; }
+    .home-btn svg { width: 16px; height: 16px; flex: none; }
+    html[data-theme="dark"] .home-btn {
+        background: #1f2939;
+        border-color: #344258;
+        color: #bdcbe0;
+    }
+    html[data-theme="dark"] .home-btn:hover {
+        color: #bcd6ff;
+        border-color: #4f6c98;
+        background: #243247;
+    }
+    @media (max-width: 840px) {
+        .panel-head { gap: 8px; }
+        .panel h2 { font-size: 1.05rem; }
+        .home-btn { height: 32px; padding: 0 8px 0 5px; font-size: 0.74rem; gap: 1px; }
+        .home-btn svg { width: 15px; height: 15px; }
+    }
 </style>
 </head>
 <body>
@@ -756,7 +1035,12 @@
         <!-- 左侧：涅博隆作战服变换模拟器 -->
         <div class="panel left">
             <div class="panel-head">
+                <a class="home-btn" href="../index.html" aria-label="返回主页" title="返回主页">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>主页</span>
+                </a>
                 <h2>涅博隆作战服变换模拟器</h2>
+                <button class="theme-btn" id="themeToggleBtn" type="button" aria-label="切换深色模式" title="切换深色模式"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z"/></svg></button>
                 <button class="drawer-trigger" id="drawerTrigger" type="button" aria-controls="settingsPanel" aria-expanded="false">📐 计算器与设定</button>
             </div>
             <div class="simulator-box">
@@ -785,6 +1069,35 @@
                 <div class="info-row">
                     <span class="r-cost-display" id="rCostDisplay">0 R</span>
                     <span class="count-display" id="countDisplay">变换次数: 0</span>
+                </div>
+
+                <!-- 统计面板（同死龙模拟器） -->
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">累计次数</span>
+                        <span class="stat-value" id="statCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">平均分</span>
+                        <span class="stat-value" id="statAvg">0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">65+ 次数</span>
+                        <span class="stat-value" id="stat65">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">70+ 次数</span>
+                        <span class="stat-value" id="stat70">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">80+ 次数</span>
+                        <span class="stat-value" id="stat80">0</span>
+                    </div>
+                </div>
+
+                <!-- 清空累计条 -->
+                <div class="clear-row">
+                    <button class="clear-stats-btn" id="clearStatsBtn" type="button" title="清空累计次数/平均分/65+/70+/80+">清空累计条</button>
                 </div>
 
             </div>
@@ -991,6 +1304,13 @@ let clickCount = 0;
 let targetScore = 50;
 let maxScoreThreshold = 80;
 
+// 累计统计（同死龙模拟器：累计次数 / 平均分 / 65+ / 70+ / 80+）
+let statDraws = 0;
+let statScoreSum = 0;
+let count65 = 0;
+let count70 = 0;
+let count80 = 0;
+
 // ============================================================
 // DOM 引用
 // ============================================================
@@ -1002,6 +1322,12 @@ const totalScoreBadge = document.getElementById('totalScoreBadge');
 const maxScoreBadge = document.getElementById('maxScoreBadge');
 const rCostDisplay = document.getElementById('rCostDisplay');
 const countDisplay = document.getElementById('countDisplay');
+const statCountEl = document.getElementById('statCount');
+const statAvgEl = document.getElementById('statAvg');
+const stat65El = document.getElementById('stat65');
+const stat70El = document.getElementById('stat70');
+const stat80El = document.getElementById('stat80');
+const clearStatsBtn = document.getElementById('clearStatsBtn');
 
 const attrGridContainer = document.getElementById('attrGridContainer');
 const calcTotalEl = document.getElementById('calcTotal');
@@ -1094,6 +1420,24 @@ function updateStatsUI(count, score, maxScore) {
     rCostDisplay.textContent = `${Math.round(rCost).toLocaleString()} R`;
 }
 
+// 更新累计统计面板（累计次数 / 平均分 / 65+ / 70+ / 80+）
+function updateDrawStatsDisplay() {
+    statCountEl.textContent = statDraws;
+    statAvgEl.textContent = statDraws > 0 ? (statScoreSum / statDraws).toFixed(2) : '0.00';
+    stat65El.textContent = count65;
+    stat70El.textContent = count70;
+    stat80El.textContent = count80;
+}
+
+// 记录单次洗练结果到累计统计
+function recordDrawStats(score) {
+    statDraws++;
+    statScoreSum += score;
+    if (score >= 65) count65++;
+    if (score >= 70) count70++;
+    if (score >= 80) count80++;
+}
+
 // 渲染属性变换结果（slots 为已生成的 [{opt, val, score}, ...]，不再重新随机）
 function renderResult(slots) {
     let totalScore = 0;
@@ -1133,7 +1477,9 @@ function getRandomOptions() {
     const slots = selected.map(index => generateSlotData(index));
     let { totalScore, maxTotal } = renderResult(slots);
     clickCount++;
+    recordDrawStats(totalScore);
     updateStatsUI(clickCount, totalScore, maxTotal);
+    updateDrawStatsDisplay();
 }
 
 // 一键变换：循环直到满足启用的条件（无目标时默认执行 1000 次）
@@ -1150,6 +1496,11 @@ function findCustomTargetOptions() {
     let lastSlots = [];
     let lastTotalScore = 0;
     let lastMaxTotal = 0;
+    // 本轮一键变换的累计数据（所有尝试都计入统计）
+    let batchScoreSum = 0;
+    let batch65 = 0;
+    let batch70 = 0;
+    let batch80 = 0;
 
     while (true) {
         localSearchCount++;
@@ -1164,6 +1515,10 @@ function findCustomTargetOptions() {
             totalScore += score;
             maxTotal += getMaxScore(opt[0]);
         });
+        batchScoreSum += totalScore;
+        if (totalScore >= 65) batch65++;
+        if (totalScore >= 70) batch70++;
+        if (totalScore >= 80) batch80++;
 
         // 记录最后一次结果（无目标时满 1000 次后展示）
         lastSlots = slots;
@@ -1196,6 +1551,14 @@ function findCustomTargetOptions() {
             break;
         }
     }
+
+    // 合并本轮所有尝试到累计统计
+    statDraws += localSearchCount;
+    statScoreSum += batchScoreSum;
+    count65 += batch65;
+    count70 += batch70;
+    count80 += batch80;
+    updateDrawStatsDisplay();
 }
 
 // 重置模拟
@@ -1326,6 +1689,14 @@ transformBtn.addEventListener('click', () => setTimeout(getRandomOptions, 10));
 searchBtn.addEventListener('click', () => setTimeout(findCustomTargetOptions, 10));
 resetBtn.addEventListener('click', resetSimulation);
 calcResetBtn.addEventListener('click', resetCalc);
+clearStatsBtn.addEventListener('click', () => {
+    statDraws = 0;
+    statScoreSum = 0;
+    count65 = 0;
+    count70 = 0;
+    count80 = 0;
+    updateDrawStatsDisplay();
+});
 
 targetScoreCheckbox.addEventListener('change', updateTargetDisabled);
 targetScoreInput.addEventListener('input', e => setTargetScore(parseFloat(e.target.value)));
@@ -1344,6 +1715,7 @@ window.onload = function() {
     initCalc();
     updateTargetDisabled();
     updateMaxDisabled();
+    updateDrawStatsDisplay();
 };
 </script>
 <script>
@@ -1497,6 +1869,51 @@ window.onload = function() {
     else if (mq.addListener) mq.addListener(syncMode);
 
     syncMode();
+})();
+</script>
+<script>
+/* 亮色 / 暗色主题切换（与主页共用偏好 elstool.hub.v1.theme） */
+(function() {
+    var html = document.documentElement;
+    var KEY = 'elstool.hub.v1';
+    var btn = document.getElementById('themeToggleBtn');
+    var MOON = 'M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z';
+    var SUN = 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5';
+    function readTheme() {
+        try { var p = JSON.parse(localStorage.getItem(KEY)); return p && p.theme === 'dark' ? 'dark' : 'light'; }
+        catch (e) { return 'light'; }
+    }
+    function applyTheme(theme) {
+        var dark = theme === 'dark';
+        html.dataset.theme = dark ? 'dark' : 'light';
+        var lightStyle = document.getElementById('weeklyLightTheme');
+        if (lightStyle) lightStyle.disabled = dark;
+        if (btn) {
+            btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dark ? SUN : MOON) + '"/></svg>';
+            var label = dark ? '切换浅色模式' : '切换深色模式';
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#14161f' : '#f5f7fc';
+    }
+    function saveTheme(theme) {
+        try {
+            var raw = JSON.parse(localStorage.getItem(KEY));
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+            raw.theme = theme;
+            localStorage.setItem(KEY, JSON.stringify(raw));
+        } catch (e) {}
+    }
+    applyTheme(readTheme());
+    if (btn) {
+        btn.addEventListener('click', function() {
+            var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            saveTheme(next);
+        });
+    }
+    window.addEventListener('storage', function(e) { if (e.key === KEY) applyTheme(readTheme()); });
 })();
 </script>
 </body>

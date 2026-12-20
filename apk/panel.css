@@ -1,0 +1,54 @@
+/* 只打进 APK 资源，沿用首页的主题变量和文字按钮。 */
+.bar-end { position:relative }
+.bar-end .drop { position:static }
+.bar-end .clock-pop { right:0; top:calc(100% + 8px) }
+#app-update {
+  height:40px; min-width:72px; padding:0 10px; border-radius:11px;
+  font-size:13px; font-weight:650; color:var(--brand); background:var(--brand-wash);
+}
+#app-update[data-state="available"], #update-download { color:white; background:#cb381c }
+#app-update:hover, #update-download:hover { filter:brightness(.94) }
+#app-versions { max-height:88vh; max-height:88dvh; width:min(92%,430px); overflow-y:auto }
+#app-versions .dialog-title { margin-bottom:20px }
+.update-info, .update-links { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap }
+.update-info {
+  padding:12px 15px; background:var(--soft); border-radius:12px;
+  color:var(--muted); font-size:14px; font-variant-numeric:tabular-nums;
+}
+.update-info span:first-child { font:italic 900 21px "Segoe UI",Arial,sans-serif; color:var(--ink) }
+#update-status { font-size:19px; margin:21px 0 4px }
+#update-notes { border-top:1px solid var(--line); margin-top:16px }
+#update-notes p { white-space:pre-wrap; overflow-wrap:anywhere; max-height:24vh; overflow-y:auto }
+.update-links { font-size:14px; margin-top:12px }
+.update-links a,.update-links button { color:var(--muted); padding-block:11px }
+.update-links a { text-decoration:underline; text-underline-offset:4px }
+.update-links button:disabled { opacity:.6; cursor:default }
+#app-versions .buttons { margin-top:9px }
+#app-versions .buttons > * { flex:1; display:inline-flex; align-items:center; justify-content:center; min-height:45px; padding-inline:9px }
+@media (max-width:1000px) {
+  .bar-inner { gap:16px }
+  .bar-end { gap:7px }
+  .bar-end .divider { display:none }
+}
+@media (max-width:870px) {
+  .bar-inner { gap:10px }
+  nav { gap:14px }
+}
+@media (max-width:760px) {
+  .bar-inner { gap:0 }
+  .bar-end { gap:6px }
+  .bar-end .clock { margin-right:4px }
+  #app-update { min-width:66px; font-size:12px; padding:0 8px; height:38px }
+}
+@media (max-width:360px) {
+  .bar-end { gap:3px }
+  .bar-end .clock { gap:4px; margin-right:1px }
+  .clock time { font-size:12px }
+  .bar-end .clock .icon:first-child { width:16px }
+  #app-update { min-width:58px; padding:0 5px }
+  #app-versions { padding:18px }
+}
+@media (max-width:325px) {
+  .bar-end .clock .icon:first-child { display:none }
+  .bar-end .clock { gap:0 }
+}
