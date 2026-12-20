@@ -204,7 +204,6 @@
     $('h3', el).textContent = item.name;
     $('p', el).textContent = item.description || '';
     link.title = [item.name, item.description].filter(Boolean).join(' · ');
-    $('.go', el).append(external ? '访问网站' : '打开工具', icon(external ? 'external' : 'right'));
     const star = $('.favorite', el);
     star.dataset.favorite = item.id;
     caption(star, (isFavorite(item.id) ? '取消收藏' : '收藏') + item.name);
