@@ -50,6 +50,52 @@ test('请求不带凭据，区分访问受限、网络错误和超时',async()=>
 });
 
 const source = file => readFileSync(path.resolve(__dirname,'..',file),'utf8');
+test('更新按钮只发送版本和校验资料，后台下载不弹安装，拒绝授权可继续',async()=>{
+  const api = require('./updates.js');
+  const release = fixture('1.10.0');
+  release.assets[0].digest = 'sha256:'+'a'.repeat(64);
+  const result = selectRelease(config,[release]);
+  const nodes = new Map(), calls = [];
+  function element(id) {
+    if (!nodes.has(id)) nodes.set(id,{
+      dataset:{}, addEventListener(event,fn){this[event+'Handler']=fn;},
+      showModal(){this.open=true;}, close(){this.open=false;this.closeHandler();},
+      querySelector(){return element('notes-text');}
+    });
+    return nodes.get(id);
+  }
+  const document = {currentScript:{dataset:{repository:config.repository,version:config.versionName}},
+    visibilityState:'visible',getElementById:element,addEventListener(){}};
+  const window = {ElstoolReleases:{...api,check:async()=>result},addEventListener(){},
+    prompt(key,data){assert.equal(key,'elstool:update'); calls.push(JSON.parse(data)); return 'accepted';}};
+  vm.runInNewContext(source('apk/panel.js'),{document,window,performance,clearTimeout,setTimeout:()=>0,
+    location:{href:'https://appassets.androidplatform.net/assets/index.html'}});
+  await new Promise(resolve=>setImmediate(resolve));
+  const {receive,show} = window.ElstoolUpdates;
+  const click = id => element('update-'+id).clickHandler();
+  assert.equal(element('app-versions').open,true);
+  click('download');
+  assert.deepEqual(calls.at(-1),{action:'start',name:'1.10.0',size:2048,digest:release.assets[0].digest});
+  receive({status:'downloading',name:'1.10.0',done:1024,size:2048});
+  assert.equal(element('update-progress').value,50);
+  element('app-versions').close();
+  receive({status:'ready',name:'1.10.0'});
+  assert.equal(calls.at(-1).action,'start');
+  show();
+  click('download');
+  assert.deepEqual(calls.at(-1),{action:'install',name:'1.10.0'});
+  receive({status:'permission',message:'拒绝'});
+  receive({status:'ready',name:'1.10.0'});
+  assert.equal(element('update-message').textContent,'拒绝');
+  assert.equal(calls.filter(c=>c.action==='install').length,1);
+  click('download');
+  assert.equal(calls.filter(c=>c.action==='install').length,2);
+  receive({status:'error',message:'重试'});
+  click('download');
+  receive({status:'ready',name:'1.10.0'});
+  assert.equal(calls.at(-1).action,'install');
+  assert.doesNotMatch(source('apk/panel.html'),/<a\s/);
+});
 function block(s,a,b) {
   const i=s.indexOf(a), j=s.indexOf(b,i);
   assert(i>=0 && j>i,a);

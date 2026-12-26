@@ -42,6 +42,7 @@
       }
       best = {
         name, code, download: expected, size: file.size,
+        digest: typeof file.digest === 'string' ? file.digest : '',
         details: config.releases + '/tag/' + tag,
         notes: typeof release.body === 'string' ? release.body.trim().slice(0, 1200) : ''
       };

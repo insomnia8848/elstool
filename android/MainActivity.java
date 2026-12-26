@@ -18,6 +18,7 @@ public final class MainActivity extends Activity {
     private static final String ROOT = "https://appassets.androidplatform.net/assets/";
     private static final String HOME = ROOT + "index.html";
     private WebView web;
+    private AppUpdate updates;
     private ValueCallback<Uri[]> upload;
     private JsPromptResult saveResult;
     private String saveText;
@@ -26,6 +27,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
+        updates = new AppUpdate(this, web, HOME);
         // Resize the WebView itself so fixed HTML controls and their hit targets
         // stay inside the safe rectangle, including in landscape and with an IME.
         FrameLayout frame = new FrameLayout(this);
@@ -105,6 +107,13 @@ public final class MainActivity extends Activity {
                 return true;
             }
             @Override public boolean onJsPrompt(WebView v,String url,String msg,String data,JsPromptResult result){
+                if ("elstool:update".equals(msg)) {
+                    if (HOME.equals(url) && HOME.equals(v.getUrl()) && data != null && data.length() < 512) {
+                        updates.request(data);
+                        result.confirm("accepted");
+                    } else result.cancel();
+                    return true;
+                }
                 if (!"elstool:save".equals(msg)) return false;
                 if (saveResult!=null || !(url.equals(ROOT+"weekly/index.html") || url.equals(ROOT+"team_break/index.html"))) {
                     result.cancel();return true;
@@ -144,6 +153,7 @@ public final class MainActivity extends Activity {
     private void message(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
+        if (code == AppUpdate.SETTINGS) { updates.permissionResult(); return; }
         Uri uri=status==RESULT_OK && data!=null ? data.getData():null;
         if(uri!=null && !"content".equals(uri.getScheme())) uri=null;
         if(code==PICK && upload!=null){
@@ -171,9 +181,10 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){
         super.onResume();
         web.onResume();
+        updates.resume();
         if(HOME.equals(web.getUrl())) web.evaluateJavascript("void window.ElstoolUpdates?.onAppOpen()",null);
     }
-    @Override protected void onPause(){web.onPause();super.onPause();}
+    @Override protected void onPause(){updates.pause();web.onPause();super.onPause();}
     @Override protected void onDestroy(){
         if(upload!=null)upload.onReceiveValue(null);
         if(saveResult!=null)saveResult.cancel();

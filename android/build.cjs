@@ -36,7 +36,7 @@ for(const id of ['weekly','team_break']){
   fs.writeFileSync(f,html.slice(0,start)+"window.prompt('elstool:save',JSON.stringify({"+args+"}));"+html.slice(end));
 }
 fs.mkdirSync('classes');
-run(bin('javac'),'-encoding','UTF-8','-source','8','-target','8','-bootclasspath',platform+path.delimiter+path.join(bt,'core-lambda-stubs.jar'),'-d','classes',path.join(__dirname,'MainActivity.java'));
+run(bin('javac'),'-encoding','UTF-8','-source','8','-target','8','-bootclasspath',platform+path.delimiter+path.join(bt,'core-lambda-stubs.jar'),'-d','classes',path.join(__dirname,'MainActivity.java'),path.join(__dirname,'AppUpdate.java'));
 run(bin('jar'),'cf','app.jar','-C','classes','.');
 run(bin('java'),'-cp',path.join(bt,'lib/d8.jar'),'com.android.tools.r8.D8','--min-api','26','--lib',platform,'--output',work,'app.jar');
 run(path.join(bt,'aapt2.exe'),'link','-I',platform,'--manifest',path.join(__dirname,'AndroidManifest.xml'),'--version-code',String(config.versionCode),'--version-name',config.versionName,'-o','unsigned.apk');

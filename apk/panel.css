@@ -20,8 +20,12 @@
 #update-notes { border-top:1px solid var(--line); margin-top:16px }
 #update-notes p { white-space:pre-wrap; overflow-wrap:anywhere; max-height:24vh; overflow-y:auto }
 .update-links { font-size:14px; margin-top:12px }
-.update-links a,.update-links button { color:var(--muted); padding-block:11px }
-.update-links a { text-decoration:underline; text-underline-offset:4px }
+.update-links button { color:var(--muted); padding-block:11px }
+.update-links:not(:has(button:not([hidden]))) { margin-top:0 }
+#update-retry { margin-left:auto }
+#update-progress { width:100%; display:block; margin:13px 0 5px; height:9px; accent-color:var(--brand) }
+#update-message { font-variant-numeric:tabular-nums }
+#update-cancel { color:var(--brand) }
 .update-links button:disabled { opacity:.6; cursor:default }
 #app-versions .buttons { margin-top:9px }
 #app-versions .buttons > * { flex:1; display:inline-flex; align-items:center; justify-content:center; min-height:45px; padding-inline:9px }
