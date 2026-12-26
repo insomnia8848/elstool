@@ -219,6 +219,7 @@
     $('#clear').hidden = !search.value;
     $('#results').textContent = '找到 ' + shown.length + ' 个工具';
     $('#sort span').textContent = sortNames.get(state.sort);
+    caption($('#sort'), '排序方式，' + sortNames.get(state.sort));
     $$('[data-sort]').forEach(btn => pressed(btn, btn.dataset.sort === state.sort));
     $$('[data-layout]').forEach(btn => pressed(btn, btn.dataset.layout === state.layout));
     list.dataset.layout = state.layout;
@@ -284,6 +285,53 @@
     if (e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) d.close();
   }));
   $('#help').onclick = () => $('#guide').showModal();
+
+  function setupED(rate) {
+    const button = $('#ed-open'), editor = $('#ed-settings'), input = $('#ed-input');
+    const toolbar = button.closest('.toolbar');
+    function display(value) {
+      $('#ed-value').textContent = value;
+      caption(button, 'ED 比例，每亿 ' + value + ' 元，点击修改');
+      if (document.activeElement !== input) input.value = value;
+    }
+    function expand(open) {
+      editor.hidden = !open;
+      button.hidden = open;
+      button.setAttribute('aria-expanded', String(open));
+      toolbar.classList.toggle('editing-rate', open);
+      input.value = rate.get();
+    }
+    display(rate.get());
+    rate.subscribe(display);
+    button.hidden = false;
+    button.onclick = e => {
+      expand(true);
+      // 触屏先展示整排按钮，点数字时才唤起软键盘。
+      if (!e.detail) input.focus();
+    };
+    input.onfocus = () => input.select();
+    input.oninput = e => { if (!e.isComposing) rate.setInput(input.value); };
+    input.onblur = () => { input.value = rate.get(); };
+    $$('[data-ed-step]', editor).forEach(btn => btn.onclick = () => {
+      input.blur();
+      rate.set(Math.max(0, rate.get() + Number(btn.dataset.edStep)));
+    });
+    document.addEventListener('click', e => {
+      if (!editor.hidden && !editor.contains(e.target) && !button.contains(e.target)) expand(false);
+    });
+    document.addEventListener('focusin', e => {
+      if (!editor.hidden && !editor.contains(e.target) && e.target !== button) expand(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (editor.hidden || e.isComposing) return;
+      if (e.key === 'Escape' || (e.key === 'Enter' && e.target === input)) {
+        e.preventDefault();
+        expand(false);
+        button.focus({preventScroll:true});
+      }
+    });
+  }
+  if (window.ElstoolED) setupED(window.ElstoolED);
 
   function sync() {
     if (!memory) state = read();

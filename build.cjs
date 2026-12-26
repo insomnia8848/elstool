@@ -27,7 +27,7 @@ syncIceData();
 
 const ids = new Set();
 const folders = new Map();
-const files = new Set(['index.html', 'projects.js', 'hub/lobby.css', 'hub/lobby.js']);
+const files = new Set(['index.html', 'projects.js', 'ed-rate.js', 'hub/lobby.css', 'hub/lobby.js']);
 const excluded = new Set(['.git', 'node_modules', '.DS_Store', '.env']);
 
 function includeImage(src, label) {

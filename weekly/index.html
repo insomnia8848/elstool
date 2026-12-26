@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f5f7fc">
 <title>周常记录</title>
+<script src="../ed-rate.js"></script>
 <script>
     try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
 </script>
@@ -2031,26 +2032,62 @@ function bindPluginBarEvents() {
     _pluginBarEventHandles.length = 0;
     var openChartBtn = document.getElementById('openChartBtn');
     if (openChartBtn) _on(openChartBtn, 'click', function() { openChartModal(); });
+    // 用户操作修改 ED 比例：优先写入全局接口（ElstoolED），失败时回退旧逻辑
+    function applyRateFromUser(value) {
+        var ED = window.ElstoolED;
+        if (ED && typeof ED.set === 'function') {
+            var normalized = ED.set(value);
+            if (normalized === null) { renderPluginBar(); return false; }
+            appData.edRate = normalized;
+            saveData();
+            var input = document.getElementById('edRateInput');
+            if (input) input.value = normalized;
+            renderPluginBar();
+            return true;
+        }
+        appData.edRate = value;
+        saveData();
+        renderPluginBar();
+        return true;
+    }
+
+    var rateInput = document.getElementById('edRateInput');
     document.querySelectorAll('.rate-btn').forEach(function(btn) {
         _on(btn, 'click', function(e) {
             e.stopPropagation();
             var step = parseFloat(btn.dataset.step);
             if (isNaN(step)) return;
-            var input = document.getElementById('edRateInput');
-            var val = parseFloat(input.value); if (isNaN(val)) val = 0;
-            val = Math.max(0, Math.round((val + step) * 1000) / 1000);
-            input.value = val; appData.edRate = val; saveData(); renderPluginBar();
+            if (rateInput && document.activeElement === rateInput && typeof rateInput.blur === 'function') rateInput.blur();
+            var base = (window.ElstoolED && typeof window.ElstoolED.get === 'function')
+                ? window.ElstoolED.get()
+                : parseFloat(rateInput ? rateInput.value : appData.edRate);
+            if (isNaN(base)) base = 0;
+            var val = Math.max(0, Math.round((base + step) * 1000) / 1000);
+            applyRateFromUser(val);
         });
     });
-    var rateInput = document.getElementById('edRateInput');
     if (rateInput) {
-        _on(rateInput, 'change', function() {
-            var v = parseFloat(rateInput.value); if (isNaN(v) || v < 0) v = 0;
-            rateInput.value = v; appData.edRate = v; saveData(); renderPluginBar();
+        _on(rateInput, 'blur', function() {
+            if (window.ElstoolED) {
+                rateInput.value = window.ElstoolED.get();
+            } else {
+                var v = parseFloat(rateInput.value); if (isNaN(v) || v < 0) v = 0;
+                rateInput.value = v; appData.edRate = v; saveData(); renderPluginBar();
+            }
         });
-        _on(rateInput, 'input', function() {
+        _on(rateInput, 'input', function(e) {
+            if (window.ElstoolED) {
+                if (!e.isComposing) window.ElstoolED.setInput(rateInput.value);
+                return;
+            }
             var v = parseFloat(rateInput.value); if (isNaN(v) || v < 0) return;
             appData.edRate = v; saveData(); renderPluginBar();
+        });
+        _on(rateInput, 'keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                rateInput.blur();
+            }
         });
     }
     var edRateResult = document.getElementById('edRateResult');
@@ -2063,8 +2100,9 @@ function bindPluginBarEvents() {
                 validator: function(v) { var n = parseFloat(v); return (isNaN(n) || n < 0) ? 0 : n; },
                 onSave: function(n) {
                     var totalED2 = getProgressStats().totalED;
-                    appData.edRate = totalED2 > 0 ? Math.round(n / totalED2 * 1000) / 1000 : 0;
-                    saveData();
+                    if (!(totalED2 > 0)) return;   // 总量为 0 时禁止反算改写全局比例
+                    var next = Math.round(n / totalED2 * 1000) / 1000;
+                    applyRateFromUser(next);
                 },
                 afterFinish: function() { renderPluginBar(); }
             });
@@ -2534,9 +2572,9 @@ function renderPluginBar() {
     const edEl = document.getElementById('edTotalDisplay');
     if (edEl) edEl.innerHTML = `<span>ED</span> ${stats.totalED}`;
     const rateInput = document.getElementById('edRateInput');
-    if (rateInput) rateInput.value = appData.edRate;
+    if (rateInput && rateInput !== document.activeElement) rateInput.value = appData.edRate;
     const resEl = document.getElementById('edRateResult');
-    if (resEl) resEl.innerText = (stats.totalED * appData.edRate).toFixed(2);
+    if (resEl && !resEl.classList.contains('_editing-active')) resEl.innerText = (stats.totalED * appData.edRate).toFixed(2);
 
     // 自带功能固定展示：ED统计 → 本周完成率 + 每周记录（同一格）
 }
@@ -3199,7 +3237,9 @@ function applyTableSnapshot(obj, merge) {
     if (err) { alert(err); return false; }
     appData.title = obj.title || TITLE_DEFAULT;
     appData.lastResetTime = typeof obj.lastResetTime === 'string' ? obj.lastResetTime : null;
-    appData.edRate = typeof obj.edRate === 'number' ? obj.edRate : 1.0;
+    appData.edRate = (window.ElstoolED && typeof window.ElstoolED.get === 'function')
+        ? window.ElstoolED.get()
+        : (typeof obj.edRate === 'number' ? obj.edRate : 1.0);   // 普通导入不改写全局比例
     appData.eyesOpen = obj.eyesOpen !== false;   // 未提供默认睁眼
     appData.accounts = JSON.parse(JSON.stringify(obj.accounts)).map(normalizeAccountObject);
     appData.dungeons = obj.dungeons.map(d => String(d || '未命名副本'));
@@ -4182,6 +4222,17 @@ function handleBgFile(file) {
  * ============================================================ */
 function init() {
     loadData();
+    // 接入全局 ED 比例：只读取与订阅，初始化不写回全局值
+    if (window.ElstoolED && typeof window.ElstoolED.get === 'function') {
+        var globalRate = window.ElstoolED.get();
+        if (typeof globalRate === 'number' && isFinite(globalRate)) appData.edRate = globalRate;
+        if (typeof window.ElstoolED.subscribe === 'function') {
+            window.ElstoolED.subscribe(function(rate) {
+                appData.edRate = rate;   // 回调只更新 UI 和换算结果，不回写全局
+                renderPluginBar();
+            });
+        }
+    }
     buildPluginBarDOM();
     renderTable();
     renderPluginBar();

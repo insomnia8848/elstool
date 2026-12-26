@@ -13,9 +13,10 @@
       if (prefs?.theme === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./hub/lobby.css?v=3">
+  <link rel="stylesheet" href="./hub/lobby.css?v=5">
   <script src="./projects.js" defer></script>
-  <script src="./hub/lobby.js?v=3" defer></script>
+  <script src="./ed-rate.js" defer></script>
+  <script src="./hub/lobby.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip" href="#tools">跳至工具列表</a>
@@ -58,6 +59,17 @@
     <section class="shelf" aria-labelledby="shelf-label">
       <div class="toolbar">
         <h2><span id="shelf-label">全部工具</span><span id="count" aria-hidden="true"></span></h2>
+        <button id="ed-open" aria-expanded="false" aria-controls="ed-settings" hidden>
+          <span>ED 比例</span><strong id="ed-value"></strong><span class="ed-unit">元/亿</span>
+        </button>
+        <div id="ed-settings" class="ed-steps" hidden role="group" aria-label="调整 ED 比例">
+          <button type="button" data-ed-step="-1">-1</button>
+          <button type="button" data-ed-step="-0.1">-0.1</button>
+          <input id="ed-input" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false"
+            aria-label="每亿 ED 对应的元数">
+          <button type="button" data-ed-step="0.1">+0.1</button>
+          <button type="button" data-ed-step="1">+1</button>
+        </div>
         <div class="options">
           <div class="drop">
             <button class="quiet-btn" id="sort" aria-expanded="false" aria-controls="sort-options" title="排序方式">

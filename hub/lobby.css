@@ -229,6 +229,51 @@ dialog kbd { display:inline-block; margin-bottom:2px }
   background:#242939; color:white; padding:11px 20px; box-shadow:var(--float); font-size:14px; white-space:nowrap;
 }
 
+/* ED 比例放在目录栏，给手机顶部的倒计时和 APK 更新入口留出空间。 */
+.toolbar h2 { flex:none }
+#ed-open {
+  margin-right:auto; min-width:0; min-height:38px; padding:0 12px; gap:6px;
+  font-size:13px; font-weight:600; color:#a63619; background:var(--brand-wash);
+  border-radius:11px; font-variant-numeric:tabular-nums;
+}
+[data-theme="dark"] #ed-open { color:var(--brand) }
+#ed-open:hover { box-shadow:inset 0 0 0 1px currentColor }
+#ed-value { overflow:hidden; text-overflow:ellipsis; font-size:16px; font-weight:750 }
+.ed-steps {
+  display:grid; grid-template-columns:1fr 1.14fr 2.12fr 1.14fr 1fr;
+  width:min(100%,372px); margin-right:auto; min-width:0; gap:clamp(4px,1.4vw,8px);
+}
+@media(max-width:760px) {
+  .toolbar.editing-rate > h2, .toolbar.editing-rate > .options { display:none }
+  .ed-steps { margin-inline:auto }
+}
+#ed-input {
+  min-width:0; width:100%; border:1px solid var(--line); border-radius:10px; padding:0 2px;
+  text-align:center; color:var(--ink); font-size:clamp(16px,4.5vw,21px); font-weight:700;
+  font-variant-numeric:tabular-nums; background:var(--surface);
+}
+#ed-input:focus { border-color:var(--brand) }
+.ed-steps button { border-radius:10px; min-height:46px; font-size:clamp(13px,3.6vw,15px); font-weight:650; background:var(--soft); border:1px solid var(--line) }
+[data-theme="dark"] .ed-steps button { border-color:transparent }
+.ed-steps button:hover { background:var(--brand-wash) }
+@media(max-width:610px) {
+  #ed-open { font-size:12px; min-height:40px; padding:0 8px; gap:4px }
+  #ed-value { font-size:14px }
+  #ed-open .ed-unit { display:none }
+}
+@media(max-width:475px) {
+  .toolbar #sort span { display:none }
+  .toolbar #sort .icon:first-child { display:inline }
+  #sort { width:39px; gap:1px }
+}
+@media(max-width:380px) {
+  #count { display:none }
+}
+@media(max-width:345px) {
+  .toolbar #sort .icon:last-child { display:none }
+  #sort { width:32px }
+}
+
 /* 平板及手机 */
 @media(max-height:810px) and (min-width:900px) {
   .bar-inner { height:66px }
