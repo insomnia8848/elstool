@@ -2030,7 +2030,7 @@ function bindPluginBarEvents() {
     }
     _pluginBarEventHandles.length = 0;
     var openChartBtn = document.getElementById('openChartBtn');
-    if (openChartBtn) _on(openChartBtn, 'click', openChartModal);
+    if (openChartBtn) _on(openChartBtn, 'click', function() { openChartModal(); });
     document.querySelectorAll('.rate-btn').forEach(function(btn) {
         _on(btn, 'click', function(e) {
             e.stopPropagation();
@@ -2154,7 +2154,9 @@ function getCycleEnd(startDate) {
     return new Date(new Date(startDate).getTime() + WEEK_MS - 1000);
 }
 function formatCycleName(startDate) {
-    return '周期' + makeCycleKey(startDate).replaceAll('-', '.') + '~' + makeCycleKey(getCycleEnd(startDate)).replaceAll('-', '.');
+    const d = (startDate instanceof Date) ? startDate : new Date(startDate);
+    if (isNaN(d.getTime())) return '未知周期';
+    return '周期' + makeCycleKey(d).replaceAll('-', '.') + '~' + makeCycleKey(getCycleEnd(d)).replaceAll('-', '.');
 }
 function makeCycleKey(startDate) {
     const bj = new Date(new Date(startDate).getTime() + BJ_OFFSET);
@@ -2900,12 +2902,14 @@ function hideConfirm(isConfirm) {
 function openChartModal(weeklyRecord) {
     const overlay = document.getElementById('chartModal');
     const titleEl = document.getElementById('chartTitle');
-    if (weeklyRecord) {
-        const cycleName = formatCycleName(new Date(weeklyRecord.cycleStartISO));
+    // 忽略直接传入的 click 事件对象，只认带 cycleStartISO 的历史快照
+    const record = (weeklyRecord && typeof weeklyRecord === 'object' && typeof weeklyRecord.cycleStartISO === 'string') ? weeklyRecord : null;
+    if (record) {
+        const cycleName = formatCycleName(new Date(record.cycleStartISO));
         titleEl.innerText = `${cycleName} 副本完成率`;
-        renderDungeonBarChart(weeklyRecord);
+        renderDungeonBarChart(record);
     } else {
-        titleEl.innerText = '本周副本完成率';
+        titleEl.innerText = `${formatCycleName(getCycleStart())} 副本完成率`;
         renderDungeonBarChart();
     }
     overlay.classList.remove('hidden');
