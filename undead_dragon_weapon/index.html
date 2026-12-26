@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <meta name="theme-color" content="#f5f7fc">
     <title>死龙模拟器</title>
+    <script src="../ed-rate.js"></script>
     <script>
         try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
     </script>
@@ -416,15 +417,6 @@
             font-size: 1.3rem;
             font-weight: 500;
             color: #8a6200;
-        }
-
-        .approx-display {
-            background: #eef2f9;
-            padding: 8px 16px;
-            border-radius: 40px;
-            font-size: 1.1rem;
-            color: #44526a;
-            white-space: nowrap;
         }
 
         /* 清空按钮行：清空ED消费 + 清空累计条 */
@@ -970,11 +962,6 @@
                 padding: 7px 14px;
             }
 
-            .approx-display {
-                font-size: 0.92rem;
-                padding: 7px 12px;
-            }
-
             .price-label {
                 font-size: 1rem;
                 order: 1;
@@ -1343,7 +1330,6 @@
         html[data-theme="dark"] .max-score-badge { background: #3a2f18; color: #f6cc7a; }
         html[data-theme="dark"] .cost-display { background: #193526; color: #8ce0b1; }
         html[data-theme="dark"] .r-cost-display { background: #3b3018; color: #f4cd84; }
-        html[data-theme="dark"] .approx-display { background: #243044; color: #b8c5db; }
         html[data-theme="dark"] .price-label,
         html[data-theme="dark"] .target-label { color: #b9c7dd; }
 
@@ -1500,11 +1486,10 @@
                     <span class="score-badge max-score-badge" id="leftMaxScore">上限分: 0</span>
                 </div>
 
-                <!-- ED消费与R消费同行 + 近似物品 -->
+                <!-- ED消费与R消费同行 -->
                 <div class="cost-row">
                     <span class="cost-display" id="costDisplay">0 ED</span>
                     <span class="r-cost-display" id="rCostDisplay">≈ 0 R</span>
-                    <span class="approx-display" id="approxDisplay">约等于一个 ???</span>
                 </div>
 
                 <!-- 价格调节栏：[−1][−0.1][输入框][+0.1][+1] -->
@@ -1513,7 +1498,7 @@
                     <div class="price-input-group">
                         <button class="price-btn" id="priceMinus1" title="减1">−1</button>
                         <button class="price-btn" id="priceMinus01" title="减0.1">−0.1</button>
-                        <input type="number" id="priceInput" class="price-input" value="10" min="0" step="0.1">
+                        <input type="number" id="priceInput" class="price-input" value="10" min="0" step="any">
                         <button class="price-btn" id="pricePlus01" title="加0.1">+0.1</button>
                         <button class="price-btn" id="pricePlus1" title="加1">+1</button>
                     </div>
@@ -1719,25 +1704,6 @@
         let count70 = 0;
         let count80 = 0;
 
-        // 物品列表
-        const items = [
-            { name: '+9强化券', price: 10 },
-            { name: '+10强化券', price: 100 },
-            { name: '爆10戒指', price: 300 },
-            { name: '+11强化券', price: 500 },
-            { name: '一套当季冰', price: 800 },
-            { name: '好几张+11', price: 2000 },
-            { name: '一套平民毕业左四', price: 3000 },
-            { name: '+12强化券', price: 5500 },
-            { name: '普通毕业号', price: 9000 },
-            { name: '小衣柜毕业号', price: 15000 },
-            { name: '超大衣柜毕业号', price: 25000 },
-            { name: '超顶级毕业弃坑号', price: 70000 },
-            { name: '+13强化券', price: 100000 },
-            { name: '搬空国服大部分ED储备', price: 300000 },
-            { name: '搬空国服几乎全部ED储备', price: 600000 }
-        ];
-
         // --------------------------------------------------------------
         // DOM 引用
         const transformBtn = document.getElementById('transformBtn');
@@ -1746,7 +1712,6 @@
         const leftMaxScoreSpan = document.getElementById('leftMaxScore');
         const costDisplay = document.getElementById('costDisplay');
         const rCostDisplay = document.getElementById('rCostDisplay');
-        const approxDisplay = document.getElementById('approxDisplay');
         const clearCostBtn = document.getElementById('clearCostBtn');
         const clearStatsBtn = document.getElementById('clearStatsBtn');
 
@@ -1808,29 +1773,9 @@
             stat80.textContent = count80;
         }
 
-        // 工具函数：根据R金额获取最接近的物品
-        function getClosestItem(rAmount) {
-            if (rAmount < 0) return items[0];
-            let bestItem = items[0];
-            let bestDiff = Math.abs(rAmount - items[0].price);
-            for (let i = 1; i < items.length; i++) {
-                const diff = Math.abs(rAmount - items[i].price);
-                if (diff < bestDiff) {
-                    bestDiff = diff;
-                    bestItem = items[i];
-                } else if (diff === bestDiff && items[i].price > bestItem.price) {
-                    bestItem = items[i];
-                }
-            }
-            return bestItem;
-        }
-
         function updateRCost() {
             const rCost = (totalSpend / 10000) * pricePerHundredMillion;
-            const rounded = rCost.toFixed(2);
-            rCostDisplay.textContent = `≈ ${rounded} R`;
-            const item = getClosestItem(rCost);
-            approxDisplay.textContent = `≈ ${item.name}`;
+            rCostDisplay.textContent = `≈ ${rCost.toFixed(2)} R`;
         }
 
         function updateCostDisplay() {
@@ -2137,6 +2082,21 @@
         }
 
         function setPrice(value) {
+            var ED = window.ElstoolED;
+            if (ED && typeof ED.set === 'function') {
+                var normalized = ED.set(value);
+                if (normalized === null) {
+                    // 非法输入或空值：恢复最近一次有效值
+                    priceInput.value = pricePerHundredMillion;
+                    updateCostDisplay();
+                    return;
+                }
+                pricePerHundredMillion = normalized;
+                priceInput.value = normalized;
+                updateCostDisplay();
+                return;
+            }
+            // 公共模块不可用（独立 HTML）：保留旧逻辑
             if (isNaN(value) || value < 0) value = 0;
             // 0.1 步进：四舍五入到1位小数
             const rounded = Math.round(value * 10) / 10;
@@ -2146,26 +2106,44 @@
             updateRCost();
         }
 
-        priceInput.addEventListener('input', (e) => {
-            let val = parseFloat(e.target.value);
+        priceInput.addEventListener('input', e => {
+            if (!e.isComposing && window.ElstoolED) window.ElstoolED.setInput(priceInput.value);
+        });
+        priceInput.addEventListener('blur', () => {
+            if (window.ElstoolED) {
+                priceInput.value = window.ElstoolED.get();
+                return;
+            }
+            var val = parseFloat(priceInput.value);
             if (isNaN(val) || val < 0) val = 0;
             setPrice(val);
         });
+        priceInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                priceInput.blur();
+            }
+        });
+
+        function stepPrice(delta) {
+            if (document.activeElement === priceInput && typeof priceInput.blur === 'function') priceInput.blur();
+            setPrice(Math.max(0, pricePerHundredMillion + delta));
+        }
 
         priceMinus1.addEventListener('click', () => {
-            setPrice(pricePerHundredMillion - 1);
+            stepPrice(-1);
         });
 
         priceMinus01.addEventListener('click', () => {
-            setPrice(pricePerHundredMillion - 0.1);
+            stepPrice(-0.1);
         });
 
         pricePlus01.addEventListener('click', () => {
-            setPrice(pricePerHundredMillion + 0.1);
+            stepPrice(0.1);
         });
 
         pricePlus1.addEventListener('click', () => {
-            setPrice(pricePerHundredMillion + 1);
+            stepPrice(1);
         });
 
         // --------------------------------------------------------------
@@ -2414,10 +2392,23 @@
 
         // --------------------------------------------------------------
         // 初始化
-        // 从 localStorage 读取价格
-        pricePerHundredMillion = loadPriceFromStorage();
+        // 接入全局 ED 比例：只读取与订阅，初始化不写回全局值
+        if (window.ElstoolED && typeof window.ElstoolED.get === 'function') {
+            var initialRate = window.ElstoolED.get();
+            if (typeof initialRate === 'number' && isFinite(initialRate)) pricePerHundredMillion = initialRate;
+            if (typeof window.ElstoolED.subscribe === 'function') {
+                window.ElstoolED.subscribe(function(rate) {
+                    pricePerHundredMillion = rate;
+                    if (document.activeElement !== priceInput) priceInput.value = rate;
+                    updateCostDisplay();
+                });
+            }
+        } else {
+            // 公共模块不可用（独立 HTML）：保留旧 localStorage 读取
+            pricePerHundredMillion = loadPriceFromStorage();
+        }
         priceInput.value = pricePerHundredMillion;
-        priceInput.step = '0.1';
+        priceInput.step = 'any';
 
         resultLinesDiv.innerHTML = '<div class="empty-placeholder">点击 [效果变换] 开始洗练</div>';
         leftTotalScoreSpan.textContent = '总分: 0';
