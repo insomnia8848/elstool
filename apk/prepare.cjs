@@ -5,7 +5,9 @@ const {metadata} = require('./updates.js');
 
 // 只在 APK 构建时扩展共用首页。ESA 的网页构建不包含更新脚本、按钮或网络请求。
 module.exports = (root, files) => {
-  const config = metadata(require('./app.json'));
+  const config = process.env.ELSTOOL_BUILD_TAG
+    ? require('../android/version.cjs').fromTag(process.env.ELSTOOL_BUILD_TAG)
+    : metadata(require('./app.json'));
   const read = file => fs.readFileSync(path.join(root, file), 'utf8');
   let html = read('index.html');
   function insert(before, content) {

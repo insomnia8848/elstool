@@ -1,20 +1,30 @@
 // Windows + Node.js. Keep the release key outside the website repository.
 'use strict';
-const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
+const fs=require('node:fs'), path=require('node:path'), os=require('node:os');
 const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
-const tools=process.env.ELSTOOL_SDK || path.resolve(root,'../.android-tools');
-const jdk=process.env.ELSTOOL_JDK || path.join(tools,fs.readdirSync(tools).find(f=>f.startsWith('jdk-17')));
-const bt=path.join(tools,'android-15');
-const platform=path.join(tools,'android-35','android.jar');
-const bin=name=>path.join(jdk,'bin',name+'.exe');
+const {sign,tools}=require('./sign.cjs');
+const {fromTag}=require('./version.cjs');
+const {bt,platform,bin}=tools();
+const args=process.argv.slice(2);
+const tagIndex=args.indexOf('--tag');
+const tagged=tagIndex>=0?fromTag(args[tagIndex+1]):null;
+if (process.env.GITHUB_ACTIONS && !tagged) throw Error('CI requires --tag apk-vX.Y.Z');
+if (args.includes('--first-key')) throw Error('Key generation is disabled. Restore the original key.');
 const run=(cmd,...args)=>execFileSync(cmd,args,{stdio:'inherit',windowsHide:true});
-const work=fs.mkdtempSync(path.join(tools,'build-'));
+const work=fs.mkdtempSync(path.join(os.tmpdir(),'elstool-build-'));
+const unsigned=args.includes('--unsigned');
+if (unsigned && !tagged) throw Error('--unsigned requires --tag');
+const old=process.cwd();
+try {
 process.chdir(work);
-run(process.execPath,path.join(root,'build.cjs'),'--apk');
+execFileSync(process.execPath,[path.join(root,'build.cjs'),'--apk'],{
+  stdio:'inherit',windowsHide:true,env:{...process.env,ELSTOOL_BUILD_TAG:tagged?.tag || ''}
+});
 const assets=path.join(work,'assets');
 fs.cpSync(path.join(root,'dist-apk'),assets,{recursive:true});
 const config=JSON.parse(fs.readFileSync(path.join(assets,'apk/version.json'),'utf8'));
+if(tagged && tagged.tag!==config.tag)throw Error('Build output tag mismatch');
 if(config.repository!=='insomnia8848/elstool')throw Error('Update the native network allowlist before changing repository');
 for(const id of ['weekly','team_break']){
   const f=path.join(assets,id,'index.html');
@@ -33,25 +43,13 @@ run(path.join(bt,'aapt2.exe'),'link','-I',platform,'--manifest',path.join(__dirn
 // Windows aapt2 -A can emit backslashes inside asset names. jar normalizes them.
 run(bin('jar'),'uf','unsigned.apk','classes.dex','assets');
 run(path.join(bt,'zipalign.exe'),'-p','-f','4','unsigned.apk','aligned.apk');
-const privateDir=process.env.ELSTOOL_SIGNING || path.join(process.env.LOCALAPPDATA,'ElstoolSigning');
-const key=path.join(privateDir,'elstool.p12'),pw=path.join(privateDir,'password.txt');
-if(!fs.existsSync(key)){
-  if(!process.argv.includes('--first-key'))throw Error('Missing release key. Restore it for upgrades, or pass --first-key only for a brand new app.');
-  fs.mkdirSync(privateDir,{recursive:true});
-  fs.writeFileSync(pw,crypto.randomBytes(32).toString('hex'),{flag:'wx'});
-  run(bin('keytool'),'-genkeypair','-alias','elstool','-keyalg','RSA','-keysize','3072','-validity','10000','-storetype','PKCS12','-keystore',key,'-storepass:file',pw,'-dname','CN=Elstool');
+if (unsigned) {
+  fs.copyFileSync('aligned.apk',path.join(root,'dist-apk.unsigned.apk'));
+} else {
+  const privateDir=process.env.ELSTOOL_SIGNING || path.join(process.env.LOCALAPPDATA,'ElstoolSigning');
+  sign(config,path.join(work,'aligned.apk'),path.join(privateDir,'elstool.p12'),'file:'+path.join(privateDir,'password.txt'));
 }
-const signer=path.join(bt,'lib/apksigner.jar');
-run(bin('java'),'-jar',signer,'sign','--ks',key,'--ks-pass','file:'+pw,'--ks-key-alias','elstool','--v4-signing-enabled','false','--out','Elstool.apk','aligned.apk');
-run(bin('java'),'-jar',signer,'verify','--verbose','--print-certs','Elstool.apk');
-run(path.join(bt,'zipalign.exe'),'-c','4','Elstool.apk');
-const entries=execFileSync(bin('jar'),['tf','Elstool.apk'],{encoding:'utf8'}).split(/\r?\n/);
-for(const file of fs.readdirSync(assets,{recursive:true})){
-  if(fs.statSync(path.join(assets,file)).isFile() && !entries.includes('assets/'+file.split(path.sep).join('/')))
-    throw Error('Missing asset in APK: '+file);
+} finally {
+  process.chdir(old);
+  fs.rmSync(work,{recursive:true,force:true});
 }
-const dir=path.join(root,'releases',config.tag);
-fs.mkdirSync(dir,{recursive:true});
-const output=path.join(dir,config.asset);
-fs.copyFileSync('Elstool.apk',output);
-console.log(output);
