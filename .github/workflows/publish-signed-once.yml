@@ -1,0 +1,24 @@
+name: Publish verified local package
+on:
+  push:
+    branches: [mobile]
+    paths: ['.github/workflows/publish-signed-once.yml']
+permissions:
+  contents: write
+concurrency:
+  group: elstool-android-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'insomnia8848/elstool' && github.event.before == '4faf3920e3ab632cb376bb0a1337d38ffbb30168' && !github.event.forced
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish locally signed APK without exposing the signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/f875b82046594a1469390f5fcff56a967c446ddf" --jq '.content' | base64 --decode > Elstool.apk
+          echo 'b316474d7f1c3792fb810a815f4a3a7da4df5d618d6db6e713b194fe45a76372  Elstool.apk' | sha256sum --check -
+          gh release create apk-v1.0.6 Elstool.apk --repo "$GITHUB_REPOSITORY" --target "4faf3920e3ab632cb376bb0a1337d38ffbb30168" --title "Elstool 1.0.6" --notes "新增 Android 应用内更新，支持进度显示、后台下载、取消和重试。安装前会校验版本、包名与签名。请从旧版直接覆盖安装 1.0.6，以后可在应用内下载新版，由系统确认安装。"
