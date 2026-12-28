@@ -2415,7 +2415,7 @@
           "effects": [
             {
               "attrId": "cd_reduce",
-              "value": -5,
+              "value": 5,
               "unit": "%",
               "isDesc": false,
               "raw": "所有技能冷却时间-5%（因缘技除外）"
@@ -2509,7 +2509,7 @@
           },
           {
             "attrId": "mp_cost_reduce",
-            "value": -5,
+            "value": 5,
             "unit": "%",
             "isDesc": false,
             "raw": "所有技能伤害+2%；MP消耗量-5%"
@@ -2607,7 +2607,7 @@
             },
             {
               "attrId": "cd_reduce",
-              "value": -5,
+              "value": 5,
               "unit": "%",
               "isDesc": false,
               "raw": "所有技能冷却时间-5%（因缘技除外）"

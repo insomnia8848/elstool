@@ -13,17 +13,17 @@
       if (prefs?.theme === 'dark') document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./hub/lobby.css?v=5">
+  <link rel="stylesheet" href="./hub/lobby.css?v=7">
   <script src="./projects.js" defer></script>
   <script src="./ed-rate.js" defer></script>
-  <script src="./hub/lobby.js?v=5" defer></script>
+  <script src="./hub/lobby.js?v=7" defer></script>
 </head>
 <body>
   <a class="skip" href="#tools">跳至工具列表</a>
   <header class="bar">
     <div class="wrap bar-inner">
       <a class="brand" href="./index.html">Elstool</a>
-      <div class="bar-end">
+      <div class="timers">
         <div class="drop">
           <button class="clock" id="clock" aria-controls="reset-info" aria-expanded="false" title="周常重置时间">
             <i data-icon="alarm"></i><span>周常重置</span>
@@ -36,7 +36,22 @@
             <a href="./weekly/index.html">打开周常记录<i data-icon="right"></i></a>
           </section>
         </div>
+        <div class="drop">
+          <button class="clock" id="season-clock" aria-controls="season-info" aria-expanded="false">
+            <span>国服当季冰剩余时间</span>
+            <time id="season-remaining" aria-live="off">-- 天 --:--:--</time><i data-icon="down"></i>
+          </button>
+          <section class="pop clock-pop" id="season-info" hidden>
+            <h2>下次冰装换季</h2>
+            <strong id="season-date"></strong>
+            <a href="./ice_burner/index.html">打开冰装模拟器<i data-icon="right"></i></a>
+          </section>
+        </div>
+      </div>
+      <div class="bar-end">
         <span class="divider"></span>
+        <a id="apk-download" href="https://github.com/insomnia8848/elstool/releases/latest/download/Elstool.apk"
+           download="Elstool.apk" target="apk-file" referrerpolicy="no-referrer" hidden>下载 APK</a>
         <button class="icon-btn" id="theme" aria-label="切换深色模式"></button>
       </div>
     </div>

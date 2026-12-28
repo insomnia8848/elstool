@@ -127,18 +127,32 @@
     const end = Date.UTC(bj.getUTCFullYear(), bj.getUTCMonth(), date, RESET_HOUR) - BEIJING;
     return end <= now ? end + 7 * 86400000 : end;
   }
+  // 以国服首季开始时间为锚点，每 12 周在北京时间周三 10 点换季。
+  const SEASON_START = Date.UTC(2026, 11, 2, RESET_HOUR) - BEIJING;
+  const SEASON_LENGTH = 12 * 7 * 86400000;
+  function nextSeason(now) {
+    const elapsed = Math.floor((now - SEASON_START) / SEASON_LENGTH);
+    return SEASON_START + (elapsed + 1) * SEASON_LENGTH;
+  }
   function updateClock() {
-    const now = Date.now(), end = nextReset(now);
+    const now = Date.now();
+    renderCountdown(now, nextReset(now), '#remaining', '#reset-date', '周常重置');
+    renderCountdown(now, nextSeason(now), '#season-remaining', '#season-date', '国服当季冰换季', true);
+  }
+  function renderCountdown(now, end, target, dateTarget, label, showYear = false) {
     const pad = n => String(n).padStart(2, '0');
     const seconds = Math.ceil((end - now) / 1000);
     const day = Math.floor(seconds / 86400);
     const time = [Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60].map(pad).join(':');
-    $('#remaining').textContent = (day ? day + '天 ' : '') + time;
-    $('#clock').setAttribute('aria-label', '距离周常重置还有 ' + $('#remaining').textContent);
-    if ($('#remaining').dateTime !== new Date(end).toISOString()) {
-      $('#remaining').dateTime = new Date(end).toISOString();
+    const remaining = $(target);
+    remaining.textContent = (day ? day + '天 ' : '') + time;
+    remaining.closest('button').setAttribute('aria-label', '距离' + label + '还有 ' + remaining.textContent);
+    const iso = new Date(end).toISOString();
+    if (remaining.dateTime !== iso) {
+      remaining.dateTime = iso;
       const reset = new Date(end + BEIJING);
-      $('#reset-date').textContent = (reset.getUTCMonth()+1) + ' 月 ' + reset.getUTCDate() + ' 日　周三 ' + pad(RESET_HOUR) + ':00';
+      const year = showYear ? reset.getUTCFullYear() + '年' : '';
+      $(dateTarget).textContent = year + (reset.getUTCMonth()+1) + '月' + reset.getUTCDate() + '日　周三 ' + pad(RESET_HOUR) + ':00';
     }
   }
 
@@ -286,6 +300,19 @@
   }));
   $('#help').onclick = () => $('#guide').showModal();
 
+  // 只在网页显示。用独立下载目标，跨域请求失败时也不会跳走首页。
+  const apkDownload = $('#apk-download');
+  if (apkDownload && !$('#app-update') && !window.__elstoolSave) {
+    const frame = document.createElement('iframe');
+    frame.name = apkDownload.target;
+    frame.title = 'APK 下载';
+    frame.hidden = true;
+    document.body.append(frame);
+    apkDownload.hidden = false;
+  } else {
+    apkDownload?.remove();
+  }
+
   function setupED(rate) {
     const button = $('#ed-open'), editor = $('#ed-settings'), input = $('#ed-input');
     const toolbar = button.closest('.toolbar');
@@ -350,12 +377,15 @@
   const weekly = projects.find(item => item.id === 'weekly');
   if (weekly) {
     $('#reset-info a').href = weekly.url;
-    updateClock();
-    setInterval(updateClock, 1000);
   } else {
     $('#clock').parentElement.hidden = true;
     $('.bar-end .divider').hidden = true;
   }
+  const ice = projects.find(item => item.id === 'ice_burner');
+  if (ice) $('#season-info a').href = ice.url;
+  else $('#season-info a').hidden = true;
+  updateClock();
+  setInterval(updateClock, 1000);
   toggleSettings();
   storageMessage();
   render();

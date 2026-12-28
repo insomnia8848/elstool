@@ -4293,7 +4293,7 @@ body.overlay-open { overflow: hidden; }
           "effects": [
             {
               "attrId": "cd_reduce",
-              "value": -5,
+              "value": 5,
               "unit": "%",
               "isDesc": false,
               "raw": "所有技能冷却时间-5%（因缘技除外）"
@@ -4387,7 +4387,7 @@ body.overlay-open { overflow: hidden; }
           },
           {
             "attrId": "mp_cost_reduce",
-            "value": -5,
+            "value": 5,
             "unit": "%",
             "isDesc": false,
             "raw": "所有技能伤害+2%；MP消耗量-5%"
@@ -4485,7 +4485,7 @@ body.overlay-open { overflow: hidden; }
             },
             {
               "attrId": "cd_reduce",
-              "value": -5,
+              "value": 5,
               "unit": "%",
               "isDesc": false,
               "raw": "所有技能冷却时间-5%（因缘技除外）"
@@ -5406,6 +5406,34 @@ const ATTR_CAP = {
   mp_cost_reduce: 35   // 技能MP消耗减少 35%
 };
 
+/* 减益类属性（名称本身已含"减少"）：数值一律存绝对值，显示强制带 + 号 */
+const ABS_ATTRS = new Set(["cd_reduce", "mp_cost_reduce"]);
+
+/* 把冰装库里的减益属性数值统一规范为绝对值（兼容旧数据里的 -5 写法） */
+function normalizePeriodAttrs(periods) {
+  (periods || []).forEach(p => {
+    const fixList = list => (list || []).forEach(at => {
+      if (at && ABS_ATTRS.has(at.attrId) && typeof at.value === "number") at.value = Math.abs(at.value);
+    });
+    ["left", "right"].forEach(side => {
+      Object.values(p[side] || {}).forEach(fixList);
+    });
+    ["setLeft", "setRight"].forEach(key => {
+      (p[key] || []).forEach(b => fixList(b.effects));
+    });
+  });
+  return periods;
+}
+
+/* 属性条目显示文本：正数带 +（如 " +5%"）；减益类属性强制 + 号且取绝对值 */
+function effectValueText(a, emptyText = "") {
+  if (!a || a.value === null || a.value === undefined) return emptyText;
+  const reduce = ABS_ATTRS.has(a.attrId);
+  const num = reduce ? Math.abs(Number(a.value)) : Number(a.value);
+  const sign = reduce ? "+" : (num > 0 ? "+" : "");
+  return ` ${sign}${num}%`;
+}
+
 /* 暴击率渐减：raw(未渐减) → actual(渐减后实际值) */
 function diminishCrit(raw) {
   if (raw <= 40)  return raw;
@@ -5647,6 +5675,7 @@ async function loadState() {
       if (!p.color) p.color = "#3a3d4b";
       if (!p.shortName) p.shortName = p.name;
     });
+    normalizePeriodAttrs(state.periods);   // 冷却/减耗等"减少"类属性统一存绝对值
   } else {
     toast("冰装库加载失败", "error");
   }
@@ -6815,7 +6844,7 @@ function openPickModal(part, side) {
     const curSd = side === "left" ? curPeriod.left : curPeriod.right;
     const curAttrs = (curSd[part] || []).map(a => {
       const label = a.attrId ? attrLabel(a.attrId) : (a.raw || "");
-      const v = a.value !== null ? ` ${a.value > 0 ? "+" : ""}${a.value}%` : "";
+      const v = effectValueText(a, "");
       return `${label}${v}`;
     }).join(" · ");
     const curName = curPeriod.shortName && curPeriod.shortName !== curPeriod.name
@@ -6841,7 +6870,7 @@ function openPickModal(part, side) {
         const sd = side === "left" ? p.left : p.right;
         const attrs = (sd[part] || []).map(a => {
           const label = a.attrId ? attrLabel(a.attrId) : (a.raw || "");
-          const v = a.value !== null ? ` ${a.value > 0 ? "+" : ""}${a.value}%` : "";
+          const v = effectValueText(a, "");
           return `${label}${v}`;
         }).join(" · ");
         const nameDisplay = p.shortName && p.shortName !== p.name
@@ -6948,7 +6977,7 @@ function openSetAttrModal() {
           leftHtml += `<div style="font-size:11px;color:${met ? 'var(--accent)' : 'var(--text-faint)'};">${b.need}件${met ? ' ✓' : '（未达）'}</div>`;
           (b.effects || []).forEach(a => {
             const label = a.attrId ? attrLabel(a.attrId) : (a.raw || "");
-            const v = a.value !== null ? ` ${a.value > 0 ? "+" : ""}${a.value}%` : "（描述）";
+            const v = effectValueText(a, "（描述）");
             leftHtml += `<div style="font-size:12px;padding-left:8px;color:${met ? 'var(--text)' : 'var(--text-faint)'};">${label}${v}</div>`;
           });
           leftHtml += `</div>`;
@@ -6988,7 +7017,7 @@ function openSetAttrModal() {
           rightHtml += `<div style="font-size:11px;color:${met ? 'var(--accent)' : 'var(--text-faint)'};">${b.need}件${met ? ' ✓' : '（未达）'}</div>`;
           (b.effects || []).forEach(a => {
             const label = a.attrId ? attrLabel(a.attrId) : (a.raw || "");
-            const v = a.value !== null ? ` ${a.value > 0 ? "+" : ""}${a.value}%` : "（描述）";
+            const v = effectValueText(a, "（描述）");
             rightHtml += `<div style="font-size:12px;padding-left:8px;color:${active && met ? 'var(--text)' : 'var(--text-faint)'};">${label}${v}</div>`;
           });
           rightHtml += `</div>`;
