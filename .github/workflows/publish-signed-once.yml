@@ -1,0 +1,24 @@
+name: Publish verified local package
+on:
+  push:
+    branches: [mobile]
+    paths: ['.github/workflows/publish-signed-once.yml']
+permissions:
+  contents: write
+concurrency:
+  group: elstool-android-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'insomnia8848/elstool' && github.event.before == '008ca925de7823fa53057d4aa27a9a1b63b45e70' && !github.event.forced
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish locally signed APK without exposing the signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/be0b3fc7868adde34258c53aa1b39d5188575fb6" --jq '.content' | base64 --decode > Elstool.apk
+          echo 'f5a1859ea9ea7c3ad7f28e92ca45c82fad353b9ce86d9f1faa60035458dd938b  Elstool.apk' | sha256sum --check -
+          gh release create apk-v1.0.9 Elstool.apk --repo "$GITHUB_REPOSITORY" --target "008ca925de7823fa53057d4aa27a9a1b63b45e70" --title "Elstool 1.0.9" --notes "新增「222石头合成收益/模拟」，支持合成收益估算、模拟消耗和共享 ED 比例。换装收益计算器改用属性雷达图标。"
