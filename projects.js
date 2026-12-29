@@ -47,8 +47,16 @@ const PROJECTS = [
     name: '这个收益高吗？',
     icon: 'benefit/icon.svg',
     accent: '#287354',
-    description: '对比换装前后，估算道具收益',
-    keywords: '收益计算 道具 换装 正属性 负属性 面板 压制 shouyi sy benefit'
+    description: '对比换装前后，计算属性收益',
+    keywords: '收益计算 属性收益 道具 换装 正属性 负属性 面板 压制 shouyi sy benefit'
+  },
+  {
+    id: 'Atma_magic_stone',
+    name: '222石头合成收益/模拟',
+    icon: 'Atma_magic_stone/icon.webp',
+    accent: '#b07a2a',
+    description: '计算石头合成收益，模拟合成消耗',
+    keywords: '222 石头 阿特玛 魔法石 合成 收益 模拟 盛开 atma magic stone'
   }
 ];
 

@@ -1,21 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <title>道具收益</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>属性提升</title>
   <defs>
-    <linearGradient id="coin" x2="0.35" y2="1">
-      <stop stop-color="#fff5a3"/>
-      <stop offset="1" stop-color="#ffad24"/>
+    <linearGradient id="edge" x2=".35" y2="1">
+      <stop stop-color="#bcffff"/><stop offset=".52" stop-color="#46bcd8"/><stop offset="1" stop-color="#4678bb"/>
     </linearGradient>
-    <path id="rise" d="M8 49 25 32l8 7 13-14-6-5 20-3-1 20-6-5-19 20-9-8-11 11Z"/>
+    <linearGradient id="stats" x2=".8" y2="1">
+      <stop stop-color="#6effff"/><stop offset="1" stop-color="#06b789"/>
+    </linearGradient>
+    <linearGradient id="up" x2="0" y2="1">
+      <stop stop-color="#e3ff91"/><stop offset=".5" stop-color="#82f54f"/><stop offset="1" stop-color="#18be68"/>
+    </linearGradient>
   </defs>
-  <g stroke-linejoin="round">
-    <circle cx="26" cy="31" r="22" fill="#e99116" stroke="#85471c" stroke-width="2.5"/>
-    <circle cx="26" cy="27" r="22" fill="url(#coin)" stroke="#85471c" stroke-width="2.5"/>
-    <circle cx="26" cy="27" r="16" fill="#ffbf31" stroke="#d47b13" stroke-width="2"/>
-    <path d="M13 30a13.5 13.5 0 0 1 20-15" fill="none" stroke="#fff39a" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="m26 16 7 9-7 9-7-9Z" fill="#d37a12"/>
-    <path d="m26 16 7 9h-7Z" fill="#fff3ac"/>
-    <use href="#rise" fill="none" stroke="#fffdf2" stroke-width="5"/>
-    <use href="#rise" fill="#39df8f" stroke="#064939" stroke-width="2.6"/>
-    <path d="m12 49 13-13 8 7 17-18" stroke="#b6ffc4" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 3 53 17V46L28 60 3 46V17Z" fill="url(#edge)" stroke="#15304d" stroke-width="2.6"/>
+    <path d="M28 8 48.5 20V43L28 55 7.5 43V20Z" fill="#172e54" stroke="#22517c" stroke-width="2"/>
+    <path d="M28 8V55M8 20 48 43M8 43 48 20M28 19 39 25V38L28 44 17 38V25Z" fill="none" stroke="#659ab6" stroke-width="1.4"/>
+    <path d="M28 14 39 25 45 41 28 43 12 41 16 25Z" fill="url(#stats)" fill-opacity=".83" stroke="#87fff8" stroke-width="2"/>
+    <path d="M28 14V32L12 41 16 25Z" fill="#a1fff7" opacity=".42"/>
+    <g fill="#e0ffff"><circle cx="28" cy="14" r="2.5"/><circle cx="12" cy="41" r="2.4"/><circle cx="16" cy="25" r="2.3"/><circle cx="39" cy="25" r="2.3"/></g>
+    <path d="M48 25 62 41H54V56L42 61V41H34Z" fill="url(#up)" stroke="#123f38" stroke-width="3"/>
+    <path d="M39 39 48 29 57 39M45 43V55" stroke="#f3ffd2" stroke-width="2.1" fill="none"/>
   </g>
 </svg>
