@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>222石头合成收益/模拟</title>
+  <script>
+    try { const p = JSON.parse(localStorage.getItem('elstool.hub.v1')); if (p && p.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  </script>
+  <script src="../ed-rate.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f5f7fb;
+      --ink: #1c2334;
+      --muted: #5e687e;
+      --line: #e2e7f0;
+      --field-line: #cfd8e6;
+      --well: #edf1f7;
+      --accent: #f04425;
+      --accent-2: #d5381c;
+      --accent-soft: #ffede5;
+      --accent-border: #ffc6b5;
+      --brand: #f04425;
+      --brand-hover: #d83a1f;
+      --brand-ink: #ad3219;
+      --brand-wash: #ffede5;
+      --brand-border: #ffc6b5;
+      --tab-bg: linear-gradient(135deg, #ff5a34, #f04425);
+      --tab-ink: #ffffff;
+      --tab-shadow: 0 6px 16px rgba(240, 68, 37, .3);
+      --hero-bg: linear-gradient(110deg, #fffaf5 10%, #ffe1ce 65%, #ffd4bd);
+      --hero-ink: #1c2334;
+      --hero-muted: #7b4b3d;
+      --hero-accent: #f04425;
+      --hero-border: #ffd4c1;
+      --hero-line: rgba(240, 68, 37, .16);
+      --hero-chip: rgba(255, 255, 255, .68);
+      --hero-up: #0f7a3a;
+      --hero-down: #c0392b;
+      --hero-bad: #c0392b;
+      --good: #15803d;
+      --bad: #ffb0a6;
+      --up: #15803d;
+      --down: #c0392b;
+      --focus: #f04425;
+      --shadow: 0 4px 14px #31436209, 0 1px 3px #25305304;
+      --q-weak: #2563eb;
+      --q-full: #15803d;
+      --q-bloom: #7c3aed;
+      --q-ripe: #a9762a;
+      --c-red: #d64545;
+      --c-yellow: #b7810a;
+      --c-blue: #2f6fd0;
+      --c-green: #1f8a4c;
+      --danger-bg: #fff0ef;
+      --danger-border: #f0b6b1;
+      --danger-ink: #b42318;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14161f;
+      --surface: #1f2331;
+      --surface-2: #232838;
+      --ink: #f3f5ff;
+      --muted: #bcc5d8;
+      --line: #32394c;
+      --field-line: #3c455b;
+      --well: #181c28;
+      --accent: #ff7a57;
+      --accent-2: #ff9275;
+      --accent-soft: #3d2926;
+      --accent-border: #5c3c35;
+      --brand: #ff7a57;
+      --brand-hover: #ff8d6f;
+      --brand-ink: #ff9b81;
+      --brand-wash: #3d2926;
+      --brand-border: #5c3c35;
+      --tab-bg: linear-gradient(135deg, #ff8a68, #ff6a45);
+      --tab-ink: #21130f;
+      --tab-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+      --hero-bg: linear-gradient(110deg, #252534 10%, #442929 70%, #522b29);
+      --hero-ink: #f3f5ff;
+      --hero-muted: #d8bdb6;
+      --hero-accent: #ff8a68;
+      --hero-border: #5a3535;
+      --hero-line: rgba(255, 255, 255, .14);
+      --hero-chip: rgba(255, 255, 255, .1);
+      --hero-up: #8ff0bf;
+      --hero-down: #ffb0a6;
+      --hero-bad: #ffb0a6;
+      --good: #a7f3d0;
+      --bad: #ffb0a6;
+      --up: #6fe0a0;
+      --down: #ff9c8f;
+      --focus: #ff7a57;
+      --shadow: 0 4px 14px #0002;
+      --q-weak: #7db4ff;
+      --q-full: #5fd08a;
+      --q-bloom: #c39bff;
+      --q-ripe: #f0d49b;
+      --c-red: #ff7a7a;
+      --c-yellow: #f2c94c;
+      --c-blue: #7db4ff;
+      --c-green: #63d28f;
+      --danger-bg: #3a1b1b;
+      --danger-border: #6b3030;
+      --danger-ink: #ffb0a6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    .app { max-width: 1280px; margin: 0 auto; padding: 24px 22px 44px; }
+
+    /* ===== 顶部标题行 ===== */
+    .app-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .home-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      height: 36px; padding: 0 13px 0 8px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--surface); color: var(--ink);
+      font-size: .82rem; font-weight: 650; text-decoration: none;
+      box-shadow: var(--shadow); transition: .15s; flex: 0 0 auto;
+    }
+    .home-btn:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-2); }
+    .home-btn svg { width: 17px; height: 17px; }
+    .title-wrap { flex: 1 1 220px; min-width: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .title-wrap h1 { font-size: clamp(1.4rem, 2.8vw, 2rem); line-height: 1.2; font-weight: 800; letter-spacing: .5px; }
+    .title-sub { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+    .theme-btn {
+      width: 36px; height: 36px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+      font-size: 17px; transition: background-color .15s, color .15s, box-shadow .15s, transform .15s;
+    }
+    .theme-btn:hover { background: var(--well); color: var(--ink); }
+    .theme-btn:active { transform: scale(.965); }
+    .theme-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--brand), transparent 35%); outline-offset: 3px; }
+    .theme-btn svg { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+    /* ===== 通用卡片 ===== */
+    .card {
+      min-width: 0; padding: 20px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; box-shadow: var(--shadow);
+    }
+    .card h2 { font-size: 1.1rem; font-weight: 750; letter-spacing: .3px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .pill {
+      font-size: .73rem; font-weight: 600; color: var(--muted);
+      background: var(--well); border: 1px solid var(--line);
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .hint { margin: 4px 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.6; }
+    .note { margin-top: 10px; color: var(--muted); font-size: .78rem; line-height: 1.65; }
+    .up { color: var(--up) !important; }
+    .down { color: var(--down) !important; }
+
+    /* 品质字色 / 颜色点 */
+    .q { font-weight: 750; }
+    .q-weak { color: var(--q-weak); }
+    .q-full { color: var(--q-full); }
+    .q-bloom { color: var(--q-bloom); }
+    .q-ripe { color: var(--q-ripe); }
+    .c-red { --c: var(--c-red); }
+    .c-yellow { --c: var(--c-yellow); }
+    .c-blue { --c: var(--c-blue); }
+    .c-green { --c: var(--c-green); }
+
+    /* ===== 合成规则 ===== */
+    details.rules { padding: 0; overflow: hidden; margin-bottom: 18px; }
+    .rules-summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 15px 20px; cursor: pointer; list-style: none; user-select: none;
+    }
+    .rules-summary::-webkit-details-marker { display: none; }
+    .rules-summary h2 { display: inline; }
+    .rules-summary .summary-sub { margin-left: 8px; font-size: .8rem; font-weight: 400; color: var(--muted); }
+    .rules-toggle {
+      width: 26px; height: 26px; display: grid; place-items: center; flex: 0 0 auto;
+      border-radius: 50%; background: var(--well); color: var(--muted);
+      border: 1px solid var(--line); transition: transform .18s;
+    }
+    .rules-toggle svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    details.rules[open] .rules-toggle { transform: rotate(180deg); }
+    .rules-body { padding: 2px 20px 20px; border-top: 1px solid var(--line); }
+    .rule-text { margin-top: 12px; color: var(--muted); font-size: .88rem; line-height: 1.8; }
+    .rule-text b { color: var(--ink); font-weight: 650; }
+    .inline-tag { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+    .inline-tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); display: inline-block; }
+    .rule-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 13px; }
+    .rule-card {
+      display: flex; flex-direction: column; gap: 8px; min-width: 0;
+      padding: 12px 13px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--surface-2);
+    }
+    .rule-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .95rem; font-weight: 750; }
+    .rule-arrow { color: var(--muted); font-weight: 500; }
+    .rule-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: .81rem; color: var(--muted); line-height: 1.5; }
+    .rule-list b { color: var(--ink); }
+    .rule-cost {
+      margin-top: auto; align-self: flex-start;
+      padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      color: var(--accent-2); font-size: .74rem; font-weight: 700; white-space: nowrap;
+    }
+
+    /* ===== 醒目的标签页切换 ===== */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      max-width: 720px; margin: 18px auto 20px; padding: 6px;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: var(--shadow);
+    }
+    .tab {
+      display: flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 54px; padding: 10px 14px;
+      border: 1px solid transparent; border-radius: 13px;
+      background: transparent; color: var(--muted);
+      font-size: 1.06rem; font-weight: 800; letter-spacing: .6px;
+      transition: .18s;
+    }
+    .tab svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+    .tab:hover { background: var(--well); color: var(--ink); }
+    .tab.is-active {
+      background: var(--tab-bg);
+      color: var(--tab-ink);
+      box-shadow: var(--tab-shadow);
+    }
+    .tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .panel { animation: panel-in .2s ease; }
+    @keyframes panel-in { from { opacity: .45; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* ===== 收益计算 ===== */
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 16px; align-items: start; }
+    .stack { display: grid; gap: 16px; min-width: 0; }
+
+    .stone-count-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .count-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 9px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+    .count-field .q { font-size: 1rem; }
+    .count-input { display: flex; align-items: center; gap: 4px; min-width: 92px; min-height: 36px; padding: 0 8px; background: var(--surface); border: 1px solid var(--field-line); border-radius: 9px; }
+    .count-input:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
+    .count-input input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; padding: 5px 0; text-align: right; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .count-input span { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+
+    /* 独立售价卡片 */
+    .price-card { margin-top: 16px; padding: 16px 18px; }
+    .price-card .card-head { margin-bottom: 0; }
+    .price-close, .price-overlay, .price-toggle { display: none; }
+    .price-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .price-item { min-width: 0; padding: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+    .price-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .color-tag { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; font-size: .85rem; }
+    .color-tag .dot { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--surface); border: 1px solid var(--line); }
+    .color-tag b { display: block; line-height: 1.25; }
+    .color-tag small { display: block; color: var(--muted); font-weight: 500; font-size: .66rem; line-height: 1.25; }
+    .price-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .step-field { min-width: 0; }
+    .step-label { display: block; margin-bottom: 2px; color: var(--muted); font-size: .66rem; text-align: center; }
+    .step-control { display: flex; align-items: stretch; min-height: 32px; overflow: hidden; background: var(--surface); border: 1px solid var(--field-line); border-radius: 9px; }
+    .step-control:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
+    .step-btn { width: 24px; flex: 0 0 24px; display: grid; place-items: center; padding: 0; border: 0; background: var(--well); color: var(--muted); font-size: .95rem; font-weight: 700; line-height: 1; }
+    .step-btn:hover { background: var(--brand-wash); color: var(--brand-ink); }
+    .step-control input { flex: 1; width: 100%; min-width: 0; padding: 4px 1px; border: 0; outline: 0; background: transparent; text-align: center; font-weight: 750; font-size: .82rem; font-variant-numeric: tabular-nums; }
+    .step-control input::placeholder { color: var(--muted); opacity: .5; }
+    .row-total { text-align: right; font-size: .78rem; font-weight: 750; color: var(--accent-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ed-rate-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+    .ed-rate-label { color: var(--muted); font-size: .78rem; }
+    .ed-rate-controls { display: flex; align-items: center; gap: 5px; }
+    .rate-btn { min-height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: .76rem; font-weight: 700; }
+    .rate-btn:hover { border-color: var(--brand-border); background: var(--brand-wash); color: var(--brand-ink); }
+    #edRateInput { width: 70px; min-height: 30px; padding: 4px 6px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--surface); text-align: center; font-size: .82rem; font-weight: 750; font-variant-numeric: tabular-nums; outline: 0; }
+    #edRateInput:focus { border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-wash); }
+    #edRateInput::-webkit-inner-spin-button, #edRateInput::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .ed-rate-unit { color: var(--muted); font-size: .78rem; }
+
+    /* 模拟器库存输入 */
+    .normal-inventory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .ripe-inventory { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+    .normal-field, .ripe-field { display: grid; gap: 4px; min-width: 0; padding: 7px 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+    .normal-field .q, .normal-field .color-name { font-size: .84rem; }
+    .normal-field .count-input, .ripe-field .count-input { width: 100%; min-width: 0; min-height: 32px; padding: 0 6px; border-radius: 8px; }
+    .normal-field .count-input input, .ripe-field .count-input input { padding: 4px 0; font-size: .86rem; }
+    .ripe-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .ripe-head .color-name { font-size: .82rem; gap: 5px; }
+    .ripe-head .color-name i { width: 8px; height: 8px; }
+    .result-top-right { display: flex; align-items: center; gap: 8px; }
+    .mini-btn { min-height: 26px; padding: 0 9px; border: 1px solid var(--hero-line); border-radius: 999px; background: var(--hero-chip); color: var(--hero-ink); font-size: .72rem; font-weight: 700; }
+    .mini-btn:hover { border-color: var(--hero-accent); color: var(--hero-accent); }
+
+    /* 合成过程预估折叠 / 移动端弹窗 */
+    .process-card { padding: 0; overflow: hidden; }
+    .process-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; padding: 15px 20px; border: 0; background: transparent;
+      color: var(--ink); font-size: 1.1rem; font-weight: 750; text-align: left;
+    }
+    .process-toggle:hover { color: var(--brand); }
+    .process-toggle svg { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); transition: transform .18s; }
+    .process-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .process-panel { padding: 0 18px 14px; border-top: 1px solid var(--line); }
+    .process-modal {
+      position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(15, 20, 30, .48);
+    }
+    .process-modal[hidden] { display: none !important; }
+    .process-modal-box {
+      width: min(520px, 100%); max-height: 86vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .process-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .process-modal-head h2 { font-size: 1.05rem; }
+    .process-close { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 1.15rem; line-height: 1; }
+    .process-close:hover { background: var(--well); color: var(--ink); }
+    .process-modal .table-wrap { margin-top: 0; }
+    .process-card table, .process-modal table { min-width: 0; }
+
+    .fee-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin: 10px 0 12px; padding: 12px 14px;
+      background: var(--well); border: 1px solid var(--line); border-radius: 14px;
+    }
+    .fee-label { display: block; font-size: .74rem; color: var(--muted); }
+    #feeValue { display: block; font-size: 1.65rem; line-height: 1.15; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+    .result-fee-row { margin: 12px 0 0; padding: 10px 12px; background: var(--hero-chip); border-color: var(--hero-line); border-radius: 12px; }
+    .result-fee-row .fee-label { color: var(--hero-muted); }
+    .result-fee-row #feeValue { font-size: 1.35rem; color: var(--hero-accent); }
+    .result-fee-row .switch-text small { color: var(--hero-muted); }
+    .switch-row { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; position: relative; }
+    .switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .switch-ui { position: relative; width: 44px; height: 26px; flex: 0 0 auto; border-radius: 999px; background: #bac3d4; transition: .18s; }
+    :root[data-theme="dark"] .switch-ui { background: #4a556b; }
+    .switch-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: .18s; }
+    .switch-row input:checked + .switch-ui { background: var(--accent); }
+    .switch-row input:checked + .switch-ui::after { transform: translateX(18px); }
+    .switch-row input:focus-visible + .switch-ui { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .switch-text b { display: block; font-size: .9rem; }
+    .switch-text small { display: block; color: var(--muted); font-size: .73rem; }
+
+    .param-grid { display: grid; gap: 7px; }
+    .param { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 7px; border-bottom: 1px dashed var(--line); font-size: .82rem; }
+    .param:last-child { border-bottom: 0; padding-bottom: 0; }
+    .param span { color: var(--muted); }
+    .param b { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* 结果卡片（同主页暖色渐变） */
+    .result-card {
+      min-width: 0; padding: 22px;
+      background: var(--hero-bg); color: var(--hero-ink);
+      border: 1px solid var(--hero-border); border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+    .result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .result-eyebrow { color: var(--hero-muted); font-size: .79rem; font-weight: 600; letter-spacing: .8px; }
+    .result-tag { padding: 3px 9px; border-radius: 999px; background: var(--hero-chip); color: var(--hero-accent); font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .result-main { margin-top: 8px; }
+    .result-main strong {
+      display: block; color: var(--hero-accent);
+      font-size: clamp(2rem, 4.2vw, 2.9rem); line-height: 1.1; font-weight: 800;
+      font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+    }
+    .result-card.is-negative .result-main strong,
+    .result-card.is-negative .result-tag { color: var(--hero-bad); }
+    .result-convert { margin-top: 4px; font-size: .95rem; font-variant-numeric: tabular-nums; }
+    .result-breakdown { display: grid; gap: 7px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hero-line); }
+    .rb-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .82rem; color: var(--hero-muted); }
+    .rb-row b { color: var(--hero-ink); font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+    .rb-row b.up { color: var(--hero-up) !important; }
+    .rb-row b.down { color: var(--hero-down) !important; }
+
+    .kv-list { display: grid; gap: 9px; margin-top: 12px; }
+    .kv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: .85rem; }
+    .kv-row span { color: var(--muted); }
+    .kv-row b { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .kv-row.total { padding-top: 9px; border-top: 1px dashed var(--line); font-size: .92rem; }
+
+    .table-card { margin-top: 16px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 560px; }
+    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font-size: .74rem; font-weight: 650; padding-top: 4px; }
+    th:first-child, td:first-child { text-align: left; padding-left: 2px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: var(--surface-2); }
+    tr.total-row td { font-weight: 700; background: var(--accent-soft); }
+    tr.total-row:hover td { background: var(--accent-soft); }
+    .color-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; }
+    .color-name i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); display: inline-block; flex: 0 0 auto; }
+    .chain-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .chain-item { padding: 12px 13px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; min-width: 0; }
+    .chain-item span { display: block; color: var(--muted); font-size: .74rem; }
+    .chain-item strong { display: block; margin-top: 3px; font-size: 1.06rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .chain-item small { display: block; margin-top: 3px; color: var(--muted); font-size: .71rem; line-height: 1.45; }
+
+    /* ===== 模拟器 ===== */
+    .sim-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 16px; align-items: start; }
+    .sim-rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 14px; }
+    .rule-pick {
+      display: flex; flex-direction: column; gap: 4px; min-width: 0;
+      padding: 11px 12px; text-align: left;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 13px;
+      transition: .15s;
+    }
+    .rule-pick:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+    .rule-pick.is-active { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent-border); }
+    .rule-pick:disabled { opacity: .55; cursor: not-allowed; }
+    .rule-pick-title { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: .92rem; font-weight: 750; }
+    .rule-pick-meta { color: var(--muted); font-size: .73rem; font-variant-numeric: tabular-nums; }
+
+    .sim-init { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sim-init label { font-size: .86rem; font-weight: 650; }
+    .sim-init input {
+      width: 104px; min-height: 40px; padding: 6px 10px; text-align: center;
+      background: var(--surface); border: 1px solid var(--field-line); border-radius: 10px;
+      font-weight: 750; font-variant-numeric: tabular-nums; outline: 0;
+    }
+    .sim-init input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; padding: 8px 15px; white-space: nowrap;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); color: var(--ink);
+      font-size: .88rem; font-weight: 700; transition: .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-2); }
+    .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; }
+    .btn.accent { background: var(--brand-wash); border-color: var(--brand-border); color: var(--brand-ink); }
+    .btn.accent:hover:not(:disabled) { background: var(--brand-border); border-color: var(--brand-border); color: var(--brand-ink); }
+    .btn.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-ink); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .sim-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .sim-cost-line {
+      display: flex; gap: 8px 18px; flex-wrap: wrap;
+      margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--line);
+      color: var(--muted); font-size: .78rem;
+    }
+    .sim-cost-line b { color: var(--ink); font-weight: 700; }
+
+    .sim-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--hero-line); }
+    .sim-stat span { display: block; color: var(--hero-muted); font-size: .72rem; }
+    .sim-stat b { display: block; margin-top: 2px; color: var(--hero-ink); font-size: .96rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .inventory { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .inv-card { min-width: 0; padding: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; }
+    .inv-card.is-from, .inv-card.is-to { border-color: var(--accent-border); background: var(--accent-soft); }
+    .inv-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+    .inv-head .q { font-size: 1rem; }
+    .inv-head b { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .inv-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; margin-top: 8px; }
+    .inv-chip { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .inv-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: 0 0 auto; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+      background: #1c2334; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: .84rem; box-shadow: 0 10px 26px rgba(0,0,0,.25); z-index: 20;
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 1100px) {
+      .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 980px) {
+      .calc-grid, .sim-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .app { padding: 16px 12px 80px; }
+      .card, .result-card { padding: 16px; border-radius: 18px; }
+      .tabs { margin: 14px auto 16px; }
+      .tab { min-height: 50px; font-size: .95rem; }
+
+      /* 移动端：售价与 ED 模块作为右侧抽屉 */
+      .price-card {
+        position: fixed; top: 0; right: 0; bottom: 0; left: auto;
+        z-index: 50; width: min(88vw, 340px); max-height: 100vh; margin: 0;
+        padding: 18px 16px 28px; overflow-y: auto;
+        border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0;
+        box-shadow: -8px 0 28px rgba(0, 0, 0, .18);
+        transform: translateX(105%); visibility: hidden;
+        transition: transform .22s ease, visibility .22s;
+      }
+      .price-card.is-open { transform: translateX(0); visibility: visible; }
+      .price-grid { grid-template-columns: 1fr; }
+      .price-close {
+        display: grid; place-items: center; width: 30px; height: 30px; margin-left: auto;
+        border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
+        color: var(--muted); font-size: 1.15rem; line-height: 1;
+      }
+      .price-close:hover { background: var(--well); color: var(--ink); }
+      .price-overlay {
+        display: block; position: fixed; inset: 0; z-index: 45;
+        background: rgba(15, 20, 30, .45);
+        opacity: 0; visibility: hidden; transition: opacity .22s, visibility .22s;
+      }
+      .price-overlay.is-open { opacity: 1; visibility: visible; }
+      .price-toggle {
+        display: inline-flex; align-items: center; justify-content: center;
+        position: fixed; right: 14px; bottom: 18px; z-index: 40;
+        min-height: 42px; padding: 0 15px;
+        border: 1px solid var(--brand-border); border-radius: 999px;
+        background: var(--brand); color: #fff;
+        font-size: .85rem; font-weight: 750;
+        box-shadow: 0 6px 18px rgba(240, 68, 37, .35);
+      }
+      body.drawer-open { overflow: hidden; }
+    }
+    @media (max-width: 560px) {
+      .stone-count-grid { grid-template-columns: 1fr; }
+      .ripe-inventory { gap: 5px; }
+      .normal-inventory { gap: 5px; }
+      .normal-field, .ripe-field { padding: 6px 6px; }
+      .normal-field .q, .normal-field .color-name, .ripe-head .color-name { font-size: .75rem; }
+      .price-fields { gap: 5px; }
+      .step-btn { width: 22px; flex-basis: 22px; }
+      .sim-actions .btn { flex: 1 1 auto; }
+      .sim-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tab { min-height: 46px; padding: 8px 6px; font-size: .85rem; gap: 5px; letter-spacing: 0; }
+      .tab svg { width: 16px; height: 16px; }
+      .process-toggle { padding: 13px 16px; font-size: 1rem; }
+    }
+    @media (max-width: 380px) {
+      .tab svg { display: none; }
+      .ripe-inventory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="app-header">
+    <a class="home-btn" href="../index.html" aria-label="返回主页" title="返回主页">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>主页</span>
+    </a>
+    <div class="title-wrap">
+      <h1>222石头合成收益/模拟</h1>
+    </div>
+    <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="切换深色模式" title="切换深色模式">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z"/></svg>
+    </button>
+  </header>
+
+  <!-- 标签页切换 -->
+  <div class="tabs" role="tablist" aria-label="功能切换">
+    <button type="button" class="tab is-active" id="tab-calc" role="tab" aria-selected="true" aria-controls="panel-calc" data-tab="calc">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 16v-5m4 5V8m4 8v-3"/></svg>
+      合成理论收益计算
+    </button>
+    <button type="button" class="tab" id="tab-sim" role="tab" aria-selected="false" aria-controls="panel-sim" data-tab="sim" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.6"/></svg>
+      合成模拟器
+    </button>
+  </div>
+
+  <!-- 收益计算 -->
+  <section id="panel-calc" class="panel" role="tabpanel" aria-labelledby="tab-calc">
+    <div class="calc-grid">
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <h2>当前已有石头</h2>
+          </div>
+          <div class="stone-count-grid" id="stoneCounts"></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="result-card" id="resultCard">
+          <div class="result-top">
+            <span class="result-eyebrow">理论盈亏</span>
+            <span class="result-tag" id="ripeTag">预计盛开 -- 颗</span>
+          </div>
+          <div class="result-main"><strong id="profitValue">--</strong></div>
+          <div class="result-convert" id="profitR">≈ -- R</div>
+          <div class="result-breakdown">
+            <div class="rb-row"><span>期望获得米色石头</span><b id="rbRipe">--</b></div>
+            <div class="rb-row"><span>税后出售收入</span><b id="rbNetSale">--</b></div>
+            <div class="rb-row"><span>合成手续费合计</span><b id="rbTotalFee">--</b></div>
+          </div>
+          <div class="fee-row result-fee-row">
+            <div>
+              <span class="fee-label">手续费</span>
+              <strong id="feeValue">5%</strong>
+            </div>
+            <label class="switch-row" for="rareCoupon">
+              <input type="checkbox" id="rareCoupon">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-text"><b>稀有券</b><small>5% → 3%</small></span>
+            </label>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card table-card process-card">
+      <button type="button" class="process-toggle" id="processToggle" aria-expanded="false" aria-controls="processPanel">
+        <span>合成过程预估</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="process-panel" id="processPanel" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">品质</th>
+                <th scope="col">期望合成次数</th>
+                <th scope="col">期望产出</th>
+              </tr>
+            </thead>
+            <tbody id="processRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <div class="process-modal" id="processModal" hidden role="dialog" aria-modal="true" aria-labelledby="processModalTitle">
+      <div class="process-modal-box">
+        <div class="process-modal-head">
+          <h2 id="processModalTitle">合成过程预估</h2>
+          <button type="button" class="process-close" id="processModalClose" aria-label="关闭">×</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">品质</th>
+                <th scope="col">期望合成次数</th>
+                <th scope="col">期望产出</th>
+              </tr>
+            </thead>
+            <tbody id="processRowsModal"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 合成模拟器 -->
+  <section id="panel-sim" class="panel" role="tabpanel" aria-labelledby="tab-sim" hidden>
+    <div class="sim-grid">
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <h2>普通合成</h2>
+          </div>
+          <div class="normal-inventory" id="normalInventory"></div>
+          <div class="sim-actions">
+            <button class="btn primary" id="normalStep" type="button">合成</button>
+            <button class="btn accent" id="normalAuto" type="button">一键合成(塞满)</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>盛开合成</h2>
+            <span class="pill">1000 万 ED / 次</span>
+          </div>
+          <div class="ripe-inventory" id="ripeInventory"></div>
+          <div class="sim-actions">
+            <button class="btn primary" id="ripeStep" type="button">合成</button>
+            <button class="btn accent" id="ripeAuto" type="button">一键合成</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="result-card sim-result" id="simResultCard">
+        <div class="result-top">
+          <span class="result-eyebrow">盈亏</span>
+          <div class="result-top-right">
+            <span class="result-tag" id="simRipeTag">盛开 0 颗</span>
+            <button class="mini-btn" id="resetSim" type="button">重置</button>
+          </div>
+        </div>
+        <div class="result-main"><strong id="simProfit">0 ED</strong></div>
+        <div class="result-convert" id="simProfitR">≈ 0.00 R</div>
+        <div class="result-breakdown">
+          <div class="rb-row"><span>盛开库存价值</span><b id="simRipeValue">0 ED</b></div>
+          <div class="rb-row"><span>已消耗手续费</span><b id="simSpent">0 ED</b></div>
+        </div>
+        <div class="sim-stats">
+          <div class="sim-stat"><span>成功次数</span><b id="simSuccess">0</b></div>
+          <div class="sim-stat"><span>失败次数</span><b id="simFail">0</b></div>
+          <div class="sim-stat"><span>实际成功率</span><b id="simActualRate">--</b></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 售价与 ED 比例 -->
+  <section class="card price-card" id="priceCard" aria-labelledby="priceTitle">
+    <div class="card-head">
+      <h2 id="priceTitle">盛开魔法石价格</h2>
+      <span class="pill">ED</span>
+      <button type="button" class="price-close" id="priceClose" aria-label="关闭售价面板">×</button>
+    </div>
+    <div class="price-grid" id="priceRows"></div>
+    <div class="ed-rate-row">
+      <span class="ed-rate-label">ED 比例</span>
+      <div class="ed-rate-controls">
+        <button type="button" class="rate-btn" data-ed-step="-1">−1</button>
+        <button type="button" class="rate-btn" data-ed-step="-0.1">−0.1</button>
+        <input id="edRateInput" type="number" min="0" step="any" aria-label="每亿 ED 对应元数">
+        <button type="button" class="rate-btn" data-ed-step="0.1">+0.1</button>
+        <button type="button" class="rate-btn" data-ed-step="1">+1</button>
+      </div>
+      <span class="ed-rate-unit">元/亿</span>
+    </div>
+  </section>
+</main>
+<div class="price-overlay" id="priceOverlay"></div>
+<button type="button" class="price-toggle" id="priceToggle" aria-controls="priceCard" aria-expanded="false">售价 / ED</button>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const QUALITIES = [
+    { name: '微弱', cls: 'q-weak' },
+    { name: '完整', cls: 'q-full' },
+    { name: '绽放', cls: 'q-bloom' },
+    { name: '盛开', cls: 'q-ripe' }
+  ];
+  const COLORS = [
+    { name: '红', stat: '力量', cls: 'c-red' },
+    { name: '黄', stat: '机敏', cls: 'c-yellow' },
+    { name: '蓝', stat: '智慧', cls: 'c-blue' },
+    { name: '绿', stat: '经验', cls: 'c-green' }
+  ];
+  const DISPLAY_ORDER = [0, 2, 1, 3];
+  const STORE_KEY = 'elstool.atmaMagicStone.v1';
+  const UNIT_MAX = { yi: 700, qian: 9, bai: 9 };
+  const UNIT_LABELS = { yi: '亿', qian: '千万', bai: '百万' };
+
+  function clampInt(v, min, max, fallback = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.trunc(n))) : fallback;
+  }
+
+  const state = {
+    prices: COLORS.map(() => ({ yi: 0, qian: 0, bai: 0 })),
+    stones: [0, 0, 0],
+    rare: false,
+    tab: 'calc'
+  };
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      if (Array.isArray(raw.prices)) {
+        raw.prices.forEach((p, i) => {
+          if (i >= COLORS.length || !p || typeof p !== 'object') return;
+          ['yi', 'qian', 'bai'].forEach(k => { state.prices[i][k] = clampInt(p[k], 0, UNIT_MAX[k]); });
+        });
+      }
+      if (Array.isArray(raw.stones)) {
+        raw.stones.forEach((value, i) => {
+          if (i < 3) state.stones[i] = clampInt(value, 0, 99999);
+        });
+      }
+      state.rare = raw.rare === true;
+      state.tab = raw.tab === 'sim' ? 'sim' : 'calc';
+    }
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function currentRate() {
+    const r = window.ElstoolED ? window.ElstoolED.get() : null;
+    return Number.isFinite(r) ? r : 10;
+  }
+  function formatRate() {
+    return String(Number(currentRate().toFixed(3)));
+  }
+
+  function trimmedFixed(value, digits) {
+    let s = Number(value).toFixed(digits);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+  function formatEd(value, digits = 4) {
+    if (!Number.isFinite(value)) return '--';
+    const sign = value < 0 ? '-' : '';
+    const a = Math.abs(value);
+    if (a >= 1e8) return sign + trimmedFixed(a / 1e8, digits) + ' 亿 ED';
+    if (a >= 1e4) return sign + trimmedFixed(a / 1e4, digits) + ' 万 ED';
+    return sign + Math.round(a).toLocaleString('zh-CN') + ' ED';
+  }
+  function formatEdCompact(value) {
+    return formatEd(value).replace(/\s*ED$/, '');
+  }
+  function formatSignedEd(value) {
+    const body = formatEd(Math.abs(value));
+    if (value > 0) return '+ ' + body;
+    if (value < 0) return '- ' + body;
+    return body;
+  }
+  function formatYuan(edValue, withSign = false) {
+    const yuan = (edValue / 1e8) * currentRate();
+    const sign = yuan < 0 ? '-' : (withSign && yuan > 0 ? '+' : '');
+    const a = Math.abs(yuan);
+    const digits = a > 0 && a < 0.01 ? 4 : 2;
+    return '≈ ' + sign + a.toFixed(digits) + ' R';
+  }
+
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+
+  let toastTimer;
+  function toast(message) {
+    const box = $('#toast');
+    box.textContent = message;
+    box.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { box.hidden = true; }, 1800);
+  }
+
+  /* ======================= 收益计算 ======================= */
+  const priceRowsEl = $('#priceRows');
+  const rareCoupon = $('#rareCoupon');
+  const stoneCountsEl = $('#stoneCounts');
+
+  function buildStoneCounts() {
+    stoneCountsEl.innerHTML = QUALITIES.slice(0, 3).map((quality, i) => `
+      <label class="count-field" for="stoneCount${i}">
+        <span class="q ${quality.cls}">${quality.name}</span>
+        <span class="count-input">
+          <input id="stoneCount${i}" class="stone-input" data-stone="${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${state.stones[i] ? state.stones[i] : ''}" aria-label="${quality.name}数量">
+          <span>颗</span>
+        </span>
+      </label>`).join('');
+
+    $$('.stone-input').forEach(input => {
+      input.addEventListener('input', () => {
+        const clean = input.value.replace(/\D/g, '').slice(0, 5);
+        if (input.value !== clean) input.value = clean;
+        const i = Number(input.dataset.stone);
+        state.stones[i] = clean === '' ? 0 : Number(clean);
+        save();
+        renderCalc();
+      });
+    });
+  }
+
+  function stoneCountOf(i) {
+    const input = document.querySelector('.stone-input[data-stone="' + i + '"]');
+    if (!input) return 0;
+    const clean = input.value.replace(/\D/g, '');
+    return clean === '' ? 0 : Number(clean);
+  }
+
+  function buildPriceRows() {
+    priceRowsEl.innerHTML = DISPLAY_ORDER.map(idx => {
+      const color = COLORS[idx];
+      return `
+      <div class="price-item" data-color="${idx}">
+        <div class="price-item-head">
+          <div class="color-tag ${color.cls}">
+            <span class="dot" aria-hidden="true"></span>
+            <span><b>${color.stat}</b></span>
+          </div>
+          <div class="row-total">= 0</div>
+        </div>
+        <div class="price-fields">
+          ${['yi', 'qian', 'bai'].map(unit => `
+            <div class="step-field">
+              <span class="step-label">${UNIT_LABELS[unit]}</span>
+              <div class="step-control">
+                <button type="button" class="step-btn" data-color="${idx}" data-unit="${unit}" data-delta="-1" aria-label="${color.stat}${UNIT_LABELS[unit]}减1">−</button>
+                <input class="price-input" data-color="${idx}" data-unit="${unit}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${state.prices[idx][unit] ? state.prices[idx][unit] : ''}" aria-label="${color.stat}价格-${UNIT_LABELS[unit]}">
+                <button type="button" class="step-btn" data-color="${idx}" data-unit="${unit}" data-delta="1" aria-label="${color.stat}${UNIT_LABELS[unit]}加1">+</button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    $$('.price-input').forEach(input => {
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('input', () => {
+        const unit = input.dataset.unit;
+        const max = UNIT_MAX[unit];
+        const clean = input.value.replace(/\D/g, '').slice(0, 3);
+        if (input.value !== clean) input.value = clean;
+        const i = Number(input.dataset.color);
+        const raw = clean === '' ? 0 : Number(clean);
+        const num = Math.min(max, raw);
+        if (raw > max) input.value = String(num);
+        state.prices[i][unit] = num;
+        save();
+        renderCalc();
+        renderSim();
+      });
+      input.addEventListener('blur', () => {
+        const i = Number(input.dataset.color);
+        const unit = input.dataset.unit;
+        const max = UNIT_MAX[unit];
+        const clean = input.value.replace(/\D/g, '');
+        const num = clean === '' ? 0 : Math.min(max, Number(clean));
+        state.prices[i][unit] = num;
+        input.value = num ? String(num) : '';
+        save();
+        renderCalc();
+        renderSim();
+      });
+    });
+
+    $$('.step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.color);
+        const unit = btn.dataset.unit;
+        const max = UNIT_MAX[unit];
+        const input = document.querySelector('.price-input[data-color="' + i + '"][data-unit="' + unit + '"]');
+        const current = state.prices[i][unit] || 0;
+        const next = Math.min(max, Math.max(0, current + Number(btn.dataset.delta)));
+        state.prices[i][unit] = next;
+        if (input) input.value = next ? String(next) : '0';
+        save();
+        renderCalc();
+        renderSim();
+      });
+    });
+  }
+
+  function priceOfColor(i) {
+    let total = 0;
+    ['yi', 'qian', 'bai'].forEach(unit => {
+      const input = document.querySelector('.price-input[data-color="' + i + '"][data-unit="' + unit + '"]');
+      let value = 0;
+      if (input) {
+        const clean = input.value.replace(/\D/g, '');
+        value = clean === '' ? 0 : Math.min(UNIT_MAX[unit], Number(clean));
+      }
+      const mult = unit === 'yi' ? 1e8 : unit === 'qian' ? 1e7 : 1e6;
+      total += value * mult;
+    });
+    return total;
+  }
+
+  function fmtCount(value) {
+    return Number.isFinite(value) ? trimmedFixed(value, 4) : '--';
+  }
+
+  function renderCalc() {
+    const prices = COLORS.map((_, i) => priceOfColor(i));
+    const feeRate = state.rare ? 0.03 : 0.05;
+    const feePct = Math.round(feeRate * 100);
+    const avg = prices.reduce((sum, p) => sum + p, 0) / prices.length;
+    const counts = QUALITIES.slice(0, 3).map((_, i) => stoneCountOf(i));
+
+    const stages = [
+      { p: 0.6, cost: 2e5 },
+      { p: 0.3, cost: 1e6 },
+      { p: 0.1, cost: 5e6 }
+    ];
+
+    let carry = 0;
+    let totalFee = 0;
+    const rows = stages.map((stage, i) => {
+      const available = counts[i] + carry;
+      const attempts = available / (2 + stage.p);
+      const output = attempts * stage.p;
+      const fee = attempts * stage.cost;
+      totalFee += fee;
+      carry = output;
+      return { available, attempts, output, fee };
+    });
+
+    const ripe = rows[2].output;
+    const netSale = ripe * avg * (1 - feeRate);
+    const profit = netSale - totalFee;
+
+    $$('.price-item').forEach(item => {
+      const i = Number(item.dataset.color);
+      item.querySelector('.row-total').textContent = '= ' + formatEdCompact(prices[i]);
+    });
+    rareCoupon.checked = state.rare;
+    $('#feeValue').textContent = feePct + '%';
+
+    const resultCard = $('#resultCard');
+    resultCard.classList.toggle('is-negative', profit < 0);
+    $('#profitValue').textContent = formatSignedEd(profit);
+    $('#profitR').textContent = formatYuan(profit, true);
+    $('#ripeTag').textContent = '预计盛开 ' + fmtCount(ripe) + ' 颗';
+    $('#rbRipe').textContent = fmtCount(ripe) + ' 颗';
+    $('#rbNetSale').textContent = formatEd(netSale);
+    $('#rbTotalFee').textContent = formatEd(totalFee);
+
+    const processHtml = stages.map((stage, i) => `
+      <tr>
+        <td>${qualitySpan(i)} → ${qualitySpan(i + 1)}</td>
+        <td>${fmtCount(rows[i].attempts)}</td>
+        <td>${fmtCount(rows[i].output)} ${QUALITIES[i + 1].name}</td>
+      </tr>`).join('');
+    $('#processRows').innerHTML = processHtml;
+    $('#processRowsModal').innerHTML = processHtml;
+  }
+
+  /* ======================= 合成模拟器 ======================= */
+  const NORMAL_RULES = [
+    { p: 0.6, cost: 2e5 },
+    { p: 0.3, cost: 1e6 },
+    { p: 0.1, cost: 5e6 }
+  ];
+  const RIPE_COST = 1e7;
+  const normalInventoryEl = $('#normalInventory');
+  const ripeInventoryEl = $('#ripeInventory');
+
+  let normalCounts = [0, 0, 0];
+  let ripeCounts = [0, 0, 0, 0];
+  let spentEd = 0;
+  let normalStats = { attempts: 0, success: 0, fail: 0 };
+
+  function qualitySpan(qi) {
+    const q = QUALITIES[qi];
+    return '<span class="q ' + q.cls + '">' + q.name + '</span>';
+  }
+
+  function buildNormalInventory() {
+    normalInventoryEl.innerHTML = QUALITIES.slice(0, 3).map((quality, i) => `
+      <label class="normal-field" for="normalCount${i}">
+        <span class="q ${quality.cls}">${quality.name}</span>
+        <span class="count-input">
+          <input id="normalCount${i}" class="normal-input" data-q="${i}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="${quality.name}数量">
+          <span>颗</span>
+        </span>
+      </label>`).join('');
+    $$('.normal-input').forEach(input => {
+      input.addEventListener('input', () => {
+        const clean = input.value.replace(/\D/g, '').slice(0, 5);
+        if (input.value !== clean) input.value = clean;
+        normalCounts[Number(input.dataset.q)] = clean === '' ? 0 : Number(clean);
+        renderSim();
+      });
+      input.addEventListener('focus', () => input.select());
+    });
+  }
+
+  function buildRipeInventory() {
+    ripeInventoryEl.innerHTML = DISPLAY_ORDER.map(idx => {
+      const color = COLORS[idx];
+      return `
+      <label class="ripe-field" for="ripeCount${idx}">
+        <span class="ripe-head">
+          <span class="color-name ${color.cls}"><i></i>${color.stat}</span>
+        </span>
+        <span class="count-input">
+          <input id="ripeCount${idx}" class="ripe-input" data-color="${idx}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="盛开${color.stat}数量">
+          <span>颗</span>
+        </span>
+      </label>`;
+    }).join('');
+    $$('.ripe-input').forEach(input => {
+      input.addEventListener('input', () => {
+        const clean = input.value.replace(/\D/g, '').slice(0, 5);
+        if (input.value !== clean) input.value = clean;
+        ripeCounts[Number(input.dataset.color)] = clean === '' ? 0 : Number(clean);
+        renderSim();
+      });
+      input.addEventListener('focus', () => input.select());
+    });
+  }
+
+  function normalTotal() { return normalCounts.reduce((a, b) => a + b, 0); }
+  function ripeTotal() { return ripeCounts.reduce((a, b) => a + b, 0); }
+  function ripeValue() {
+    let total = 0;
+    for (let i = 0; i < COLORS.length; i++) total += ripeCounts[i] * priceOfColor(i);
+    return total;
+  }
+
+  function makeNormalAttempt(q) {
+    if (normalCounts[q] < 3) return false;
+    const rule = NORMAL_RULES[q];
+    normalCounts[q] -= 3;
+    spentEd += rule.cost;
+    normalStats.attempts++;
+    if (Math.random() < rule.p) {
+      normalStats.success++;
+      if (q === 2) ripeCounts[Math.floor(Math.random() * COLORS.length)]++;
+      else normalCounts[q + 1]++;
+    } else {
+      normalStats.fail++;
+      normalCounts[q]++;
+    }
+    return true;
+  }
+
+  function normalStep() {
+    const q = normalCounts.findIndex(n => n >= 3);
+    if (q === -1) { toast('石头不足'); return; }
+    makeNormalAttempt(q);
+    renderSim();
+  }
+
+  function normalAuto() {
+    const q = normalCounts.findIndex(n => n >= 3);
+    if (q === -1) { toast('石头不足'); return; }
+    let attempts = 0;
+    while (attempts < 100 && normalCounts[q] >= 3) {
+      if (!makeNormalAttempt(q)) break;
+      attempts++;
+    }
+    renderSim();
+  }
+
+  function consumeCheapestRipe() {
+    if (ripeTotal() < 3) return false;
+    const order = COLORS.map((_, i) => i).sort((a, b) => (priceOfColor(a) - priceOfColor(b)) || (a - b));
+    let need = 3;
+    const taken = [0, 0, 0, 0];
+    for (const ci of order) {
+      if (need <= 0) break;
+      const take = Math.min(ripeCounts[ci], need);
+      taken[ci] = take;
+      need -= take;
+    }
+    if (need > 0) return false;
+    for (let i = 0; i < ripeCounts.length; i++) ripeCounts[i] -= taken[i];
+    return true;
+  }
+
+  function makeRipeAttempt() {
+    if (!consumeCheapestRipe()) return false;
+    spentEd += RIPE_COST;
+    ripeCounts[Math.floor(Math.random() * COLORS.length)]++;
+    return true;
+  }
+
+  function ripeStep() {
+    if (!makeRipeAttempt()) { toast('盛开石头不足'); return; }
+    renderSim();
+  }
+
+  function ripeAuto() {
+    let attempts = 0;
+    while (attempts < 100 && ripeTotal() >= 3) {
+      if (!makeRipeAttempt()) break;
+      attempts++;
+    }
+    if (!attempts) toast('盛开石头不足');
+    renderSim();
+  }
+
+  function resetSim() {
+    normalCounts = [0, 0, 0];
+    ripeCounts = [0, 0, 0, 0];
+    spentEd = 0;
+    normalStats = { attempts: 0, success: 0, fail: 0 };
+    renderSim();
+  }
+
+  function renderSim() {
+    $$('.normal-input').forEach((input, i) => {
+      if (document.activeElement !== input) input.value = normalCounts[i] ? String(normalCounts[i]) : '';
+    });
+    $$('.ripe-input').forEach(input => {
+      const i = Number(input.dataset.color);
+      if (document.activeElement !== input) input.value = ripeCounts[i] ? String(ripeCounts[i]) : '';
+    });
+
+    const value = ripeValue();
+    const profit = value - spentEd;
+    const panel = $('#simResultCard');
+    panel.classList.toggle('is-negative', profit < 0);
+    $('#simProfit').textContent = formatSignedEd(profit);
+    $('#simProfitR').textContent = formatYuan(profit, true);
+    $('#simRipeValue').textContent = formatEd(value);
+    $('#simSpent').textContent = formatEd(spentEd);
+    $('#simRipeTag').textContent = '盛开 ' + ripeTotal() + ' 颗';
+    $('#simSuccess').textContent = normalStats.success;
+    $('#simFail').textContent = normalStats.fail;
+    $('#simActualRate').textContent = normalStats.attempts ? ((normalStats.success / normalStats.attempts) * 100).toFixed(1) + '%' : '--';
+  }
+
+  /* ======================= 标签页 / 事件 ======================= */
+  const tabButtons = $$('.tab');
+  const panels = { calc: $('#panel-calc'), sim: $('#panel-sim') };
+
+  function setTab(tab) {
+    state.tab = tab === 'sim' ? 'sim' : 'calc';
+    save();
+    tabButtons.forEach(btn => {
+      const active = btn.dataset.tab === state.tab;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+    });
+    panels.calc.hidden = state.tab !== 'calc';
+    panels.sim.hidden = state.tab !== 'sim';
+  }
+
+  tabButtons.forEach((btn, index) => {
+    btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    btn.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const dir = event.key === 'ArrowRight' ? 1 : -1;
+      const next = tabButtons[(index + dir + tabButtons.length) % tabButtons.length];
+      setTab(next.dataset.tab);
+      next.focus();
+    });
+  });
+
+  rareCoupon.addEventListener('change', () => {
+    state.rare = rareCoupon.checked;
+    save();
+    renderCalc();
+  });
+
+  $('#normalStep').addEventListener('click', normalStep);
+  $('#normalAuto').addEventListener('click', normalAuto);
+  $('#ripeStep').addEventListener('click', ripeStep);
+  $('#ripeAuto').addEventListener('click', ripeAuto);
+  $('#resetSim').addEventListener('click', resetSim);
+
+  const priceCard = $('#priceCard');
+  const priceOverlay = $('#priceOverlay');
+  const priceToggle = $('#priceToggle');
+  const priceClose = $('#priceClose');
+  function setPriceDrawer(open) {
+    priceCard.classList.toggle('is-open', open);
+    priceOverlay.classList.toggle('is-open', open);
+    priceToggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('drawer-open', open);
+    if (open) priceClose.focus();
+  }
+  priceToggle.addEventListener('click', () => setPriceDrawer(true));
+  priceClose.addEventListener('click', () => { setPriceDrawer(false); priceToggle.focus(); });
+  priceOverlay.addEventListener('click', () => setPriceDrawer(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && priceCard.classList.contains('is-open')) {
+      setPriceDrawer(false);
+      priceToggle.focus();
+    }
+  });
+  const drawerMedia = window.matchMedia('(max-width: 720px)');
+  const closeDrawerOnResize = () => {
+    if (!drawerMedia.matches && priceCard.classList.contains('is-open')) setPriceDrawer(false);
+  };
+  if (drawerMedia.addEventListener) drawerMedia.addEventListener('change', closeDrawerOnResize);
+  else if (drawerMedia.addListener) drawerMedia.addListener(closeDrawerOnResize);
+
+  const processToggle = $('#processToggle');
+  const processPanel = $('#processPanel');
+  const processModal = $('#processModal');
+  const processModalClose = $('#processModalClose');
+  const isMobileView = () => window.matchMedia('(max-width: 720px)').matches;
+  function setProcessPanel(open) {
+    processPanel.hidden = !open;
+    processToggle.setAttribute('aria-expanded', String(open));
+  }
+  function closeProcessModal() {
+    processModal.hidden = true;
+  }
+  processToggle.addEventListener('click', () => {
+    if (isMobileView()) {
+      processModal.hidden = false;
+    } else {
+      setProcessPanel(processPanel.hidden);
+    }
+  });
+  processModalClose.addEventListener('click', closeProcessModal);
+  processModal.addEventListener('click', event => {
+    if (event.target === processModal) closeProcessModal();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !processModal.hidden) closeProcessModal();
+  });
+
+  const edRateInput = $('#edRateInput');
+  edRateInput.addEventListener('focus', () => edRateInput.select());
+  edRateInput.addEventListener('input', () => {
+    if (window.ElstoolED) window.ElstoolED.setInput(edRateInput.value);
+  });
+  edRateInput.addEventListener('blur', () => { edRateInput.value = formatRate(); });
+  $$('[data-ed-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!window.ElstoolED) return;
+      const current = Number(window.ElstoolED.get()) || 0;
+      const next = Math.max(0, Math.round((current + Number(btn.dataset.edStep)) * 1000) / 1000);
+      window.ElstoolED.set(next);
+    });
+  });
+
+  function onRateChanged() {
+    if (document.activeElement !== edRateInput) edRateInput.value = formatRate();
+    renderCalc();
+    renderSim();
+  }
+
+  /* ======================= 初始化 ======================= */
+  buildStoneCounts();
+  buildPriceRows();
+  buildNormalInventory();
+  buildRipeInventory();
+  edRateInput.value = formatRate();
+  setTab(state.tab);
+  renderCalc();
+  renderSim();
+
+  if (window.ElstoolED) window.ElstoolED.subscribe(onRateChanged);
+  window.addEventListener('pageshow', onRateChanged);
+})();
+</script>
+<script>
+/* 亮色 / 暗色主题切换（与主页共用偏好 elstool.hub.v1.theme） */
+(function() {
+  var html = document.documentElement;
+  var KEY = 'elstool.hub.v1';
+  var btn = document.getElementById('themeToggleBtn');
+  var MOON = 'M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z';
+  var SUN = 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5';
+  function readTheme() {
+    try { var p = JSON.parse(localStorage.getItem(KEY)); return p && p.theme === 'dark' ? 'dark' : 'light'; }
+    catch (e) { return 'light'; }
+  }
+  function applyTheme(theme) {
+    var dark = theme === 'dark';
+    html.dataset.theme = dark ? 'dark' : 'light';
+    if (btn) {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (dark ? SUN : MOON) + '"/></svg>';
+      var label = dark ? '切换浅色模式' : '切换深色模式';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#14161f' : '#f5f7fb';
+  }
+  function saveTheme(theme) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY));
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+      raw.theme = theme;
+      localStorage.setItem(KEY, JSON.stringify(raw));
+    } catch (e) {}
+  }
+  applyTheme(readTheme());
+  if (btn) {
+    btn.addEventListener('click', function() {
+      var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      saveTheme(next);
+    });
+  }
+  window.addEventListener('storage', function(e) { if (e.key === KEY) applyTheme(readTheme()); });
+})();
+</script>
+</body>
+</html>

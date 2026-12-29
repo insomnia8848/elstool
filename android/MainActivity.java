@@ -147,6 +147,7 @@ public final class MainActivity extends Activity {
             case "svg": return "image/svg+xml";
             case "jpg": case "jpeg": return "image/jpeg";
             case "png": return "image/png";
+            case "webp": return "image/webp";
             default: return "application/octet-stream";
         }
     }
