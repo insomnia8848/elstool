@@ -1888,11 +1888,11 @@
             "raw": "两极化+1%（副本）；所有技能伤害+1%"
           },
           {
-            "attrId": "p2_skill_dmg",
+            "attrId": "all_skill_dmg",
             "value": 1,
             "unit": "%",
             "isDesc": false,
-            "raw": " 1"
+            "raw": "两极化+1%（副本）；所有技能伤害+1%"
           }
         ]
       },
