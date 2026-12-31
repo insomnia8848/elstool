@@ -1,0 +1,24 @@
+name: Publish verified local package
+on:
+  push:
+    branches: [mobile]
+    paths: ['.github/workflows/publish-signed-once.yml']
+permissions:
+  contents: write
+concurrency:
+  group: elstool-android-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'insomnia8848/elstool' && github.event.before == '8307fe2675f2780509328d7df891e04732928400' && !github.event.forced
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish locally signed APK without exposing the signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/e076c0ca93e8345418c02bb7948c77ed4b31fbb5" --jq '.content' | base64 --decode > Elstool.apk
+          echo '670630803809d8085ca45a4ffceca958591fe9b83fb611ee096e310d71ae46a8  Elstool.apk' | sha256sum --check -
+          gh release create apk-v1.0.10 Elstool.apk --repo "$GITHUB_REPOSITORY" --target "8307fe2675f2780509328d7df891e04732928400" --title "Elstool 1.0.10" --notes "修复冰装模拟器中「幽冥挽歌」下衣的属性归类，正确计入所有技能伤害 +1%。"
